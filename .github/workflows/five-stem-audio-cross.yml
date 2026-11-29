@@ -12,6 +12,7 @@ on:
           - frame-fft
           - decoder-cuts
           - fft-head
+          - bass-window
           - native-intel
 permissions:
   contents: read
@@ -62,8 +63,14 @@ jobs:
           mkdir -p /tmp/audio-cross
           uv run --no-sync python scripts/verify_native_five_stem.py \
             --weights /tmp/weights --upstream-root /tmp/upstream --output /tmp/audio-cross/native.json
+      - name: Replay the frozen bass window on CPU
+        if: inputs.study == 'bass-window'
+        run: |
+          mkdir -p /tmp/audio-cross
+          uv run --no-sync python scripts/study_bass_window.py --device cpu \
+            --weights /tmp/weights --upstream-root /tmp/upstream --output /tmp/audio-cross/bass-window.json
       - name: Three independent Python processes on the same runner
-        if: inputs.study != 'native-intel'
+        if: inputs.study != 'native-intel' && inputs.study != 'bass-window'
         env:
           STUDY: ${{ inputs.study || 'audio-cross' }}
         run: |
