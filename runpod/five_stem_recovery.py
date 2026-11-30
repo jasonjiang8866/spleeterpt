@@ -71,6 +71,31 @@ def verify(root, *, allow_rejected=False):
         "gpu_acceptance_revalidated": accepted,
         "acceptance_status": "accepted" if accepted else "rejected",
     }
+    if meta.get("cuda_bass_study"):
+        if cli_profile != "fft64":
+            raise ValueError("Bass window requires the FFT64 CLI baseline")
+        recovered["cuda_bass_status"] = "missing"
+        if "bass-window.json" in report["bundle"]["files"]:
+            with tarfile.open(root / "listening-and-metrics.tar", "r:") as archive:
+                study = json.load(archive.extractfile("bass-window.json"))
+            cli = report["cuda_cli"]
+            case = cli["calibration"]["music_multiwindow"]
+            if (
+                study["source_commit"] != meta["commit"]
+                or study["device"] != "cuda"
+                or study["release_eligible"] is not False
+                or study["matches_historical_cuda_baseline"] is not True
+                or study["checkpoint_sha256"] != cli["checkpoint_sha256"]
+                or study["input_pcm_sha256"] != case["input_pcm_sha256"]
+                or study["reference_sha256"] != case["reference_sha256"]
+                or study["native_full_sha256"] != case["output_pcm_sha256"]["full"]
+                or study["arms"]["native"]["bass"]["target_failed"] != 199
+                or study["arms"]["official_target_window"]["bass"]["target_failed"] != 0
+            ):
+                raise ValueError("Recovered bass window evidence differs from CUDA CLI or controls")
+            recovered["cuda_bass_status"] = "complete"
+        elif report["complete"]:
+            raise ValueError("Completed worker omitted the requested bass window study")
     precision = meta.get("cuda_precision_study", False)
     if precision or meta.get("cuda_settings_study"):
         filename = "cuda-precision.json" if precision else "cuda-settings.json"

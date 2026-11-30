@@ -26,3 +26,25 @@ The worker finished the entire suite at `14ce3e5ce7a3738553903073b7b415e94d69fa5
 The controller measured 561.5 s at US$0.69/hour, an estimated US$0.108 for compute. This estimate excludes persistent storage and request charges. Independent inventories found zero project Pods before the run, one matching MIG during it, and zero after cleanup. [Preflight](https://github.com/jasonjiang8866/spleeterpt/actions/runs/46253835718) · [Active Pod](https://github.com/jasonjiang8866/spleeterpt/actions/runs/46253990591) · [Post-run inventory](https://github.com/jasonjiang8866/spleeterpt/actions/runs/46254782827).
 
 The archived CLI JSON is preserved byte-for-byte after decompression. Its SHA-256 is `0d12e2af3535734e80fffa7eddd0cf0bdbae0e325047147db8c70c495f120c5e`. Per-stem sample indices are under `calibration.music_multiwindow.failure_locations`. [Raw CLI report](results/cuda-multiwindow-20261129/cuda-cli.json.gz) · [Artifact, checkpoint and cleanup provenance](results/cuda-multiwindow-20261129/provenance.json).
+
+## Decoder-window replay on Intel CPU
+
+The 199 left-bass samples depend on four synthesis frames (990–993, zero-based) in model window 2. Each replay processes the entire 1,048,713-sample stereo input. The native arm uses FFT64 analysis and FP32 network arithmetic. For the next seven arms, swap in progressively longer official TensorFlow decoder prefixes on the same native magnitude and six native encoder skips for each of the five stems. Each prefix ends after its block's transposed convolution, activation and normalization. The rest of inference runs in PyTorch. This keeps all other model windows intact and lets adjacent rows isolate a single block or head.
+
+The mask arm then substitutes TensorFlow's post-logit arithmetic and ratio masks in window 2. The inverse arm changes the whole-track synthesis on those exact same masked spectra. Finally, a positive control restores the official masked spectra in window 2 before TensorFlow synthesis and requires byte-identical output at all 199 targets. These positions retain the original per-sample tolerance and TensorFlow reference throughout each run.
+
+| Intel Xeon Platinum 8573C, repeated music | Worst target error / tolerance | Bass failures at the 199 targets | Bass failures, whole stereo track | Drum failures, whole stereo track |
+| --- | ---: | ---: | ---: | ---: |
+| Native | 0.970 | 0 | 929 | 859 |
+| TF decoder blocks 1–5 | 0.916 | 0 | 929 | 899 |
+| TF decoder blocks 1–6 | 0.469 | 0 | 882 | 769 |
+| TF through output logits | 0.469 | 0 | 882 | 769 |
+| TF through ratio masks | 0.470 | 0 | 882 | 769 |
+| TF inverse on those masked spectra | 0.470 | 0 | 883 | 769 |
+| Official spectra restored in window 2 | 0.000 | 0 | 883 | 769 |
+
+Switching the sixth block fixed 47 bass, 130 drum and one piano channel sample across the track, with zero newly failing samples in any stem compared with the fifth-block arm. This ranks block 6 for a CUDA replay. The Intel baseline already passed the targeted positions, and both its TensorFlow and native PCM hashes differ from the historical GPU run. Only a matching CUDA replay can attribute those GPU failures.
+
+Two independent local processes produced identical native and reference hashes, signed target errors and whole-track counts for every arm. The archived run used study commit `386a9d3a36d1b3ec1cb7d25daa7b56329527edea`, PyTorch 2.8.0+cpu and TensorFlow 2.18.1 with oneDNN disabled. Its decompressed JSON SHA-256 is `be09c2b5850558cff861f58ec6389c5ce7b5542df400bfa23c919c092e3ba7be`.
+
+The [raw CPU report](results/cuda-multiwindow-20261129/bass-window-intel.json.gz) records every signed target error, all stems' whole-track counts and the before/after transitions for all 11 arms. The CPU study is available under **Five-stem CPU audio cross study → bass-window**. For a separately authorized Blackwell replay, select the existing five-stem RunPod workflow with CLI acceptance, FFT batch study, the FFT64 CLI profile and the bass study enabled. The GPU study requires the historical input, checkpoint, official reference and all five full-file output hashes to match before evaluating the cuts.
