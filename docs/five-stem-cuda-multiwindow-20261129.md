@@ -48,3 +48,9 @@ Switching the sixth block fixed 47 bass, 130 drum and one piano channel sample a
 Two independent local processes produced identical native and reference hashes, signed target errors and whole-track counts for every arm. The archived run used study commit `386a9d3a36d1b3ec1cb7d25daa7b56329527edea`, PyTorch 2.8.0+cpu and TensorFlow 2.18.1 with oneDNN disabled. Its decompressed JSON SHA-256 is `be09c2b5850558cff861f58ec6389c5ce7b5542df400bfa23c919c092e3ba7be`.
 
 The [raw CPU report](results/cuda-multiwindow-20261129/bass-window-intel.json.gz) records every signed target error, all stems' whole-track counts and the before/after transitions for all 11 arms. The CPU study is available under **Five-stem CPU audio cross study → bass-window**. For a separately authorized Blackwell replay, select the existing five-stem RunPod workflow with CLI acceptance, FFT batch study, the FFT64 CLI profile and the bass study enabled. The GPU study requires the historical input, checkpoint, official reference and all five full-file output hashes to match before evaluating the cuts.
+
+### Audit a recovered replay
+
+Run `python runpod/bass_window_result.py path/to/bass-window.json` on the worker export. The command also accepts the archived Intel `.json.gz`. For each adjacent pair it reports how many of the 199 frozen left-bass samples crossed the strict threshold in either direction and how many are still failing. The remaining fixed and newly failing counts cover all other channel samples across all five stems. The block-six row compares the six-block prefix with the five-block prefix.
+
+On the Intel archive, block six fixed zero target failures and 178 failures elsewhere (47 bass, 130 drums and one piano), with zero newly failing samples. The recovered CUDA audit additionally requires the historical reference, native hashes and failing stem counts. A complete study remains diagnostic evidence for the separate release checks.
