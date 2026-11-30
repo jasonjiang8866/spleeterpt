@@ -7,6 +7,7 @@ import os
 import tarfile
 from pathlib import Path
 
+from bass_window_result import audit as audit_bass_window
 from bounded_result import validate
 from finetune_result import validate_export
 from gpu_profile import validate_runtime
@@ -89,10 +90,9 @@ def verify(root, *, allow_rejected=False):
                 or study["input_pcm_sha256"] != case["input_pcm_sha256"]
                 or study["reference_sha256"] != case["reference_sha256"]
                 or study["native_full_sha256"] != case["output_pcm_sha256"]["full"]
-                or study["arms"]["native"]["bass"]["target_failed"] != 199
-                or study["arms"]["official_target_window"]["bass"]["target_failed"] != 0
             ):
                 raise ValueError("Recovered bass window evidence differs from CUDA CLI or controls")
+            recovered["cuda_bass_audit"] = audit_bass_window(study)
             recovered["cuda_bass_status"] = "complete"
         elif report["complete"]:
             raise ValueError("Completed worker omitted the requested bass window study")
