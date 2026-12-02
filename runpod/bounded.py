@@ -276,11 +276,14 @@ def run(output, *, five_stem=False):
                     if destination.exists():
                         report["benchmarks"][key] = json.loads(destination.read_text())
                     save()
-        if five_stem and os.environ.get("SPT_CUDA_BASS_STUDY") == "true":
+        early_decoder = os.environ.get("SPT_CUDA_EARLY_DECODER") == "true"
+        if five_stem and (early_decoder or os.environ.get("SPT_CUDA_BASS_STUDY") == "true"):
             subprocess.run(
                 [
                     sys.executable,
-                    "scripts/study_bass_window.py",
+                    "scripts/study_early_decoder.py"
+                    if early_decoder
+                    else "scripts/study_bass_window.py",
                     "--device",
                     "cuda",
                     "--weights",
@@ -288,7 +291,7 @@ def run(output, *, five_stem=False):
                     "--upstream-root",
                     work / "upstream",
                     "--output",
-                    export / "bass-window.json",
+                    export / ("native-early-decoder.json" if early_decoder else "bass-window.json"),
                 ],
                 cwd=ROOT,
                 check=True,

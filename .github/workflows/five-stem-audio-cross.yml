@@ -12,6 +12,7 @@ on:
           - frame-fft
           - decoder-cuts
           - fft-head
+          - native-early-decoder
           - bass-window
           - native-intel
 permissions:
@@ -69,8 +70,14 @@ jobs:
           mkdir -p /tmp/audio-cross
           uv run --no-sync python scripts/study_bass_window.py --device cpu \
             --weights /tmp/weights --upstream-root /tmp/upstream --output /tmp/audio-cross/bass-window.json
+      - name: Screen native early decoder precision on CPU
+        if: inputs.study == 'native-early-decoder'
+        run: |
+          mkdir -p /tmp/audio-cross
+          uv run --no-sync python scripts/study_early_decoder.py --device cpu \
+            --weights /tmp/weights --upstream-root /tmp/upstream --output /tmp/audio-cross/native-early-decoder.json
       - name: Three independent Python processes on the same runner
-        if: inputs.study != 'native-intel' && inputs.study != 'bass-window'
+        if: inputs.study != 'native-intel' && inputs.study != 'bass-window' && inputs.study != 'native-early-decoder'
         env:
           STUDY: ${{ inputs.study || 'audio-cross' }}
         run: |

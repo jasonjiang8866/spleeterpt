@@ -96,6 +96,22 @@ def verify(root, *, allow_rejected=False):
             recovered["cuda_bass_status"] = "complete"
         elif report["complete"]:
             raise ValueError("Completed worker omitted the requested bass window study")
+    if meta.get("cuda_early_decoder"):
+        from early_decoder_result import audit
+
+        name = "native-early-decoder.json"
+        if cli_profile != "fft64":
+            raise ValueError("Native decoder screen requires FFT64")
+        recovered["early_decoder_status"] = "missing"
+        if name in report["bundle"]["files"]:
+            with tarfile.open(root / "listening-and-metrics.tar", "r:") as archive:
+                study = json.load(archive.extractfile(name))
+            recovered["early_decoder_summary"] = audit(
+                study, report["cuda_cli"], device="cuda", commit=meta["commit"]
+            )
+            recovered["early_decoder_status"] = "complete"
+        elif report["complete"]:
+            raise ValueError("Completed worker omitted native decoder screen")
     precision = meta.get("cuda_precision_study", False)
     if precision or meta.get("cuda_settings_study"):
         filename = "cuda-precision.json" if precision else "cuda-settings.json"
