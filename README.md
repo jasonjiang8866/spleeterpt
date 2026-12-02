@@ -10,9 +10,12 @@ official Deezer release.
 [Model architecture](#model-architecture) · [Alternatives](#spleeter-and-its-alternatives) ·
 [When to use Spleeter](#where-spleeter-and-this-port-fit) · [Current progress](#current-progress)
 
-**Five-stem progress · 22 Nov 2026.** The opt-in CPU path passed all
-25 calibration waveform checks on both AMD EPYC 9V74 and DigitalOcean Premium Intel.
-Both hosts also passed all 10 stem checks on the same two TRIOS chamber recordings. On a Blackwell MIG, the production CUDA CLI passed 10/25 calibration waveforms in both full-file and bounded modes. The release catalog offers 2 and 4 stems.
+**Five-stem progress · 3 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
+AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recordings. On Blackwell
+MIG, the FFT64 CUDA CLI passed 23/25 in both full-file and bounded modes. A separate Intel
+experiment widening the first two decoder convolutions together improved its FFT64 baseline
+from 19/25 to 20/25. Five-stem weights remain research-only.
+[Native decoder experiment](docs/five-stem-native-early-decoder-20261203.md) ·
 [Five-stem results and availability](#five-stem-validation)
 
 ## Long-audio inference with bounded memory
