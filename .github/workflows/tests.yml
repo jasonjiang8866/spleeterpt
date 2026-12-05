@@ -59,3 +59,4 @@ jobs:
           uv run --no-sync pytest -q tests/test_tensorflow_parity.py
           tests/test_evaluation_tools.py tests/test_numerical_diagnostics.py
           tests/test_audio_cross.py tests/test_audio_cross_summary.py tests/test_bass_window.py
+          tests/test_early_decoder.py

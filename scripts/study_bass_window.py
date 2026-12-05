@@ -217,6 +217,37 @@ def study(oracle, model, waveform, case, targets, device):
     }
 
 
+def load_calibration(weights, upstream_root, device):
+    archive, _, targets = frozen_case()
+    pins = json.loads((ROOT / "scripts/five_stem_source.json").read_text())
+    tf_files = json.loads(
+        (ROOT / "docs/results/five-stem-20261102/5stems-strict-final.json").read_text()
+    )["tf_checkpoint_files"]
+    checkpoint = weights / "5stems.pt"
+    prefix = weights / "5stems/model"
+    source = upstream_root / "audio_example.mp3"
+    upstream = subprocess.check_output(
+        ["git", "-C", upstream_root, "rev-parse", "HEAD"], text=True
+    ).strip()
+    if (
+        digest(checkpoint) != archive["checkpoint_sha256"]
+        or upstream != pins["upstream_commit"]
+        or digest(source) != pins["audio_sha256"]
+        or any(digest(Path(str(prefix) + suffix)) != h for suffix, h in tf_files.items())
+    ):
+        raise ValueError("Frozen source or checkpoint changed")
+    model = load_model(checkpoint, device)
+    if device == "cpu":
+        torch.set_num_threads(2)
+    cases = audio_cases(audio.read_audio(source, model.config.sample_rate), model.config, True)
+    if set(cases) != set(archive["calibration"]) or any(
+        pcm_hash(w.numpy()) != archive["calibration"][name]["input_pcm_sha256"]
+        for name, w in cases.items()
+    ):
+        raise ValueError("Decoded fixture changed")
+    return archive, targets, model, cases, prefix, upstream
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=["cpu", "cuda"], required=True)
@@ -226,32 +257,11 @@ def main():
     args = parser.parse_args()
     if os.environ.get("TF_ENABLE_ONEDNN_OPTS") != "0":
         raise ValueError("Disable oneDNN before starting the TF CPU reference")
-    archive, case, targets = frozen_case()
-    pins = json.loads((ROOT / "scripts/five_stem_source.json").read_text())
-    tf_files = json.loads(
-        (ROOT / "docs/results/five-stem-20261102/5stems-strict-final.json").read_text()
-    )["tf_checkpoint_files"]
-    checkpoint = args.weights / "5stems.pt"
-    prefix = args.weights / "5stems/model"
-    source = args.upstream_root / "audio_example.mp3"
-    upstream = subprocess.check_output(
-        ["git", "-C", args.upstream_root, "rev-parse", "HEAD"], text=True
-    ).strip()
-    if (
-        digest(checkpoint) != archive["checkpoint_sha256"]
-        or upstream != pins["upstream_commit"]
-        or digest(source) != pins["audio_sha256"]
-        or any(digest(Path(str(prefix) + suffix)) != h for suffix, h in tf_files.items())
-    ):
-        raise ValueError("Frozen source or checkpoint changed")
-    model = load_model(checkpoint, args.device)
-    if args.device == "cpu":
-        torch.set_num_threads(2)
-    waveform = audio_cases(audio.read_audio(source, model.config.sample_rate), model.config, True)[
-        "music_multiwindow"
-    ]
-    if pcm_hash(waveform.numpy()) != case["input_pcm_sha256"]:
-        raise ValueError("Decoded fixture changed")
+    archive, targets, model, cases, prefix, upstream = load_calibration(
+        args.weights, args.upstream_root, args.device
+    )
+    waveform = cases["music_multiwindow"]
+    case = archive["calibration"]["music_multiwindow"]
     oracle = OfficialGraph(prefix, model.config.instruments, args.upstream_root)
     try:
         with _cuda_precision() if args.device == "cuda" else nullcontext():

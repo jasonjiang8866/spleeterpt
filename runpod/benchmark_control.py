@@ -48,8 +48,11 @@ def launch(api):
     precision_study = os.environ.get("SPT_CUDA_PRECISION_STUDY") == "true"
     cli_profile = os.environ.get("SPT_CUDA_CLI_PROFILE", "default")
     bass_study = os.environ.get("SPT_CUDA_BASS_STUDY") == "true"
-    if bass_study and (profile != "five-stem" or cli_profile != "fft64"):
-        raise ValueError("Bass window study requires five-stem FFT64 CLI acceptance")
+    early_decoder = os.environ.get("SPT_CUDA_EARLY_DECODER") == "true"
+    if early_decoder and bass_study:
+        raise ValueError("Select one decoder experiment per run")
+    if (early_decoder or bass_study) and (profile != "five-stem" or cli_profile != "fft64"):
+        raise ValueError("Decoder study requires five-stem FFT64 CLI acceptance")
     if cli_profile not in ("default", "fft64"):
         raise ValueError("Unknown CUDA CLI profile")
     if cli_profile == "fft64" and (not cli_acceptance or settings_study or precision_study):
@@ -99,6 +102,7 @@ def launch(api):
         "cli_acceptance": cli_acceptance,
         "cuda_cli_profile": cli_profile,
         "cuda_bass_study": bass_study,
+        "cuda_early_decoder": early_decoder,
         "cuda_settings_study": settings_study,
         "cuda_precision_study": precision_study,
         "gpu_id": gpu_id,
@@ -142,6 +146,7 @@ def launch(api):
             "SPT_FFT_BATCH_POLICY": fft_policy,
             "SPT_CUDA_CLI_PROFILE": cli_profile,
             "SPT_CUDA_BASS_STUDY": str(bass_study).lower(),
+            "SPT_CUDA_EARLY_DECODER": str(early_decoder).lower(),
             "SPT_CLI_ACCEPTANCE": str(cli_acceptance).lower(),
             "SPT_CUDA_PRECISION_STUDY": str(precision_study).lower(),
             "SPT_CUDA_SETTINGS_STUDY": str(settings_study).lower(),
