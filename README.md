@@ -122,9 +122,10 @@ uv run --no-sync spleeterpt separate song.wav --checkpoint weights/5stems.pt --d
 On the Blackwell MIG, this CLI option passed **23/25** official TensorFlow waveform comparisons
 in each mode (default **10/25**). A second run found the same 270 failing channel samples in both
 modes on the repeated mix. All fell outside the model-window overlaps, and 199 were concentrated
-in 18.8 ms of left-channel bass. An Intel CPU replay passed those 199 positions. The sixth decoder
-block produced the largest reduction in their worst error on that host. CUDA attribution is still open.
-[Failure locations and decoder replay](docs/five-stem-cuda-multiwindow-20261129.md).
+in 18.8 ms of left-channel bass. On Blackwell, substituting the first two TensorFlow decoder blocks
+in the second window brought all 199 targets inside tolerance. The repeated mix still had 69 failing
+channel samples across drums and bass in that diagnostic replay.
+[CUDA decoder replay](docs/five-stem-blackwell-bass-window-20261202.md) · [Failure locations and Intel comparison](docs/five-stem-cuda-multiwindow-20261129.md).
 At 600 s, bounded inference used **572 MiB** versus **17.01 GiB** for full-file inference.
 The CUDA TRIOS holdout remains unopened and five-stem weights remain research-only.
 [Calibration, long-file results and raw evidence](docs/five-stem-cuda-cli-fft64-20261127.md).

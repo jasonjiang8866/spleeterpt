@@ -1,0 +1,86 @@
+{
+  "device": "cuda",
+  "target_count": 199,
+  "transitions": {
+    "tf_through_decoder_1": {
+      "targets_fixed": 199,
+      "targets_introduced": 0,
+      "targets_still_failing": 0,
+      "targets_peak_over_tolerance": 0.9267172997105645,
+      "outside_targets_fixed": 0,
+      "outside_targets_introduced": 72
+    },
+    "tf_through_decoder_2": {
+      "targets_fixed": 0,
+      "targets_introduced": 0,
+      "targets_still_failing": 0,
+      "targets_peak_over_tolerance": 0.6355388456797562,
+      "outside_targets_fixed": 74,
+      "outside_targets_introduced": 0
+    },
+    "tf_through_decoder_3": {
+      "targets_fixed": 0,
+      "targets_introduced": 23,
+      "targets_still_failing": 23,
+      "targets_peak_over_tolerance": 1.0363132264042996,
+      "outside_targets_fixed": 7,
+      "outside_targets_introduced": 27
+    },
+    "tf_through_decoder_4": {
+      "targets_fixed": 7,
+      "targets_introduced": 6,
+      "targets_still_failing": 22,
+      "targets_peak_over_tolerance": 1.020468822145493,
+      "outside_targets_fixed": 30,
+      "outside_targets_introduced": 0
+    },
+    "tf_through_decoder_5": {
+      "targets_fixed": 22,
+      "targets_introduced": 0,
+      "targets_still_failing": 0,
+      "targets_peak_over_tolerance": 0.8823901040208141,
+      "outside_targets_fixed": 0,
+      "outside_targets_introduced": 75
+    },
+    "tf_through_decoder_6": {
+      "targets_fixed": 0,
+      "targets_introduced": 0,
+      "targets_still_failing": 0,
+      "targets_peak_over_tolerance": 0.4122188359378091,
+      "outside_targets_fixed": 97,
+      "outside_targets_introduced": 131
+    },
+    "tf_through_logits": {
+      "targets_fixed": 0,
+      "targets_introduced": 0,
+      "targets_still_failing": 0,
+      "targets_peak_over_tolerance": 0.4122188359378091,
+      "outside_targets_fixed": 0,
+      "outside_targets_introduced": 0
+    },
+    "tf_through_masks": {
+      "targets_fixed": 0,
+      "targets_introduced": 0,
+      "targets_still_failing": 0,
+      "targets_peak_over_tolerance": 0.4117888441061633,
+      "outside_targets_fixed": 0,
+      "outside_targets_introduced": 0
+    },
+    "tf_inverse": {
+      "targets_fixed": 0,
+      "targets_introduced": 0,
+      "targets_still_failing": 0,
+      "targets_peak_over_tolerance": 0.4115188632354365,
+      "outside_targets_fixed": 0,
+      "outside_targets_introduced": 1
+    },
+    "official_target_window": {
+      "targets_fixed": 0,
+      "targets_introduced": 0,
+      "targets_still_failing": 0,
+      "targets_peak_over_tolerance": 0.0,
+      "outside_targets_fixed": 131,
+      "outside_targets_introduced": 0
+    }
+  }
+}
