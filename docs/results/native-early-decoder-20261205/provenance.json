@@ -1,0 +1,156 @@
+{
+  "source_commit": "f6e23e67422145552382724df3967333e32d5607",
+  "workflow_run": 47496854318,
+  "attempt": 1,
+  "artifact": {
+    "id": 15923431996,
+    "digest": "sha256:4b74e0202339c6b5dfc20003c91ec1915ceb1ad8335d207759740814215a0b7a"
+  },
+  "sha256_uncompressed": {
+    "cuda-cli.json.gz": "423108ed79aa2ca7cfd3f05908c78fc874c1195efc74207bf2b0a7f3dc0c42f2",
+    "native-early-decoder.json.gz": "5105b128fa2be6a4d7cf5705844bad094af64adf93dbf6fa98b725af12a159d1"
+  },
+  "bundle_sha256": "a269caccf131fd3fc68c00296db02aa6a308fd774db386756df76ac57530b668",
+  "image": "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853",
+  "gpu_runtime": {
+    "requested_gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+    "device_count": 1,
+    "capability": [
+      12,
+      0
+    ],
+    "total_memory_bytes": 25367150592
+  },
+  "checkpoint_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "baseline_reference_run": 46253940046,
+  "worker_complete": true,
+  "numerical_rejections": [
+    "cuda-cli"
+  ],
+  "cuda_trios_opened": false,
+  "compute": {
+    "cost_per_hour": 0.69,
+    "controller_elapsed_seconds": 1419.2346749305725,
+    "compute_cost_upper_estimate_usd": 0.27201997936169303,
+    "cost_scope": "wall-clock at quoted rate; excludes persistent storage/request charges; not invoice",
+    "cleanup_confirmed": true
+  },
+  "resources": {
+    "before_run": 47496766126,
+    "before_project_pods": 0,
+    "gpu_capacity_run": 47496783785,
+    "catalog_region": "EUR-IS-2",
+    "worker_status_running_run": 47498526498,
+    "after_run": 47498975128,
+    "observed_at_utc": "2026-12-05T08:25:11.590176+00:00",
+    "project_pods": 0,
+    "same_existing_global_volume": true
+  },
+  "local_recovery": {
+    "cuda_cli_profile": "fft64",
+    "source_commit": "f6e23e67422145552382724df3967333e32d5607",
+    "fft_batch_policy": "pad-long-tail",
+    "release_eligible": false,
+    "compute_deleted": true,
+    "bundle_sha256": "a269caccf131fd3fc68c00296db02aa6a308fd774db386756df76ac57530b668",
+    "recovery": "fresh process after verified Pod disappearance",
+    "execution_location": "local",
+    "verifier_sha256": "372c4129275f3ccc3cb8696731928236259f20c2d5d28361b68614fb4661fd71",
+    "all_members_verified": true,
+    "gpu_acceptance_revalidated": false,
+    "acceptance_status": "rejected",
+    "early_decoder_status": "complete",
+    "early_decoder_summary": {
+      "full": {
+        "native": {
+          "passed": 23,
+          "failed_samples": 270
+        },
+        "block_1": {
+          "passed": 22,
+          "failed_samples": 134
+        },
+        "block_2": {
+          "passed": 22,
+          "failed_samples": 72
+        },
+        "both": {
+          "passed": 23,
+          "failed_samples": 74
+        }
+      },
+      "bounded": {
+        "native": {
+          "passed": 23,
+          "failed_samples": 270
+        },
+        "block_1": {
+          "passed": 22,
+          "failed_samples": 134
+        },
+        "block_2": {
+          "passed": 22,
+          "failed_samples": 72
+        },
+        "both": {
+          "passed": 23,
+          "failed_samples": 74
+        }
+      }
+    }
+  },
+  "github_recovery": {
+    "cuda_cli_profile": "fft64",
+    "source_commit": "f6e23e67422145552382724df3967333e32d5607",
+    "fft_batch_policy": "pad-long-tail",
+    "release_eligible": false,
+    "compute_deleted": true,
+    "bundle_sha256": "a269caccf131fd3fc68c00296db02aa6a308fd774db386756df76ac57530b668",
+    "recovery": "fresh process after verified Pod disappearance",
+    "execution_location": "GitHub Actions",
+    "verifier_sha256": "372c4129275f3ccc3cb8696731928236259f20c2d5d28361b68614fb4661fd71",
+    "all_members_verified": true,
+    "gpu_acceptance_revalidated": false,
+    "acceptance_status": "rejected",
+    "early_decoder_status": "complete",
+    "early_decoder_summary": {
+      "full": {
+        "native": {
+          "passed": 23,
+          "failed_samples": 270
+        },
+        "block_1": {
+          "passed": 22,
+          "failed_samples": 134
+        },
+        "block_2": {
+          "passed": 22,
+          "failed_samples": 72
+        },
+        "both": {
+          "passed": 23,
+          "failed_samples": 74
+        }
+      },
+      "bounded": {
+        "native": {
+          "passed": 23,
+          "failed_samples": 270
+        },
+        "block_1": {
+          "passed": 22,
+          "failed_samples": 134
+        },
+        "block_2": {
+          "passed": 22,
+          "failed_samples": 72
+        },
+        "both": {
+          "passed": 23,
+          "failed_samples": 74
+        }
+      }
+    }
+  }
+}
