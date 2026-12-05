@@ -1,6 +1,6 @@
 # Native five-stem early decoder precision on Intel
 
-On an Intel Xeon Platinum 8573C, computing the first two transposed convolutions together in FP64 brought the repeated mix's piano stem inside the official TensorFlow waveform tolerance. Five stem/fixture comparisons still failed. The same four variants await validation on the Blackwell MIG where the original bass discrepancy was observed.
+On an Intel Xeon Platinum 8573C, computing the first two transposed convolutions together in FP64 brought the repeated mix's piano stem inside the official TensorFlow waveform tolerance. Five stem/fixture comparisons still failed. A subsequent [Blackwell MIG run](five-stem-native-early-decoder-blackwell-20261205.md) verified all four variants on the GPU where the original bass discrepancy was observed.
 
 ## Four variants on five calibration inputs
 
@@ -21,7 +21,7 @@ The other three inputs passed every comparison across all variants. Widening bot
 
 The 199 left-bass coordinates were frozen from the previous Blackwell FFT64 CLI run. All 199 passed on this Intel baseline and when widening both blocks. Widening either block alone caused 125 or 119 to cross the threshold. An Intel improvement in the five-input score cannot establish that widening both will fix Blackwell's existing failures. The GPU screen therefore retains all four variants, checks its original full-file and bounded PCM hashes and compares gains and regressions both inside and outside those coordinates.
 
-The next decision depends on native Blackwell calibration against its reproduced 23/25 baseline. Five-stem release and the CUDA holdout remain gated on calibration.
+The Blackwell run reproduced its 23/25 baseline and all 199 original failures. Five-stem release and the CUDA holdout remain gated on calibration.
 
 ## Reproduction and evidence
 
