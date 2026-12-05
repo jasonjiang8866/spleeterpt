@@ -3,19 +3,98 @@
 import json
 import math
 import re
+import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
 from benchmark_preflight import ReadOnly
-from control import Runpod, identity, owned, request
+from control import API, NoRedirect, Runpod, identity, owned, request
 from gpu_profile import ADA, MIG24
 from worker import PROGRESS
 
+# Only these labels can leave the runner. Both streams can contain command lines.
+EVENTS = (
+    ("disk-full", ("no space left on device",)),
+    ("oom", ("out of memory", "oomkilled")),
+    (
+        "image-pull-failed",
+        ("error pulling", "failed to pull", "manifest unknown", "pull access denied"),
+    ),
+    ("mount-failed", ("mount failed", "failed to mount")),
+    (
+        "git-failed",
+        (
+            "fatal: unable to access",
+            "fatal: could not read from remote",
+            "fatal: repository",
+            "fatal: early eof",
+        ),
+    ),
+    ("process-fatal", ("fatal:",)),
+    (
+        "container-failed",
+        ("error starting container", "failed to start container", "exec format error"),
+    ),
+    ("image-pull", ("pulling", "extracting", "download complete")),
+    ("container-start", ("start container", "container started", "starting container")),
+    ("git-clone", ("cloning into",)),
+)
+
+
+def startup_events(pod_id, key):
+    """Read a bounded SSE backfill from the provider for an already ownership-checked Pod."""
+    if not re.fullmatch(r"[a-zA-Z0-9]+", pod_id):
+        raise ValueError("Invalid Pod ID")
+    req = urllib.request.Request(
+        f"{API}/pods/{pod_id}/logs?tail=100",
+        headers={"Authorization": "Bearer " + key, "Accept": "text/event-stream"},
+    )
+    categories = {}
+    total = 0
+    deadline = time.monotonic() + 8
+    try:
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=4) as response:
+            if response.headers.get_content_type() != "text/event-stream":
+                return {"status": "unexpected-content-type"}
+            while total < 128 * 1024 and time.monotonic() < deadline:
+                line = response.readline(8192)
+                if not line:
+                    break
+                total += len(line)
+                if not line.startswith(b"data:"):
+                    continue
+                try:
+                    event = json.loads(line[5:])
+                except (ValueError, UnicodeError):
+                    continue
+                if not isinstance(event, dict) or event.get("source") not in (
+                    "system",
+                    "container",
+                ):
+                    continue
+                message = event.get("line")
+                if not isinstance(message, str):
+                    continue
+                message = message.lower()
+                for label, fragments in EVENTS:
+                    if any(fragment in message for fragment in fragments):
+                        categories[label] = categories.get(label, 0) + 1
+                        break
+    except urllib.error.HTTPError as error:
+        return {"status": f"http-{error.code}"}
+    except TimeoutError:
+        return {"status": "timeout", "category_counts": categories}
+    except OSError:
+        return {"status": "unavailable", "category_counts": categories}
+    return {"status": "read", "category_counts": categories}
+
 
 def observe(api, repo, repo_id):
-    api = ReadOnly(api)
+    inventory = ReadOnly(api)
     rows = []
-    for pod in api.pods():
+    for pod in inventory.pods():
         if not owned(pod, repo, repo_id):
             continue
         env = pod.get("env", {})
@@ -40,7 +119,10 @@ def observe(api, repo, repo_id):
                 f"https://{pod_id}-8888.proxy.runpod.net/result",
                 token=env["SPT_RESULT_TOKEN"],
             )
-        except (KeyError, RuntimeError):
+        except (KeyError, RuntimeError) as error:
+            http = re.fullmatch(r"HTTP ([1-5][0-9]{2}) from remote service(?: \(.*\))?", str(error))
+            row["proxy_error"] = "http-" + http[1] if http else "unavailable"
+            row["startup_events"] = startup_events(pod_id, api.key)
             rows.append(row)
             continue
         if result.get("status") in {"running", "passed", "failed"}:
