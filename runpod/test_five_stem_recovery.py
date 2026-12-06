@@ -150,6 +150,17 @@ class Tests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "omitted native decoder"):
                 verify(root, allow_rejected=True)
 
+    def test_completed_drum_scope_requires_its_own_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prepare(root)
+            path = root / "provision.json"
+            meta = json.loads(path.read_text())
+            meta.update(cli_acceptance=True, cuda_cli_profile="fft64", cuda_drum_scope=True)
+            path.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError, "drum-scope.json"):
+                verify(root, allow_rejected=True)
+
     def test_rejects_missing_cleanup_or_corruption(self):
         for corrupt in (False, True):
             with tempfile.TemporaryDirectory() as temp:

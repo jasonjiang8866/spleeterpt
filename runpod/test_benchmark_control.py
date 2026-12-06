@@ -154,7 +154,14 @@ class Tests(unittest.TestCase):
         meta = self.run_controller(early, env={**env, "SPT_CUDA_EARLY_DECODER": "true"})
         self.assertTrue(meta["cuda_early_decoder"])
         self.assertEqual(early.calls[0][2]["env"]["SPT_CUDA_EARLY_DECODER"], "true")
+        drum = Fake()
+        meta = self.run_controller(drum, env={**env, "SPT_CUDA_DRUM_SCOPE": "true"})
+        self.assertTrue(meta["cuda_drum_scope"])
+        self.assertEqual(drum.calls[0][2]["env"]["SPT_CUDA_DRUM_SCOPE"], "true")
         for change in (
+            {"SPT_CUDA_DRUM_SCOPE": "true", "SPT_CUDA_EARLY_DECODER": "true"},
+            {"SPT_CUDA_DRUM_SCOPE": "true", "SPT_CUDA_CLI_PROFILE": "default"},
+            {"SPT_CUDA_DRUM_SCOPE": "true", "SPT_ALLOW_4090_FALLBACK": "true"},
             {"SPT_CUDA_EARLY_DECODER": "true", "SPT_CUDA_CLI_PROFILE": "default"},
             {"SPT_CUDA_BASS_STUDY": "true", "SPT_CUDA_EARLY_DECODER": "true"},
             {"SPT_CUDA_BASS_STUDY": "true", "SPT_CUDA_CLI_PROFILE": "default"},
