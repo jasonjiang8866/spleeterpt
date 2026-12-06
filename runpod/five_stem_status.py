@@ -1,11 +1,15 @@
 """Read-only, allowlisted status for this repository's active five-stem worker."""
 
+import http.client
 import json
 import math
 import re
+import socket
+import threading
 import time
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -43,6 +47,46 @@ EVENTS = (
 )
 
 
+STARTUP_DEADLINE_SECONDS = 8
+STARTUP_SOCKET_TIMEOUT_SECONDS = 4
+STARTUP_MAX_BYTES = 128 * 1024
+STARTUP_MAX_LINE_BYTES = 8192
+
+
+@contextmanager
+def _startup_opener(deadline):
+    """Abort the connected socket at the deadline, even inside a blocking readline."""
+    timers = []
+
+    class DeadlineHandler(urllib.request.HTTPHandler, urllib.request.HTTPSHandler):
+        def do_open(self, http_class, req, **kwargs):
+            class Connection(http_class):
+                def connect(self):
+                    super().connect()
+                    sock = self.sock
+
+                    def abort():
+                        try:
+                            # Bypass SSLSocket.shutdown's mutation of TLS state.
+                            socket.socket.shutdown(sock, socket.SHUT_RDWR)
+                        except OSError:
+                            pass  # The response may already have closed the socket.
+
+                    timer = threading.Timer(max(0, deadline - time.monotonic()), abort)
+                    timer.daemon = True
+                    timers.append(timer)
+                    timer.start()
+
+            return super().do_open(Connection, req, **kwargs)
+
+    try:
+        yield urllib.request.build_opener(NoRedirect, DeadlineHandler())
+    finally:
+        for timer in timers:
+            timer.cancel()
+            timer.join()
+
+
 def startup_events(pod_id, key):
     """Read a bounded SSE backfill from the provider for an already ownership-checked Pod."""
     if not re.fullmatch(r"[a-zA-Z0-9]+", pod_id):
@@ -53,16 +97,37 @@ def startup_events(pod_id, key):
     )
     categories = {}
     total = 0
-    deadline = time.monotonic() + 8
+    deadline = time.monotonic() + STARTUP_DEADLINE_SECONDS
+    discarding = False
     try:
-        with urllib.request.build_opener(NoRedirect).open(req, timeout=4) as response:
+        with (
+            _startup_opener(deadline) as opener,
+            opener.open(req, timeout=STARTUP_SOCKET_TIMEOUT_SECONDS) as response,
+        ):
+            if time.monotonic() >= deadline:
+                raise TimeoutError
             if response.headers.get_content_type() != "text/event-stream":
                 return {"status": "unexpected-content-type"}
-            while total < 128 * 1024 and time.monotonic() < deadline:
-                line = response.readline(8192)
+            while total < STARTUP_MAX_BYTES:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError
+                limit = min(STARTUP_MAX_LINE_BYTES, STARTUP_MAX_BYTES - total)
+                line = response.readline(limit)
+                if time.monotonic() >= deadline:
+                    raise TimeoutError
                 if not line:
+                    if discarding or response.length not in (None, 0):
+                        raise http.client.IncompleteRead(b"")
                     break
                 total += len(line)
+                if not line.endswith(b"\n"):
+                    if len(line) < limit:
+                        raise http.client.IncompleteRead(b"")
+                    discarding = True
+                    continue
+                if discarding:
+                    discarding = False
+                    continue
                 if not line.startswith(b"data:"):
                     continue
                 try:
@@ -83,11 +148,17 @@ def startup_events(pod_id, key):
                         categories[label] = categories.get(label, 0) + 1
                         break
     except urllib.error.HTTPError as error:
-        return {"status": f"http-{error.code}"}
-    except TimeoutError:
+        error.close()
+        if time.monotonic() < deadline:
+            return {"status": f"http-{error.code}"}
         return {"status": "timeout", "category_counts": categories}
-    except OSError:
-        return {"status": "unavailable", "category_counts": categories}
+    except (OSError, http.client.HTTPException) as error:
+        timed_out = (
+            time.monotonic() >= deadline
+            or isinstance(error, TimeoutError)
+            or isinstance(getattr(error, "reason", None), TimeoutError)
+        )
+        return {"status": "timeout" if timed_out else "unavailable", "category_counts": categories}
     return {"status": "read", "category_counts": categories}
 
 
