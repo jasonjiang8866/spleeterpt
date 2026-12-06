@@ -24,19 +24,20 @@ from spleeterpt.cli import _cuda_precision
 from spleeterpt.streaming import separate_file
 
 ARMS = {"native": (), "block_1": (0,), "block_2": (1,), "both": (0, 1)}
-CONTRASTS = (
-    ("native", "block_1"),
-    ("native", "block_2"),
-    ("native", "both"),
-    ("block_1", "both"),
-    ("block_2", "both"),
-)
+DRUM_ARMS = {"native": (), "drums_only": (0, 1), "non_drums": (0, 1), "all_stems": (0, 1)}
+
+
+def contrasts(variants):
+    native, first, second, both = variants
+    return ((native, first), (native, second), (native, both), (first, both), (second, both))
 
 
 @contextmanager
-def widen(model, indices):
+def widen(model, indices, *, stems=None):
     with ExitStack() as stack:
-        for net in model.unets.values():
+        for stem, net in model.unets.items():
+            if stems is not None and stem not in stems:
+                continue
             for index in indices:
                 layer = net.decoder[index]
                 stack.enter_context(
@@ -63,8 +64,32 @@ def transitions(before, after, targets):
     }
 
 
+def drum_trace(reference, outputs, masks, config):
+    """Keep both sides of each threshold crossing on the same decoded stereo grid."""
+    union = np.logical_or.reduce([mask["drums"] for mask in masks.values()])
+    channels, samples = np.nonzero(union)
+    ref = reference[channels, samples].astype(np.float64)
+    values = {name: wave[channels, samples].astype(np.float64) for name, wave in outputs.items()}
+    first = samples // config.hop_length + 1
+    # At a hop boundary the newest frame has a zero first Hann coefficient.
+    last = (samples + config.n_fft - 1) // config.hop_length
+    return {
+        "channel": channels.tolist(),
+        "sample": samples.tolist(),
+        "first_frame": first.tolist(),
+        "last_frame": last.tolist(),
+        "first_window": (first // config.segment_frames).tolist(),
+        "last_window": (last // config.segment_frames).tolist(),
+        "reference": ref.tolist(),
+        "output": {name: v.tolist() for name, v in values.items()},
+        "signed_ratio": {
+            name: ((v - ref) / (ATOL + RTOL * np.abs(ref))).tolist() for name, v in values.items()
+        },
+    }
+
+
 @torch.inference_mode()
-def measure(oracle, model, waveform, snapshot, targets, device, directory):
+def measure(oracle, model, waveform, snapshot, targets, device, directory, *, drum_scope=False):
     stems = model.config.instruments
     path = directory / "input.wav"
     sf.write(path, waveform.numpy().T, model.config.sample_rate, subtype="FLOAT")
@@ -76,10 +101,12 @@ def measure(oracle, model, waveform, snapshot, targets, device, directory):
     ref = oracle.separate(waveform)
     ref_hash = {s: pcm_hash(ref[s]) for s in stems}
     record = {"input_pcm_sha256": input_hash, "reference_sha256": ref_hash, "modes": {}}
+    variants = DRUM_ARMS if drum_scope else ARMS
+    selected_stems = {"drums_only": {"drums"}, "non_drums": set(stems) - {"drums"}}
     for mode in ("full", "bounded"):
-        arms, masks = {}, {}
-        for name, indices in ARMS.items():
-            with widen(model, indices):
+        arms, masks, drums = {}, {}, {}
+        for name, indices in variants.items():
+            with widen(model, indices, stems=selected_stems.get(name)):
                 if mode == "full":
                     output = {
                         s: x.numpy()
@@ -91,6 +118,8 @@ def measure(oracle, model, waveform, snapshot, targets, device, directory):
                         s: audio.read_audio(files[s], model.config.sample_rate).numpy()
                         for s in stems
                     }
+            if drum_scope:
+                drums[name] = output["drums"]
             hashes = {s: pcm_hash(output[s]) for s in stems}
             if (
                 name == "native"
@@ -113,9 +142,13 @@ def measure(oracle, model, waveform, snapshot, targets, device, directory):
             "arms": arms,
             "contrasts": {
                 f"{left}_to_{right}": transitions(masks[left], masks[right], targets)
-                for left, right in CONTRASTS
+                for left, right in contrasts(variants)
             },
         }
+        if drum_scope:
+            record["modes"][mode]["drum_trace"] = drum_trace(
+                ref["drums"], drums, masks, model.config
+            )
     return record
 
 
@@ -125,6 +158,11 @@ def main():
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--upstream-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--drum-scope",
+        action="store_true",
+        help="Cross drum and non-drum U-Net precision in both early decoder blocks",
+    )
     args = parser.parse_args()
     if os.environ.get("TF_ENABLE_ONEDNN_OPTS") != "0":
         raise ValueError("Start the frozen TF reference with oneDNN disabled")
@@ -145,6 +183,7 @@ def main():
                         targets if name == "music_multiwindow" else np.array([], dtype=int),
                         args.device,
                         Path(temp),
+                        drum_scope=args.drum_scope,
                     )
     finally:
         oracle.close()
@@ -158,7 +197,7 @@ def main():
         "evidence_sha256": RAW_SHA,
         "reference_run": 46253940046,
         "targets": targets.tolist(),
-        "scopes": list(ARMS),
+        "scopes": list(DRUM_ARMS if args.drum_scope else ARMS),
         "atol": ATOL,
         "rtol": RTOL,
         "torch_version": str(torch.__version__),
@@ -168,6 +207,8 @@ def main():
         "cases": results,
         "release_eligible": False,
     }
+    if args.drum_scope:
+        report["study_kind"] = "drum-scope"
     args.output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
 
 
