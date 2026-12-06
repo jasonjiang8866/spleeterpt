@@ -132,22 +132,22 @@ def send(handler, data, *, chunked=False):
 
 class SSEHTTPTests(unittest.TestCase):
     def fetch(self, serve, *, deadline=0.8, idle_timeout=4):
-        with local_sse(serve) as (url, requests):
-            with (
-                patch("five_stem_status.API", url),
-                patch("five_stem_status.STARTUP_DEADLINE_SECONDS", deadline),
-                patch("five_stem_status.STARTUP_SOCKET_TIMEOUT_SECONDS", idle_timeout),
-            ):
-                timers_before = set(threading.enumerate())
-                start = time.monotonic()
-                result = startup_events("pod1", "fake")
-                elapsed = time.monotonic() - start
-                self.assertFalse(
-                    any(
-                        isinstance(t, threading.Timer)
-                        for t in set(threading.enumerate()) - timers_before
-                    )
+        with (
+            local_sse(serve) as (url, requests),
+            patch("five_stem_status.API", url),
+            patch("five_stem_status.STARTUP_DEADLINE_SECONDS", deadline),
+            patch("five_stem_status.STARTUP_SOCKET_TIMEOUT_SECONDS", idle_timeout),
+        ):
+            timers_before = set(threading.enumerate())
+            start = time.monotonic()
+            result = startup_events("pod1", "fake")
+            elapsed = time.monotonic() - start
+            self.assertFalse(
+                any(
+                    isinstance(t, threading.Timer)
+                    for t in set(threading.enumerate()) - timers_before
                 )
+            )
         self.assertEqual(requests, [("/pods/pod1/logs?tail=100", "Bearer fake")])
         self.assertNotIn("private-", str(result))
         return result, elapsed
@@ -168,7 +168,7 @@ class SSEHTTPTests(unittest.TestCase):
         for chunked in (False, True):
             with self.subTest(chunked=chunked):
 
-                def serve(handler, stop):
+                def serve(handler, stop, *, chunked=chunked):
                     start_sse(handler, chunked=chunked)
                     send(handler, GOOD, chunked=chunked)
                     send(handler, FATAL.rstrip(b"\n"), chunked=chunked)
