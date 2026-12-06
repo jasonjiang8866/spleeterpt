@@ -68,7 +68,11 @@ Frame, window and sample indices are zero-based. A range includes both ends and 
 | Repeated, left | 0 | 423256–423269 | 414–417 | 14 | 1.216 |
 | Repeated, left | 1 | 574773–574827 | 562–565 | 52 | 1.325 |
 
-All 52 failures in the last row draw on the same four synthesis frames. Of those, 26 passed with native precision, drums widened alone, and the other four widened alone. They crossed the threshold only when both groups were widened. The two original-mix failures also occurred with drums widened alone. A targeted next experiment can hold the encoder and spectrum fixed in window 1, substitute the official drum and non-drum logits separately before softmax, and compare the resulting masks and signed errors at those 52 coordinates. Recheck the entire bass waveform and all five stems with each intervention.
+All 52 failures in the last row draw on the same four synthesis frames. Of those, 26 passed with native precision, drums widened alone, and the other four widened alone. They crossed the threshold only when both groups were widened. The two original-mix failures also occurred with drums widened alone.
+
+The signed errors allow a second check before attributing the 26 crossings to a nonlinear interaction. At each of the 52 locations, predict the all-stems signed error ratio by adding the drums-only and other-four ratios and subtracting the native ratio. This additive prediction exceeds tolerance at all 52, including all 26 joint-only crossings. Its largest absolute difference from the observed all-stems ratio is 0.0071 tolerance units across the 52 points (median 0.0010). The two groups' small shifts therefore suffice to predict the threshold crossings at these locations. The trace does not isolate the operation that produced each shift.
+
+A targeted next experiment can hold the encoder and spectrum fixed in window 1, substitute the official drum and non-drum logits separately before softmax, and compare the resulting masks and signed errors at those 52 coordinates. Recheck the entire bass waveform and all five stems with each intervention.
 
 The public FFT64 CLI remained at 23/25 per mode. CUDA TRIOS stayed unopened and five-stem weights remain research-only. The controller recorded 399.19 seconds at US$0.69/hour, approximately US$0.0765 in compute. The estimate excludes storage and request charges. The post-run inventory found zero project Pods and the same existing Global Volume.
 
