@@ -68,7 +68,15 @@ def score(reference, output, targets, previous):
 
 
 def window_pass(
-    model, waveform, *, capture=None, stage=None, values=None, masks=None, spectra=None
+    model,
+    waveform,
+    *,
+    capture=None,
+    stage=None,
+    values=None,
+    masks=None,
+    spectra=None,
+    observe=None,
 ):
     """Run the production FFT64 full-file path. Hooks replace only window 2."""
     index = -1
@@ -93,12 +101,32 @@ def window_pass(
 
         return hook
 
+    def head_hook(stem):
+        def hook(module, args, out):
+            if index == WINDOW:
+                observe("logits", stem, out[0])
+
+        return hook
+
+    native_softmax = torch.Tensor.softmax
+
+    def softmax(x, *args, **kwargs):
+        result = native_softmax(x, *args, **kwargs)
+        if index == WINDOW:
+            for i, stem in enumerate(model.config.instruments):
+                observe("softmax", stem, result[0, i])
+        return result
+
     ratio_masks, istft = audio.ratio_masks, audio.istft
 
     def ratio(estimates, config):
         result = ratio_masks(estimates, config)
         if index == WINDOW:
-            return torch.empty_like(result).copy_(masks)
+            if masks is not None:
+                result = torch.empty_like(result).copy_(masks)
+            if observe is not None:
+                for i, stem in enumerate(config.instruments):
+                    observe("ratio_mask", stem, result[0, i])
         return result
 
     def inverse(spec, config, length):
@@ -112,10 +140,14 @@ def window_pass(
                 raw = capture[stem] = []
                 for layer in net.encoder:
                     stack.callback(layer.register_forward_hook(collect(raw)).remove)
-            if stage is not None:
+            if stage is not None and stem in values:
                 layer = net.output if stage == "logits" else net.decoder_norm[stage]
                 stack.callback(layer.register_forward_hook(substitute(values[stem])).remove)
-        if masks is not None:
+            if observe is not None:
+                stack.callback(net.output.register_forward_hook(head_hook(stem)).remove)
+        if observe is not None:
+            stack.enter_context(patch.object(torch.Tensor, "softmax", softmax))
+        if masks is not None or observe is not None:
             stack.enter_context(patch.object(audio, "ratio_masks", ratio))
         if spectra is not None:
             stack.enter_context(patch.object(audio, "istft", inverse))

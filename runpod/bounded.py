@@ -279,10 +279,13 @@ def run(output, *, five_stem=False):
         early_decoder = os.environ.get("SPT_CUDA_EARLY_DECODER") == "true"
         drum_scope = os.environ.get("SPT_CUDA_DRUM_SCOPE") == "true"
         bass_study = os.environ.get("SPT_CUDA_BASS_STUDY") == "true"
-        if five_stem and (early_decoder or drum_scope or bass_study):
+        drum_logits = os.environ.get("SPT_CUDA_DRUM_LOGITS") == "true"
+        if five_stem and (early_decoder or drum_scope or bass_study or drum_logits):
             script, filename = "scripts/study_early_decoder.py", "native-early-decoder.json"
             if drum_scope:
                 filename = "drum-scope.json"
+            elif drum_logits:
+                script, filename = "scripts/study_drum_logits.py", "drum-logits.json"
             elif bass_study:
                 script, filename = "scripts/study_bass_window.py", "bass-window.json"
             subprocess.run(

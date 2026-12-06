@@ -104,6 +104,27 @@ def verify(root, *, allow_rejected=False):
             recovered["cuda_bass_status"] = "complete"
         elif report["complete"]:
             raise ValueError("Completed worker omitted the requested bass window study")
+    if meta.get("cuda_drum_logits"):
+        from drum_logits_result import audit as audit_drum_logits
+
+        if (
+            meta["gpu_id"] != MIG24
+            or cli_profile != "fft64"
+            or any(
+                meta.get(k) for k in ("cuda_drum_scope", "cuda_bass_study", "cuda_early_decoder")
+            )
+        ):
+            raise ValueError("Drum logits require standalone Blackwell MIG FFT64 acceptance")
+        recovered["drum_logits_status"] = "missing"
+        if "drum-logits.json" in report["bundle"]["files"]:
+            with tarfile.open(root / "listening-and-metrics.tar", "r:") as archive:
+                study = json.load(archive.extractfile("drum-logits.json"))
+            recovered["drum_logits_summary"] = audit_drum_logits(
+                study, report["cuda_cli"], meta["commit"]
+            )
+            recovered["drum_logits_status"] = "complete"
+        elif report["complete"]:
+            raise ValueError("Completed worker omitted drum-logits.json")
     drum_scope = meta.get("cuda_drum_scope", False)
     if drum_scope or meta.get("cuda_early_decoder"):
         from early_decoder_result import audit
