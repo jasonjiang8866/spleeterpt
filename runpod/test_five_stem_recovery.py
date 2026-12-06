@@ -128,6 +128,28 @@ class Tests(unittest.TestCase):
         probe["calibration"].clear()
         self.assertEqual(compare_cli_to_screen(probe, sha), {"status": "pending_music_original"})
 
+    def test_requested_bass_window_cannot_be_lost_from_completed_archive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            prepare(root)
+            path = root / "provision.json"
+            meta = json.loads(path.read_text())
+            meta.update(cli_acceptance=True, cuda_cli_profile="fft64", cuda_bass_study=True)
+            path.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError, "omitted the requested bass"):
+                verify(root, allow_rejected=True)
+
+    def test_requested_early_decoder_must_be_present_when_complete(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            prepare(root)
+            path = root / "provision.json"
+            meta = json.loads(path.read_text())
+            meta.update(cli_acceptance=True, cuda_cli_profile="fft64", cuda_early_decoder=True)
+            path.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError, "omitted native decoder"):
+                verify(root, allow_rejected=True)
+
     def test_rejects_missing_cleanup_or_corruption(self):
         for corrupt in (False, True):
             with tempfile.TemporaryDirectory() as temp:

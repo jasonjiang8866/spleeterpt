@@ -10,9 +10,14 @@ official Deezer release.
 [Model architecture](#model-architecture) · [Alternatives](#spleeter-and-its-alternatives) ·
 [When to use Spleeter](#where-spleeter-and-this-port-fit) · [Current progress](#current-progress)
 
-**Five-stem progress · 22 Nov 2026.** The opt-in CPU path passed all
-25 calibration waveform checks on both AMD EPYC 9V74 and DigitalOcean Premium Intel.
-Both hosts also passed all 10 stem checks on the same two TRIOS chamber recordings. On a Blackwell MIG, the production CUDA CLI passed 10/25 calibration waveforms in both full-file and bounded modes. The release catalog offers 2 and 4 stems.
+**Five-stem progress · 5 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
+AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recordings. On Blackwell
+MIG, the FFT64 CUDA CLI passed 23/25. Widening the first two decoder convolutions together
+passed the entire repeated-mix bass waveform and reduced failing channel samples from 270 to 74.
+All 74 were in drums, across two mixes. Both inference modes still passed 23/25.
+Five-stem weights remain research-only.
+[Blackwell four-variant comparison](docs/five-stem-native-early-decoder-blackwell-20261205.md) ·
+[Intel comparison](docs/five-stem-native-early-decoder-20261203.md) ·
 [Five-stem results and availability](#five-stem-validation)
 
 ## Long-audio inference with bounded memory
@@ -116,7 +121,16 @@ uv run --no-sync spleeterpt separate song.wav --checkpoint weights/5stems.pt --d
   --five-stem-cuda-precision --bounded-memory --output outputs/song-5stems
 ```
 
-Full CUDA CLI calibration, long-file memory and TRIOS validation of this option are pending.
+On the Blackwell MIG, this CLI option passed **23/25** official TensorFlow waveform comparisons
+in each mode (default **10/25**). A second run found the same 270 failing channel samples in both
+modes on the repeated mix. All fell outside the model-window overlaps, and 199 were concentrated
+in 18.8 ms of left-channel bass. On Blackwell, substituting the first two TensorFlow decoder blocks
+in the second window brought all 199 targets inside tolerance. The repeated mix still had 69 failing
+channel samples across drums and bass in that diagnostic replay.
+[CUDA decoder replay](docs/five-stem-blackwell-bass-window-20261202.md) · [Failure locations and Intel comparison](docs/five-stem-cuda-multiwindow-20261129.md).
+At 600 s, bounded inference used **572 MiB** versus **17.01 GiB** for full-file inference.
+The CUDA TRIOS holdout remains unopened and five-stem weights remain research-only.
+[Calibration, long-file results and raw evidence](docs/five-stem-cuda-cli-fft64-20261127.md).
 [Earlier GPU measurements](docs/five-stem-gpu-20261102.md)
 
 ## Ready-to-use official weights

@@ -276,6 +276,27 @@ def run(output, *, five_stem=False):
                     if destination.exists():
                         report["benchmarks"][key] = json.loads(destination.read_text())
                     save()
+        early_decoder = os.environ.get("SPT_CUDA_EARLY_DECODER") == "true"
+        if five_stem and (early_decoder or os.environ.get("SPT_CUDA_BASS_STUDY") == "true"):
+            subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/study_early_decoder.py"
+                    if early_decoder
+                    else "scripts/study_bass_window.py",
+                    "--device",
+                    "cuda",
+                    "--weights",
+                    work / "weights",
+                    "--upstream-root",
+                    work / "upstream",
+                    "--output",
+                    export / ("native-early-decoder.json" if early_decoder else "bass-window.json"),
+                ],
+                cwd=ROOT,
+                check=True,
+                env={**os.environ, "TF_ENABLE_ONEDNN_OPTS": "0"},
+            )
         report["complete"] = True
     finally:
         (export / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")

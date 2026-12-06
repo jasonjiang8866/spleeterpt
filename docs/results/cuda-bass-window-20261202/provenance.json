@@ -1,0 +1,55 @@
+{
+  "source_commit": "221f83c099f03cad2480c5da8ee22a0f9f2b354a",
+  "run": 46727568505,
+  "attempt": 1,
+  "artifact_id": 15532606982,
+  "artifact_sha256": "2e7b322a0d72c5261a8e5f3449f81016b27501fd14279fcba6095c2d80a0be1f",
+  "bundle_sha256": "dc3345b3d48234c508cdcf4c9160693b6631f10c4db22349543da4f5144ddac0",
+  "cuda_cli_sha256": "7843b1e744bd350bf17a4a3fa5f79ddb42874d4c25b0aa769d77f92cc80fcfa6",
+  "bass_window_sha256": "71de9311182b3da171344fc5c508ec655b329f5de391cc295738768ebbc23355",
+  "audit_sha256": "6f2e664a280c700604d2d469a90334df68f6165f6501a9ef58c0d2d82dd91336",
+  "audit_commit": "6bcc3b1ae758073f4c876fa08631c5c25b052df2",
+  "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "checkpoint_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "image": "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853",
+  "gpu_runtime": {
+    "requested_gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+    "device_count": 1,
+    "capability": [
+      12,
+      0
+    ],
+    "total_memory_bytes": 25367150592
+  },
+  "torch_version": "2.8.0+cu128",
+  "tensorflow_version": "2.18.1",
+  "worker_completed_measurements": true,
+  "acceptance_status": "rejected",
+  "release_eligible": false,
+  "bass_study_status": "complete",
+  "numerical_rejections": [
+    "cuda-cli"
+  ],
+  "all_members_verified": true,
+  "before": {
+    "run": 46727250372,
+    "observed_at_utc": "2026-12-01T19:31:40.644481+00:00",
+    "project_pods": 0
+  },
+  "during": {
+    "run": 46727784750,
+    "observed_at_utc": "2026-12-01T19:34:27.135145+00:00",
+    "project_pods": 1,
+    "actual_rate_usd_per_hour": 0.69
+  },
+  "after": {
+    "run": 46728877997,
+    "observed_at_utc": "2026-12-01T19:40:16.674374+00:00",
+    "project_pods": 0,
+    "cleanup_confirmed": true
+  },
+  "controller_elapsed_seconds": 353.96648502349854,
+  "compute_cost_upper_estimate_usd": 0.06784357629617055,
+  "compute_cost_basis": "controller wall time at actual hourly rate; excludes storage and request charges"
+}

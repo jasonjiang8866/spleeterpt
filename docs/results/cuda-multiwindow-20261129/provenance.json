@@ -1,0 +1,74 @@
+{
+  "source_commit": "14ce3e5ce7a3738553903073b7b415e94d69fa5a",
+  "workflow_run": 46253940046,
+  "attempt": 1,
+  "artifact": {
+    "id": 15307351926,
+    "digest": "sha256:19db5ed41c7d700155c946c2b22c6a29f52b7445935eca6fb5074f1a02495683"
+  },
+  "bundle_sha256": "a36aacb104cca9e6ecd74f1607b0259b9ada91ae6f9ac718a028ffc0234e390e",
+  "cli_report_sha256": "0d12e2af3535734e80fffa7eddd0cf0bdbae0e325047147db8c70c495f120c5e",
+  "image": "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853",
+  "gpu_runtime": {
+    "requested_gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+    "device_count": 1,
+    "capability": [
+      12,
+      0
+    ],
+    "total_memory_bytes": 25367150592
+  },
+  "checkpoint_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "original_run": 45855512496,
+  "changed_calibration_hashes": {
+    "input": [],
+    "reference": [],
+    "full": [],
+    "bounded": []
+  },
+  "worker_complete": true,
+  "numerical_rejections": [
+    "cuda-cli"
+  ],
+  "fft_matrix_cases": 84,
+  "auxiliary_benchmark_pass": {
+    "5stems-synthetic": true,
+    "5stems-real": true,
+    "5stems-piano-0": true,
+    "5stems-piano-15": true,
+    "5stems-piano-30": true
+  },
+  "cuda_edge_cases_passed": true,
+  "cuda_regression_output": "3 passed, 128 deselected in 3.72s",
+  "resource_checks": {
+    "before_run": 46253835718,
+    "before_project_pods": 0,
+    "during_run": 46253990591,
+    "during_project_pods": 1,
+    "after_run": 46254782827,
+    "after_project_pods": 0,
+    "after_utc": "2026-11-29T10:57:04.286870+00:00"
+  },
+  "compute": {
+    "controller_elapsed_seconds": 561.475695848465,
+    "cost_per_hour": 0.69,
+    "compute_cost_upper_estimate_usd": 0.10761617503762244,
+    "cost_scope": "wall-clock at quoted rate; excludes persistent storage/request charges; not invoice",
+    "cleanup_confirmed": true
+  },
+  "recovery": {
+    "cuda_cli_profile": "fft64",
+    "source_commit": "14ce3e5ce7a3738553903073b7b415e94d69fa5a",
+    "fft_batch_policy": "pad-long-tail",
+    "release_eligible": false,
+    "compute_deleted": true,
+    "bundle_sha256": "a36aacb104cca9e6ecd74f1607b0259b9ada91ae6f9ac718a028ffc0234e390e",
+    "recovery": "fresh process after verified Pod disappearance",
+    "execution_location": "GitHub Actions",
+    "verifier_sha256": "f3b598d9abf3a6071d76a09a64d4f32f13ab1d9ef01f646ecfce6245b299b627",
+    "all_members_verified": true,
+    "gpu_acceptance_revalidated": false,
+    "acceptance_status": "rejected"
+  }
+}

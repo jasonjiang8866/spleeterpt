@@ -146,7 +146,18 @@ class Tests(unittest.TestCase):
         meta = self.run_controller(api, env=env)
         self.assertEqual(meta["cuda_cli_profile"], "fft64")
         self.assertEqual(api.calls[0][2]["env"]["SPT_CUDA_CLI_PROFILE"], "fft64")
+        bass = Fake()
+        meta = self.run_controller(bass, env={**env, "SPT_CUDA_BASS_STUDY": "true"})
+        self.assertTrue(meta["cuda_bass_study"])
+        self.assertEqual(bass.calls[0][2]["env"]["SPT_CUDA_BASS_STUDY"], "true")
+        early = Fake()
+        meta = self.run_controller(early, env={**env, "SPT_CUDA_EARLY_DECODER": "true"})
+        self.assertTrue(meta["cuda_early_decoder"])
+        self.assertEqual(early.calls[0][2]["env"]["SPT_CUDA_EARLY_DECODER"], "true")
         for change in (
+            {"SPT_CUDA_EARLY_DECODER": "true", "SPT_CUDA_CLI_PROFILE": "default"},
+            {"SPT_CUDA_BASS_STUDY": "true", "SPT_CUDA_EARLY_DECODER": "true"},
+            {"SPT_CUDA_BASS_STUDY": "true", "SPT_CUDA_CLI_PROFILE": "default"},
             {"SPT_CUDA_SETTINGS_STUDY": "true"},
             {"SPT_CUDA_PRECISION_STUDY": "true"},
             {"SPT_CLI_ACCEPTANCE": "false"},
