@@ -17,12 +17,13 @@ on:
         type: boolean
         default: false
       cuda_cli_profile:
-        description: 'CUDA profile for CLI acceptance (fft64 uses the five-stem CLI precision option)'
+        description: 'CLI precision profile; fft64-drum-logits adds the frozen single-window Blackwell study'
         type: choice
         default: default
         options:
           - default
           - fft64
+          - fft64-drum-logits
       cuda_bass_study:
         description: 'Trace window 2 decoder blocks, masks and synthesis at 199 frozen bass samples (requires fft64 CLI acceptance)'
         type: boolean

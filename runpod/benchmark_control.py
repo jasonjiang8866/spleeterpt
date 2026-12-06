@@ -50,11 +50,14 @@ def launch(api):
     bass_study = os.environ.get("SPT_CUDA_BASS_STUDY") == "true"
     early_decoder = os.environ.get("SPT_CUDA_EARLY_DECODER") == "true"
     drum_scope = os.environ.get("SPT_CUDA_DRUM_SCOPE") == "true"
-    if drum_scope and os.environ.get("SPT_ALLOW_4090_FALLBACK") == "true":
+    drum_logits = cli_profile == "fft64-drum-logits"
+    if drum_logits:
+        cli_profile = "fft64"
+    if (drum_scope or drum_logits) and os.environ.get("SPT_ALLOW_4090_FALLBACK") == "true":
         raise ValueError("Drum study requires the archived Blackwell MIG controls")
-    if sum((early_decoder, bass_study, drum_scope)) > 1:
+    if sum((early_decoder, bass_study, drum_scope, drum_logits)) > 1:
         raise ValueError("Select one decoder experiment per run")
-    if (early_decoder or bass_study or drum_scope) and (
+    if (early_decoder or bass_study or drum_scope or drum_logits) and (
         profile != "five-stem" or cli_profile != "fft64"
     ):
         raise ValueError("Decoder study requires five-stem FFT64 CLI acceptance")
@@ -109,6 +112,7 @@ def launch(api):
         "cuda_bass_study": bass_study,
         "cuda_early_decoder": early_decoder,
         "cuda_drum_scope": drum_scope,
+        "cuda_drum_logits": drum_logits,
         "cuda_settings_study": settings_study,
         "cuda_precision_study": precision_study,
         "gpu_id": gpu_id,
@@ -153,6 +157,7 @@ def launch(api):
             "SPT_CUDA_CLI_PROFILE": cli_profile,
             "SPT_CUDA_BASS_STUDY": str(bass_study).lower(),
             "SPT_CUDA_DRUM_SCOPE": str(drum_scope).lower(),
+            "SPT_CUDA_DRUM_LOGITS": str(drum_logits).lower(),
             "SPT_CUDA_EARLY_DECODER": str(early_decoder).lower(),
             "SPT_CLI_ACCEPTANCE": str(cli_acceptance).lower(),
             "SPT_CUDA_PRECISION_STUDY": str(precision_study).lower(),

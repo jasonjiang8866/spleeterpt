@@ -65,3 +65,32 @@ def test_window_substitution_preserves_neighbors_and_removes_hooks(study, tiny_c
         assert np.array_equal(altered[stem][:, :start], observed[stem][:, :start])
         assert np.array_equal(altered[stem][:, end:], observed[stem][:, end:])
         assert np.array_equal(replay[stem], observed[stem])
+
+
+def test_partial_logits_and_observer_use_actual_window(study, tiny_config):
+    preset = tiny_config.preset(5)
+    config = replace(tiny_config, instruments=preset.instruments, mask_activation="softmax")
+    model = Spleeter(config).eval()
+    wave = torch.randn(2, 3 * config.segment_frames * config.hop_length)
+    seen = {}
+
+    def observe(stage, stem, value):
+        assert (stage, stem) not in seen
+        seen[stage, stem] = value.detach().clone()
+
+    study.window_pass(model, wave, observe=observe)
+    native, seen = seen, {}
+    shape = (1, config.segment_frames, config.frequency_bins, 2)
+    study.window_pass(
+        model,
+        wave,
+        stage="logits",
+        values={"drums": np.full(shape, 2, np.float32)},
+        observe=observe,
+    )
+    assert (seen["logits", "drums"] == 2).all()
+    for stem in set(config.instruments) - {"drums"}:
+        assert torch.equal(seen["logits", stem], native["logits", stem])
+    logits = torch.stack([seen["logits", s] for s in config.instruments])
+    for i, stem in enumerate(config.instruments):
+        torch.testing.assert_close(seen["softmax", stem], logits.softmax(0)[i])
