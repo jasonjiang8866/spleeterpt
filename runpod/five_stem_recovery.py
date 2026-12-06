@@ -10,7 +10,7 @@ from pathlib import Path
 from bass_window_result import audit as audit_bass_window
 from bounded_result import validate
 from finetune_result import validate_export
-from gpu_profile import validate_runtime
+from gpu_profile import MIG24, validate_runtime
 
 
 def verify(root, *, allow_rejected=False):
@@ -104,22 +104,32 @@ def verify(root, *, allow_rejected=False):
             recovered["cuda_bass_status"] = "complete"
         elif report["complete"]:
             raise ValueError("Completed worker omitted the requested bass window study")
-    if meta.get("cuda_early_decoder"):
+    drum_scope = meta.get("cuda_drum_scope", False)
+    if drum_scope or meta.get("cuda_early_decoder"):
         from early_decoder_result import audit
 
-        name = "native-early-decoder.json"
+        key = "drum_scope" if drum_scope else "early_decoder"
+        name = "drum-scope.json" if drum_scope else "native-early-decoder.json"
+        if drum_scope and (
+            meta["gpu_id"] != MIG24 or meta.get("cuda_early_decoder") or meta.get("cuda_bass_study")
+        ):
+            raise ValueError("Drum scope requires a standalone Blackwell MIG experiment")
         if cli_profile != "fft64":
             raise ValueError("Native decoder screen requires FFT64")
-        recovered["early_decoder_status"] = "missing"
+        recovered[f"{key}_status"] = "missing"
         if name in report["bundle"]["files"]:
             with tarfile.open(root / "listening-and-metrics.tar", "r:") as archive:
                 study = json.load(archive.extractfile(name))
-            recovered["early_decoder_summary"] = audit(
-                study, report["cuda_cli"], device="cuda", commit=meta["commit"]
+            recovered[f"{key}_summary"] = audit(
+                study,
+                report["cuda_cli"],
+                device="cuda",
+                commit=meta["commit"],
+                drum_scope=drum_scope,
             )
-            recovered["early_decoder_status"] = "complete"
+            recovered[f"{key}_status"] = "complete"
         elif report["complete"]:
-            raise ValueError("Completed worker omitted native decoder screen")
+            raise ValueError(f"Completed worker omitted native decoder screen: {name}")
     precision = meta.get("cuda_precision_study", False)
     if precision or meta.get("cuda_settings_study"):
         filename = "cuda-precision.json" if precision else "cuda-settings.json"

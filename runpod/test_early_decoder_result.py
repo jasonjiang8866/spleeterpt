@@ -65,3 +65,44 @@ class Tests(unittest.TestCase):
         base["pcm_sha256"]["bass"] = "f" * 64
         with self.assertRaisesRegex(ValueError, "baseline PCM"):
             self.verify("cuda")
+
+
+class DrumScopeTests(unittest.TestCase):
+    def setUp(self):
+        self.study = read("drum-scope-20261207/amd-cpu.json.gz")
+        self.cli = read("native-early-decoder-20261205/cuda-cli.json.gz")
+
+    def verify(self):
+        return audit(
+            self.study, self.cli, device="cpu", commit=self.study["source_commit"], drum_scope=True
+        )
+
+    def test_real_cpu_drum_crossings(self):
+        summary = self.verify()
+        self.assertEqual(summary["full"], summary["bounded"])
+        self.assertEqual(
+            summary["full"]["non_drums"],
+            {
+                "passed": 19,
+                "failed_samples": 3534,
+                "drums_fixed_vs_native": 131,
+                "drums_new_vs_native": 98,
+            },
+        )
+
+    def test_reject_wrong_ratio_or_window_and_missing_coverage(self):
+        sample = self.study["cases"]["music_original"]["modes"]["bounded"]
+        trace = sample["drum_trace"]
+        ratio = trace["signed_ratio"]["drums_only"]
+        old = ratio[0]
+        ratio[0] += 1
+        with self.assertRaisesRegex(ValueError, "signed drum ratio"):
+            self.verify()
+        ratio[0] = old
+        trace["last_window"][0] += 1
+        with self.assertRaisesRegex(ValueError, "synthesis support"):
+            self.verify()
+        trace["last_window"][0] -= 1
+        sample["arms"]["native"]["stems"]["drums"]["failed"] -= 1
+        with self.assertRaisesRegex(ValueError, "failure coverage"):
+            self.verify()

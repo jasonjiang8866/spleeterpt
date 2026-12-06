@@ -18,8 +18,20 @@ def study(monkeypatch):
 
 
 @torch.inference_mode()
-@pytest.mark.parametrize("arm", ["native", "block_1", "block_2", "both"])
-def test_widen_visits_only_selected_layers_and_restores(study, arm, tiny_config, monkeypatch):
+@pytest.mark.parametrize(
+    "arm, scope",
+    [
+        ("native", None),
+        ("block_1", None),
+        ("block_2", None),
+        ("both", None),
+        ("both", {"drums"}),
+        ("both", {"bass", "vocals", "other", "piano"}),
+    ],
+)
+def test_widen_visits_only_selected_layers_and_restores(
+    study, arm, scope, tiny_config, monkeypatch
+):
     preset = tiny_config.preset(5)
     config = replace(
         tiny_config, instruments=preset.instruments, mask_activation=preset.mask_activation
@@ -35,11 +47,11 @@ def test_widen_visits_only_selected_layers_and_restores(study, arm, tiny_config,
     monkeypatch.setattr(SameConvTranspose2d, "forward", observe)
     x = torch.randn(1, 2, config.segment_frames, config.frequency_bins)
     selected = study.ARMS[arm]
-    with pytest.raises(RuntimeError, match="interrupt"), study.widen(model, selected):
+    with pytest.raises(RuntimeError, match="interrupt"), study.widen(model, selected, stems=scope):
         model(x)
         assert seen == {
-            layer: i in selected
-            for net in model.unets.values()
+            layer: i in selected and (scope is None or stem in scope)
+            for stem, net in model.unets.items()
             for i, layer in enumerate(net.decoder)
         }
         raise RuntimeError("interrupt")
@@ -59,3 +71,19 @@ def test_threshold_crossings_are_paired_by_stem_channel_and_sample(study):
         "outside_fixed": 1,
         "outside_introduced": 1,
     }
+
+
+def test_drum_trace_includes_repaired_and_new_points_at_window_overlap(study, tiny_config):
+    size = tiny_config.segment_frames * tiny_config.hop_length
+    start = size - tiny_config.n_fft
+    ref = np.zeros((2, size), dtype=np.float32)
+    outputs = {key: ref.copy() for key in study.DRUM_ARMS}
+    outputs["native"][1, start] = -2e-5
+    outputs["drums_only"][0, start + 1] = 3e-5
+    outputs["non_drums"][1, start] = -5e-6
+    masks = {k: {"drums": np.abs(v) > study.ATOL} for k, v in outputs.items()}
+    trace = study.drum_trace(ref, outputs, masks, tiny_config)
+    assert list(zip(trace["channel"], trace["sample"])) == [(0, start + 1), (1, start)]
+    assert trace["first_window"] == [0, 0] and trace["last_window"] == [1, 0]
+    assert trace["signed_ratio"]["native"] == pytest.approx([0, -2])
+    assert trace["signed_ratio"]["non_drums"] == pytest.approx([0, -0.5])
