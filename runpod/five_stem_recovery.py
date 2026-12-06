@@ -72,6 +72,14 @@ def verify(root, *, allow_rejected=False):
         "gpu_acceptance_revalidated": accepted,
         "acceptance_status": "accepted" if accepted else "rejected",
     }
+    if cli_profile == "fft64":
+        from precision_result import compare_cli_to_screen
+
+        recovered["cuda_cli_screen_replay"] = (
+            compare_cli_to_screen(report["cuda_cli"], meta["commit"])
+            if "cuda_cli" in report
+            else {"status": "missing_cli_report"}
+        )
     if meta.get("cuda_bass_study"):
         if cli_profile != "fft64":
             raise ValueError("Bass window requires the FFT64 CLI baseline")
