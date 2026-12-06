@@ -65,6 +65,18 @@ def audit(result, cli, commit, device="cuda"):
         or baseline["pcm_sha256"] != history["modes"]["full"]["arms"]["all_stems"]["pcm_sha256"]
     ):
         raise ValueError("Blackwell waveform controls differ")
+    if device == "cuda":
+        trace = history["modes"]["full"]["drum_trace"]
+        index = {
+            s: i
+            for i, (c, s) in enumerate(zip(trace["channel"], trace["sample"], strict=True))
+            if c == 0
+        }
+        positions = [index[s] for s in result["target_samples"]]
+        if result["target_reference"] != [trace["reference"][i] for i in positions] or baseline[
+            "target_output"
+        ] != [trace["output"]["all_stems"][i] for i in positions]:
+            raise ValueError("Blackwell frozen samples differ from the archived trace")
     summary = {}
     for name, arm in arms.items():
         counts = {s: row["failed"] for s, row in arm["stems"].items()}
