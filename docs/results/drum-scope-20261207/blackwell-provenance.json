@@ -1,0 +1,93 @@
+{
+  "source_commit": "1d58f5ce81fd7386a43e1a9182c979152cc1db32",
+  "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "checkpoint_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+  "image": "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853",
+  "workflow_run": 47673290313,
+  "attempt": 1,
+  "artifact_id": 15998605121,
+  "zip_sha256": "11b0e1af0f8b9df169f6ff57e1de0195685cdaceb25fd8bb660a4a5cd5ef09f3",
+  "bundle_sha256": "0b543b7d28400f531f9a1c0ccda01c2e2f6c93f2c29231b4c694bd656783ae29",
+  "sha256_uncompressed": {
+    "blackwell.json.gz": "e06f0389a260f6f1a06dcefbd6a482de9e0a5e914d4359d318b3fac10a5b01c6",
+    "cuda-cli.json.gz": "d1cab951a29951b30d06cca70ec016cfd61c7a346efec0a4a3bfcd5f0478e0bc"
+  },
+  "paid_run_count": 1,
+  "cost_per_hour_usd": 0.69,
+  "controller_seconds": 399.1911928653717,
+  "estimated_compute_usd": 0.07651164529919624,
+  "estimate_scope": "Controller elapsed time at observed hourly price, excluding persistent storage and requests",
+  "resource_observations": {
+    "preflight_run": 47673038132,
+    "preflight_project_pods": 0,
+    "capacity_run": 47673061439,
+    "catalog_region": "EUR-IS-2",
+    "worker_status_runs": [
+      47673370768,
+      47673795380
+    ],
+    "postflight_run": 47674110315,
+    "postflight_project_pods": 0,
+    "same_global_volume": true
+  },
+  "cleanup_confirmed": true,
+  "local_and_actions_recovery_match": true,
+  "release_eligible": false,
+  "cli_acceptance": "rejected",
+  "cuda_trios_opened": false,
+  "summary": {
+    "full": {
+      "native": {
+        "passed": 23,
+        "failed_samples": 270,
+        "drums_fixed_vs_native": 0,
+        "drums_new_vs_native": 0
+      },
+      "drums_only": {
+        "passed": 22,
+        "failed_samples": 142,
+        "drums_fixed_vs_native": 25,
+        "drums_new_vs_native": 55
+      },
+      "non_drums": {
+        "passed": 23,
+        "failed_samples": 259,
+        "drums_fixed_vs_native": 26,
+        "drums_new_vs_native": 12
+      },
+      "all_stems": {
+        "passed": 23,
+        "failed_samples": 74,
+        "drums_fixed_vs_native": 27,
+        "drums_new_vs_native": 45
+      }
+    },
+    "bounded": {
+      "native": {
+        "passed": 23,
+        "failed_samples": 270,
+        "drums_fixed_vs_native": 0,
+        "drums_new_vs_native": 0
+      },
+      "drums_only": {
+        "passed": 22,
+        "failed_samples": 142,
+        "drums_fixed_vs_native": 25,
+        "drums_new_vs_native": 55
+      },
+      "non_drums": {
+        "passed": 23,
+        "failed_samples": 259,
+        "drums_fixed_vs_native": 26,
+        "drums_new_vs_native": 12
+      },
+      "all_stems": {
+        "passed": 23,
+        "failed_samples": 74,
+        "drums_fixed_vs_native": 27,
+        "drums_new_vs_native": 45
+      }
+    }
+  }
+}

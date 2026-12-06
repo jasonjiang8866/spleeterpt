@@ -46,6 +46,50 @@ PY
 
 ## Blackwell comparison
 
-The manual five-stem workflow accepts `cuda_drum_scope=true` with `cli_acceptance=true`, `cuda_cli_profile=fft64`, `fft_batch_study=true` and the existing paid confirmation. The comparison requires the same Blackwell MIG 24 GB class and excludes the 4090 fallback. Recovery verifies both controls against the December 5 archive, including all five stem waveforms' hashes in both inference modes. The baseline must also reproduce the archived multi-window drum coordinates. On that GPU the all-stems control had **2 original and 72 repeated** drum failures. The AMD measurements above cannot determine which U-Net changes account for those specific GPU errors.
+One RTX PRO 6000 Blackwell MIG 24 GB completed all four variants. Recovery reproduced the December 5 baseline and all-stems controls, including each stem's output hashes. Full-file and bounded modes agreed on all counts below, and their drum traces matched point for point.
 
-The screen leaves the release decision with the public CLI protocol. A candidate must pass 25/25 in both modes, long-file waveform and memory checks, then the frozen CUDA TRIOS holdout.
+| U-Nets widened | Passed / 25 | Failed channel samples | Original drums | Repeated drums | Repeated bass | Drum points fixed / newly failing vs baseline |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | 23 | 270 | 0 | 56 | 214 | 0 / 0 |
+| Drums only | 22 | 142 | 6 | 80 | 56 | 25 / 55 |
+| Other four | 23 | 259 | 0 | 42 | 217 | 26 / 12 |
+| All five | 23 | 74 | 2 | 72 | 0 | 27 / 45 |
+
+The other-four variant gave the fewest drum failures (42) and left 217 bass samples outside tolerance. Widening all five brought bass inside tolerance on every input. Of the 74 remaining drum failures, 29 had already failed at baseline and 45 were newly failing relative to baseline. Vocals, piano and other passed across all four variants.
+
+### Where the 74 drum samples occur
+
+Frame, window and sample indices are zero-based. A range includes both ends and can contain passing samples.
+
+| Input, channel | Model window | Sample span | Contributing frames | Failed samples | Worst error / tolerance |
+| --- | ---: | --- | --- | ---: | ---: |
+| Original, right | 0 | 323606–323607 | 317–320 | 2 | 1.023 |
+| Repeated, right | 0 | 291402–291411 | 285–288 | 6 | 1.180 |
+| Repeated, left | 0 | 423256–423269 | 414–417 | 14 | 1.216 |
+| Repeated, left | 1 | 574773–574827 | 562–565 | 52 | 1.325 |
+
+All 52 failures in the last row draw on the same four synthesis frames. Of those, 26 passed with native precision, drums widened alone, and the other four widened alone. They crossed the threshold only when both groups were widened. The two original-mix failures also occurred with drums widened alone. A targeted next experiment can hold the encoder and spectrum fixed in window 1, substitute the official drum and non-drum logits separately before softmax, and compare the resulting masks and signed errors at those 52 coordinates. Recheck the entire bass waveform and all five stems with each intervention.
+
+The public FFT64 CLI remained at 23/25 per mode. CUDA TRIOS stayed unopened and five-stem weights remain research-only. The controller recorded 399.19 seconds at US$0.69/hour, approximately US$0.0765 in compute. The estimate excludes storage and request charges. The post-run inventory found zero project Pods and the same existing Global Volume.
+
+[GPU run](https://github.com/jasonjiang8866/spleeterpt/actions/runs/47673290313) · [Post-run inventory](https://github.com/jasonjiang8866/spleeterpt/actions/runs/47674110315) · [Four-arm GPU trace](results/drum-scope-20261207/blackwell.json.gz) · [CLI calibration](results/drum-scope-20261207/cuda-cli.json.gz) · [Run identity, checksums and independent recovery](results/drum-scope-20261207/blackwell-provenance.json)
+
+To replay the GPU evidence from the repository root with Python's standard library, run the following command.
+
+```bash
+PYTHONPATH=runpod python - <<'PY'
+import gzip, hashlib, json
+from pathlib import Path
+from early_decoder_result import audit
+root = Path("docs/results/drum-scope-20261207")
+p = json.loads((root / "blackwell-provenance.json").read_text())
+def load(name):
+    raw = gzip.decompress((root / name).read_bytes())
+    assert hashlib.sha256(raw).hexdigest() == p["sha256_uncompressed"][name]
+    return json.loads(raw)
+summary = audit(load("blackwell.json.gz"), load("cuda-cli.json.gz"),
+                device="cuda", commit=p["source_commit"], drum_scope=True)
+assert summary == p["summary"]
+print(summary)
+PY
+```
