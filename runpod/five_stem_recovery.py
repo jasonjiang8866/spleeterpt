@@ -107,7 +107,10 @@ def verify(root, *, allow_rejected=False):
     frame_scope = meta.get("cuda_drum_frame_scope", False)
     if frame_scope and not meta.get("cuda_drum_logits"):
         raise ValueError("Four-frame study requires the drum-logit profile")
-    if meta.get("cuda_drum_logits"):
+    native_tail = meta.get("cuda_native_drum_tail", False)
+    if native_tail and meta.get("cuda_drum_logits"):
+        raise ValueError("Select one drum study")
+    if meta.get("cuda_drum_logits") or native_tail:
         from drum_logits_result import audit as audit_drum_logits
 
         if (
@@ -117,10 +120,15 @@ def verify(root, *, allow_rejected=False):
                 meta.get(k) for k in ("cuda_drum_scope", "cuda_bass_study", "cuda_early_decoder")
             )
         ):
-            raise ValueError("Drum logits require standalone Blackwell MIG FFT64 acceptance")
+            raise ValueError("Drum studies require standalone Blackwell MIG FFT64 acceptance")
         audit_study = audit_drum_logits
         label, filename = "drum_logits", "drum-logits.json"
-        if frame_scope:
+        if native_tail:
+            from native_drum_tail_result import audit as audit_native
+
+            audit_study = audit_native
+            label, filename = "native_drum_tail", "native-drum-tail.json"
+        elif frame_scope:
             from drum_frames_result import audit as audit_frames
 
             audit_study = audit_frames

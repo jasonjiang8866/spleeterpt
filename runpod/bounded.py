@@ -281,10 +281,13 @@ def run(output, *, five_stem=False):
         bass_study = os.environ.get("SPT_CUDA_BASS_STUDY") == "true"
         drum_logits = os.environ.get("SPT_CUDA_DRUM_LOGITS") == "true"
         frame_scope = os.environ.get("SPT_CUDA_DRUM_FRAME_SCOPE") == "true"
-        if five_stem and (early_decoder or drum_scope or bass_study or drum_logits):
+        native_tail = os.environ.get("SPT_CUDA_NATIVE_DRUM_TAIL") == "true"
+        if five_stem and any((early_decoder, drum_scope, bass_study, drum_logits, native_tail)):
             script, filename = "scripts/study_early_decoder.py", "native-early-decoder.json"
             if drum_scope:
                 filename = "drum-scope.json"
+            elif native_tail:
+                script, filename = "scripts/study_native_drum_tail.py", "native-drum-tail.json"
             elif drum_logits:
                 script = "scripts/study_drum_logits.py"
                 filename = "drum-frames.json" if frame_scope else "drum-logits.json"
