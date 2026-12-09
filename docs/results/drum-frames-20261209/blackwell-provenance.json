@@ -1,0 +1,384 @@
+{
+  "source_commit": "3b1563c7c1b3c95b0af133039a7d98baa37dfdd7",
+  "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "checkpoint_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+  "image": "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853",
+  "bundle_sha256": "3025edfc6d2048667bb1e0b24cd96eea36e76f66212d15b609646c87c1d3bbd6",
+  "sha256_uncompressed": {
+    "blackwell.json.gz": "a3d8ae6993a53995b9fc64182cad275c96c6e46007f5df78a44d1d571c43ed83",
+    "cuda-cli.json.gz": "1a9584461b2a62d3e8d5f4a0e1b323c23adcd822f46af7bbe8817ec6c861d8e6"
+  },
+  "cost_per_hour_usd": 0.69,
+  "controller_seconds": 483.97163558006287,
+  "estimated_compute_usd": 0.09276123015284536,
+  "cleanup_confirmed": true,
+  "local_and_actions_recovery_match": true,
+  "release_eligible": false,
+  "cli_acceptance": "rejected",
+  "cuda_trios_opened": false,
+  "cli_passed": {
+    "full": 23,
+    "bounded": 23
+  },
+  "summary": {
+    "arms": {
+      "candidate": {
+        "target_failed": 52,
+        "max_target_ratio": 1.3246764557720034,
+        "failed": {
+          "vocals": 0,
+          "piano": 0,
+          "drums": 72,
+          "bass": 0,
+          "other": 0
+        }
+      },
+      "whole": {
+        "target_failed": 0,
+        "max_target_ratio": 0.4101083958809867,
+        "failed": {
+          "vocals": 0,
+          "piano": 0,
+          "drums": 46,
+          "bass": 221,
+          "other": 0
+        }
+      },
+      "four_frames": {
+        "target_failed": 0,
+        "max_target_ratio": 0.4101083958809867,
+        "failed": {
+          "vocals": 0,
+          "piano": 0,
+          "drums": 20,
+          "bass": 0,
+          "other": 0
+        }
+      },
+      "complement": {
+        "target_failed": 52,
+        "max_target_ratio": 1.3246764557720034,
+        "failed": {
+          "vocals": 0,
+          "piano": 0,
+          "drums": 98,
+          "bass": 221,
+          "other": 0
+        }
+      }
+    },
+    "attribution": {
+      "vocals": {
+        "whole_introduced": 0,
+        "four_only": 0,
+        "complement_only": 0,
+        "both": 0,
+        "neither": 0,
+        "outside_four_frame_support": 0
+      },
+      "piano": {
+        "whole_introduced": 0,
+        "four_only": 0,
+        "complement_only": 0,
+        "both": 0,
+        "neither": 0,
+        "outside_four_frame_support": 0
+      },
+      "drums": {
+        "whole_introduced": 26,
+        "four_only": 0,
+        "complement_only": 26,
+        "both": 0,
+        "neither": 0,
+        "outside_four_frame_support": 26
+      },
+      "bass": {
+        "whole_introduced": 221,
+        "four_only": 0,
+        "complement_only": 221,
+        "both": 0,
+        "neither": 0,
+        "outside_four_frame_support": 221
+      },
+      "other": {
+        "whole_introduced": 0,
+        "four_only": 0,
+        "complement_only": 0,
+        "both": 0,
+        "neither": 0,
+        "outside_four_frame_support": 0
+      }
+    }
+  },
+  "groups": {
+    "drums": {
+      "whole": {
+        "new": [
+          {
+            "channel": 0,
+            "frames": [
+              882,
+              885
+            ],
+            "count": 23,
+            "sample_range": [
+              902808,
+              903101
+            ]
+          },
+          {
+            "channel": 1,
+            "frames": [
+              669,
+              672
+            ],
+            "count": 3,
+            "sample_range": [
+              684087,
+              684093
+            ]
+          }
+        ],
+        "fixed": [
+          {
+            "channel": 0,
+            "frames": [
+              562,
+              565
+            ],
+            "count": 52,
+            "sample_range": [
+              574773,
+              574827
+            ]
+          }
+        ]
+      },
+      "four_frames": {
+        "new": [],
+        "fixed": [
+          {
+            "channel": 0,
+            "frames": [
+              562,
+              565
+            ],
+            "count": 52,
+            "sample_range": [
+              574773,
+              574827
+            ]
+          }
+        ]
+      },
+      "complement": {
+        "new": [
+          {
+            "channel": 0,
+            "frames": [
+              882,
+              885
+            ],
+            "count": 23,
+            "sample_range": [
+              902808,
+              903101
+            ]
+          },
+          {
+            "channel": 1,
+            "frames": [
+              669,
+              672
+            ],
+            "count": 3,
+            "sample_range": [
+              684087,
+              684093
+            ]
+          }
+        ],
+        "fixed": []
+      }
+    },
+    "bass": {
+      "whole": {
+        "new": [
+          {
+            "channel": 0,
+            "frames": [
+              882,
+              885
+            ],
+            "count": 67,
+            "sample_range": [
+              902321,
+              903147
+            ]
+          },
+          {
+            "channel": 0,
+            "frames": [
+              883,
+              886
+            ],
+            "count": 9,
+            "sample_range": [
+              903336,
+              903344
+            ]
+          },
+          {
+            "channel": 0,
+            "frames": [
+              990,
+              993
+            ],
+            "count": 119,
+            "sample_range": [
+              1012872,
+              1013678
+            ]
+          },
+          {
+            "channel": 1,
+            "frames": [
+              991,
+              994
+            ],
+            "count": 26,
+            "sample_range": [
+              1013824,
+              1013849
+            ]
+          }
+        ],
+        "fixed": []
+      },
+      "four_frames": {
+        "new": [],
+        "fixed": []
+      },
+      "complement": {
+        "new": [
+          {
+            "channel": 0,
+            "frames": [
+              882,
+              885
+            ],
+            "count": 67,
+            "sample_range": [
+              902321,
+              903147
+            ]
+          },
+          {
+            "channel": 0,
+            "frames": [
+              883,
+              886
+            ],
+            "count": 9,
+            "sample_range": [
+              903336,
+              903344
+            ]
+          },
+          {
+            "channel": 0,
+            "frames": [
+              990,
+              993
+            ],
+            "count": 119,
+            "sample_range": [
+              1012872,
+              1013678
+            ]
+          },
+          {
+            "channel": 1,
+            "frames": [
+              991,
+              994
+            ],
+            "count": 26,
+            "sample_range": [
+              1013824,
+              1013849
+            ]
+          }
+        ],
+        "fixed": []
+      }
+    },
+    "piano": {
+      "whole": {
+        "new": [],
+        "fixed": []
+      },
+      "four_frames": {
+        "new": [],
+        "fixed": []
+      },
+      "complement": {
+        "new": [],
+        "fixed": []
+      }
+    },
+    "other": {
+      "whole": {
+        "new": [],
+        "fixed": []
+      },
+      "four_frames": {
+        "new": [],
+        "fixed": []
+      },
+      "complement": {
+        "new": [],
+        "fixed": []
+      }
+    },
+    "vocals": {
+      "whole": {
+        "new": [],
+        "fixed": []
+      },
+      "four_frames": {
+        "new": [],
+        "fixed": []
+      },
+      "complement": {
+        "new": [],
+        "fixed": []
+      }
+    }
+  },
+  "workflow_run": 48283695669,
+  "attempt": 1,
+  "artifact_id": 16274625459,
+  "zip_sha256": "75aa665019f5004779aa06da4b71ca41f3474a6194f6dbbe8e5c84cf7ceee9a6",
+  "paid_run_count": 1,
+  "estimate_scope": "Controller elapsed time at the observed hourly price, excluding persistent storage and requests",
+  "resource_observations": {
+    "preflight_run": 48282677796,
+    "preflight_project_pods": 0,
+    "capacity_run": 48282699433,
+    "catalog_region": "EUR-IS-2",
+    "worker_status_runs": [
+      48284037479,
+      48284687332
+    ],
+    "postflight_run": 48285207048,
+    "postflight_project_pods": 0,
+    "same_global_volume": true
+  },
+  "bass_intersection_with_production_cli": {
+    "shared": 119,
+    "only_intervention": 102,
+    "only_cli": 95
+  }
+}

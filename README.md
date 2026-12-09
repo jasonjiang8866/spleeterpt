@@ -10,15 +10,13 @@ official Deezer release.
 [Model architecture](#model-architecture) · [Alternatives](#spleeter-and-its-alternatives) ·
 [When to use Spleeter](#where-spleeter-and-this-port-fit) · [Current progress](#current-progress)
 
-**Five-stem progress · 7 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
-AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recordings. On Blackwell
-MIG, the FFT64 CUDA CLI passed 23/25. Widening the first two decoder convolutions together
-passed the entire repeated-mix bass waveform and reduced failing channel samples from 270 to 74.
-All 74 were in drums, across two mixes. Both inference modes still passed 23/25.
-A single-window diagnostic restored all 52 concentrated drum samples by substituting the official
-drum logits, but introduced 221 bass failures in the repeated mix. Substituting all five sets of
-logits also restored all 52 and left 110 bass failures.
-[Blackwell window comparison and CPU control](docs/five-stem-drum-logits-20261207.md#blackwell-mig-24-gb).
+**Five-stem progress · 9 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
+AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recordings.
+The Blackwell FFT64 CUDA CLI passed 23/25 in both full-file and bounded modes.
+On the repeated mix, replacing the experimental decoder's drum logits in four frames corrected
+52 drum samples, leaving 20 drum failures and zero bass failures. Replacing only the other
+508 frames reproduced all 221 bass regressions from the whole-window experiment.
+[Four-frame comparison and paired samples](docs/five-stem-drum-frames-20261209.md#blackwell-mig-24-gb).
 Five-stem weights remain research-only.
 [Blackwell four-variant comparison](docs/five-stem-native-early-decoder-blackwell-20261205.md) ·
 [Intel comparison](docs/five-stem-native-early-decoder-20261203.md) ·
