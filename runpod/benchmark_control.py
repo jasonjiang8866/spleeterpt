@@ -52,7 +52,8 @@ def launch(api):
     drum_scope = os.environ.get("SPT_CUDA_DRUM_SCOPE") == "true"
     frame_scope = cli_profile == "fft64-drum-frames"
     drum_logits = frame_scope or cli_profile == "fft64-drum-logits"
-    native_tail = cli_profile == "fft64-drum-tail"
+    block6 = cli_profile == "fft64-drum-block6"
+    native_tail = block6 or cli_profile == "fft64-drum-tail"
     if drum_logits or native_tail:
         cli_profile = "fft64"
     if (drum_scope or drum_logits or native_tail) and os.environ.get(
@@ -115,6 +116,7 @@ def launch(api):
         "cuda_bass_study": bass_study,
         "cuda_early_decoder": early_decoder,
         "cuda_drum_scope": drum_scope,
+        "cuda_drum_block6": block6,
         "cuda_native_drum_tail": native_tail,
         "cuda_drum_logits": drum_logits,
         "cuda_drum_frame_scope": frame_scope,
@@ -162,6 +164,7 @@ def launch(api):
             "SPT_CUDA_CLI_PROFILE": cli_profile,
             "SPT_CUDA_BASS_STUDY": str(bass_study).lower(),
             "SPT_CUDA_DRUM_SCOPE": str(drum_scope).lower(),
+            "SPT_CUDA_DRUM_BLOCK6": str(block6).lower(),
             "SPT_CUDA_NATIVE_DRUM_TAIL": str(native_tail).lower(),
             "SPT_CUDA_DRUM_LOGITS": str(drum_logits).lower(),
             "SPT_CUDA_DRUM_FRAME_SCOPE": str(frame_scope).lower(),
