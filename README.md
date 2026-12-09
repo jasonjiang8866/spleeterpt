@@ -10,7 +10,7 @@ official Deezer release.
 [Model architecture](#model-architecture) · [Alternatives](#spleeter-and-its-alternatives) ·
 [When to use Spleeter](#where-spleeter-and-this-port-fit) · [Current progress](#current-progress)
 
-**Five-stem progress · 9 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
+**Five-stem progress · 10 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
 AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recordings.
 The Blackwell FFT64 CUDA CLI passed 23/25 in both full-file and bounded modes.
 On the repeated mix, widening only drum decoder block 6 on top of the early-block candidate
@@ -18,6 +18,9 @@ fixed 49 of 52 target drum samples and introduced 103 bass failures. Across all 
 the candidate still passed 23/25 in both modes.
 [Native decoder comparison](docs/five-stem-native-drum-tail-20261209.md#blackwell-mig-24-gb) ·
 [Four-frame TensorFlow comparison](docs/five-stem-drum-frames-20261209.md#blackwell-mig-24-gb).
+On Intel, restoring the official drum convolution matched activation exactly in three monitored
+frame groups. The first remaining difference appeared at batch normalization.
+[Fixed-input decoder study](docs/five-stem-drum-block6-20261210.md).
 Five-stem weights remain research-only.
 [Blackwell four-variant comparison](docs/five-stem-native-early-decoder-blackwell-20261205.md) ·
 [Intel comparison](docs/five-stem-native-early-decoder-20261203.md) ·
