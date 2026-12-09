@@ -50,7 +50,8 @@ def launch(api):
     bass_study = os.environ.get("SPT_CUDA_BASS_STUDY") == "true"
     early_decoder = os.environ.get("SPT_CUDA_EARLY_DECODER") == "true"
     drum_scope = os.environ.get("SPT_CUDA_DRUM_SCOPE") == "true"
-    drum_logits = cli_profile == "fft64-drum-logits"
+    frame_scope = cli_profile == "fft64-drum-frames"
+    drum_logits = frame_scope or cli_profile == "fft64-drum-logits"
     if drum_logits:
         cli_profile = "fft64"
     if (drum_scope or drum_logits) and os.environ.get("SPT_ALLOW_4090_FALLBACK") == "true":
@@ -113,6 +114,7 @@ def launch(api):
         "cuda_early_decoder": early_decoder,
         "cuda_drum_scope": drum_scope,
         "cuda_drum_logits": drum_logits,
+        "cuda_drum_frame_scope": frame_scope,
         "cuda_settings_study": settings_study,
         "cuda_precision_study": precision_study,
         "gpu_id": gpu_id,
@@ -158,6 +160,7 @@ def launch(api):
             "SPT_CUDA_BASS_STUDY": str(bass_study).lower(),
             "SPT_CUDA_DRUM_SCOPE": str(drum_scope).lower(),
             "SPT_CUDA_DRUM_LOGITS": str(drum_logits).lower(),
+            "SPT_CUDA_DRUM_FRAME_SCOPE": str(frame_scope).lower(),
             "SPT_CUDA_EARLY_DECODER": str(early_decoder).lower(),
             "SPT_CLI_ACCEPTANCE": str(cli_acceptance).lower(),
             "SPT_CUDA_PRECISION_STUDY": str(precision_study).lower(),
