@@ -163,7 +163,15 @@ class Tests(unittest.TestCase):
         self.assertTrue(meta["cuda_drum_logits"])
         self.assertEqual(probe.calls[0][2]["env"]["SPT_CUDA_DRUM_LOGITS"], "true")
         self.assertEqual(probe.calls[0][2]["env"]["SPT_CUDA_CLI_PROFILE"], "fft64")
+        frames = Fake()
+        meta = self.run_controller(frames, env={**env, "SPT_CUDA_CLI_PROFILE": "fft64-drum-frames"})
+        self.assertTrue(meta["cuda_drum_frame_scope"])
+        worker = frames.calls[0][2]["env"]
+        self.assertEqual(worker["SPT_CUDA_DRUM_FRAME_SCOPE"], "true")
+        self.assertEqual(worker["SPT_CUDA_DRUM_LOGITS"], "true")
+        self.assertEqual(worker["SPT_CUDA_CLI_PROFILE"], "fft64")
         for change in (
+            {"SPT_CUDA_CLI_PROFILE": "fft64-drum-frames", "SPT_ALLOW_4090_FALLBACK": "true"},
             {"SPT_CUDA_CLI_PROFILE": "fft64-drum-logits", "SPT_ALLOW_4090_FALLBACK": "true"},
             {"SPT_CUDA_CLI_PROFILE": "fft64-drum-logits", "SPT_CUDA_DRUM_SCOPE": "true"},
             {"SPT_CUDA_DRUM_SCOPE": "true", "SPT_CUDA_EARLY_DECODER": "true"},

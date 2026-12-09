@@ -148,7 +148,17 @@ def main():
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--upstream-root", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--frame-scope",
+        action="store_true",
+        help="Partition the drum-only intervention by synthesis frame",
+    )
     args = parser.parse_args()
+    study_fn = measure
+    if args.frame_scope:
+        from study_drum_frames import measure as measure_frames
+
+        study_fn = measure_frames
     if os.environ.get("TF_ENABLE_ONEDNN_OPTS") != "0":
         raise ValueError("Disable oneDNN for the TF reference")
     archive, _, model, cases, prefix, upstream = load_calibration(
@@ -157,11 +167,11 @@ def main():
     oracle = OfficialGraph(prefix, model.config.instruments, args.upstream_root)
     try:
         with _cuda_precision() if args.device == "cuda" else nullcontext():
-            result = measure(oracle, model, cases["music_multiwindow"], args.device)
+            result = study_fn(oracle, model, cases["music_multiwindow"], args.device)
     finally:
         oracle.close()
     result.update(
-        study_kind="drum-logits",
+        study_kind="drum-frame-scope" if args.frame_scope else "drum-logits",
         source_commit=subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
         ).strip(),
@@ -172,7 +182,7 @@ def main():
         tensorflow_version=tf.__version__,
         checkpoint_sha256=archive["checkpoint_sha256"],
         upstream_commit=upstream,
-        reference_run=47673290313,
+        reference_run=47676446695 if args.frame_scope else 47673290313,
         frames=list(FRAMES),
         window=WINDOW,
         channel=0,
@@ -180,6 +190,8 @@ def main():
         rtol=RTOL,
         release_eligible=False,
     )
+    if args.frame_scope:
+        result["frame_script_sha256"] = digest(Path(__file__).with_name("study_drum_frames.py"))
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
 
 

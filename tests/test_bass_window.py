@@ -94,3 +94,19 @@ def test_partial_logits_and_observer_use_actual_window(study, tiny_config):
     logits = torch.stack([seen["logits", s] for s in config.instruments])
     for i, stem in enumerate(config.instruments):
         torch.testing.assert_close(seen["softmax", stem], logits.softmax(0)[i])
+
+
+def test_four_frame_partition_matches_hann_support(study):
+    # Import the study entry point that adds the stdlib recovery tools.
+    importlib.import_module("study_drum_logits")
+    frames = importlib.import_module("study_drum_frames")
+    native = np.zeros((1, 512, 2, 2), dtype=np.float32)
+    official = np.ones_like(native)
+    four, rest = frames.split_logits(native, official, 512)
+    assert np.array_equal(four + rest, official)
+    np.testing.assert_array_equal(np.flatnonzero(four[0, :, 0, 0]), [50, 51, 52, 53])
+    union, interior = frames.support()
+    for i in sorted({n + d for n in (*union, *interior) for d in (-1, 0, 1)}):
+        active = set(range(i // 1024 + 1, (i + 4095) // 1024 + 1))
+        assert bool(active.intersection(frames.FRAMES)) == (union[0] <= i < union[1])
+        assert active.issubset(frames.FRAMES) == (interior[0] <= i < interior[1])

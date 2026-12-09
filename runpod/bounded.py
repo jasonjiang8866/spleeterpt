@@ -280,12 +280,14 @@ def run(output, *, five_stem=False):
         drum_scope = os.environ.get("SPT_CUDA_DRUM_SCOPE") == "true"
         bass_study = os.environ.get("SPT_CUDA_BASS_STUDY") == "true"
         drum_logits = os.environ.get("SPT_CUDA_DRUM_LOGITS") == "true"
+        frame_scope = os.environ.get("SPT_CUDA_DRUM_FRAME_SCOPE") == "true"
         if five_stem and (early_decoder or drum_scope or bass_study or drum_logits):
             script, filename = "scripts/study_early_decoder.py", "native-early-decoder.json"
             if drum_scope:
                 filename = "drum-scope.json"
             elif drum_logits:
-                script, filename = "scripts/study_drum_logits.py", "drum-logits.json"
+                script = "scripts/study_drum_logits.py"
+                filename = "drum-frames.json" if frame_scope else "drum-logits.json"
             elif bass_study:
                 script, filename = "scripts/study_bass_window.py", "bass-window.json"
             subprocess.run(
@@ -293,6 +295,7 @@ def run(output, *, five_stem=False):
                     sys.executable,
                     script,
                     *(["--drum-scope"] if drum_scope else []),
+                    *(["--frame-scope"] if frame_scope else []),
                     "--device",
                     "cuda",
                     "--weights",
