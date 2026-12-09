@@ -87,3 +87,37 @@ def test_drum_trace_includes_repaired_and_new_points_at_window_overlap(study, ti
     assert trace["first_window"] == [0, 0] and trace["last_window"] == [1, 0]
     assert trace["signed_ratio"]["native"] == pytest.approx([0, -2])
     assert trace["signed_ratio"]["non_drums"] == pytest.approx([0, -0.5])
+
+
+@pytest.mark.parametrize(
+    "block6,head", [(False, False), (True, False), (False, True), (True, True)]
+)
+def test_native_drum_precision_scope(study, tiny_config, monkeypatch, block6, head):
+    native = importlib.import_module("study_native_drum_tail")
+    arm = {
+        (False, False): "early_only",
+        (True, False): "drum_block6",
+        (False, True): "drum_head",
+        (True, True): "drum_block6_head",
+    }[block6, head]
+    model = Spleeter(replace(tiny_config, instruments=tiny_config.preset(5).instruments)).eval()
+    seen = {}
+
+    def observe(layer, x, *, wide=False):
+        seen[layer] = wide
+        return x
+
+    for net in model.unets.values():
+        monkeypatch.setattr(type(net.output), "forward", observe)
+        monkeypatch.setattr(type(net.decoder[-1]), "forward", observe)
+    with native.precision(model, arm):
+        for stem, net in model.unets.items():
+            net.output(None)
+            assert seen[net.output] == (stem == "drums" and head)
+            for index, layer in enumerate(net.decoder):
+                layer(None)
+                assert seen[layer] == (index < 2 or (stem == "drums" and index == 5 and block6))
+    for net in model.unets.values():
+        for layer in (*net.decoder, net.output):
+            layer(None)
+            assert not seen[layer]

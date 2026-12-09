@@ -17,7 +17,7 @@ on:
         type: boolean
         default: false
       cuda_cli_profile:
-        description: 'FFT64 drum studies on Blackwell: cross-stem logits or four-frame timing'
+        description: 'FFT64 drum studies on Blackwell: cross-stem logits, four-frame timing, or native drum decoder precision'
         type: choice
         default: default
         options:
@@ -25,6 +25,7 @@ on:
           - fft64
           - fft64-drum-logits
           - fft64-drum-frames
+          - fft64-drum-tail
       cuda_bass_study:
         description: 'Trace window 2 decoder blocks, masks and synthesis at 199 frozen bass samples (requires fft64 CLI acceptance)'
         type: boolean

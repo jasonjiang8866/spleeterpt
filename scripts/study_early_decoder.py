@@ -88,6 +88,18 @@ def drum_trace(reference, outputs, masks, config):
     }
 
 
+def infer_waveform(model, waveform, path, destination, mode):
+    if mode == "full":
+        output = {s: x.numpy() for s, x in audio.separate(model, waveform, wide_fft=True).items()}
+    else:
+        files = separate_file(model, path, destination, wide_fft=True)
+        output = {
+            s: audio.read_audio(files[s], model.config.sample_rate).numpy()
+            for s in model.config.instruments
+        }
+    return output
+
+
 @torch.inference_mode()
 def measure(oracle, model, waveform, snapshot, targets, device, directory, *, drum_scope=False):
     stems = model.config.instruments
@@ -107,17 +119,7 @@ def measure(oracle, model, waveform, snapshot, targets, device, directory, *, dr
         arms, masks, drums = {}, {}, {}
         for name, indices in variants.items():
             with widen(model, indices, stems=selected_stems.get(name)):
-                if mode == "full":
-                    output = {
-                        s: x.numpy()
-                        for s, x in audio.separate(model, waveform, wide_fft=True).items()
-                    }
-                else:
-                    files = separate_file(model, path, directory / name, wide_fft=True)
-                    output = {
-                        s: audio.read_audio(files[s], model.config.sample_rate).numpy()
-                        for s in stems
-                    }
+                output = infer_waveform(model, waveform, path, directory / name, mode)
             if drum_scope:
                 drums[name] = output["drums"]
             hashes = {s: pcm_hash(output[s]) for s in stems}

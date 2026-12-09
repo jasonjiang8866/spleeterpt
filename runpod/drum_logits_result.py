@@ -11,7 +11,7 @@ FRAMES = (562, 563, 564, 565)
 EVIDENCE = Path(__file__).resolve().parents[1] / "docs/results/drum-scope-20261207"
 
 
-def historical_case(device):
+def historical_archive(device):
     name, sha = {
         "cuda": ("blackwell", "e06f0389a260f6f1a06dcefbd6a482de9e0a5e914d4359d318b3fac10a5b01c6"),
         "cpu": ("amd-cpu", "6713a3fdb26a9f176d078e843e8d09e9b062a76990c92716c0980411c172bd1b"),
@@ -19,7 +19,11 @@ def historical_case(device):
     raw = gzip.decompress((EVIDENCE / (name + ".json.gz")).read_bytes())
     if hashlib.sha256(raw).hexdigest() != sha:
         raise ValueError("Changed frozen evidence")
-    return json.loads(raw)["cases"]["music_multiwindow"]
+    return json.loads(raw)
+
+
+def historical_case(device):
+    return historical_archive(device)["cases"]["music_multiwindow"]
 
 
 def target_indices(case):
