@@ -57,7 +57,7 @@ def coordinates(channels, length):
     return {(i, s) for i, row in enumerate(channels) for s in row}
 
 
-def audit(study, cli, commit, device="cuda"):
+def score_local(study, cli, commit, device):
     hist = historical_archive(device)
     calibration = cli["calibration"]
     if (
@@ -78,7 +78,14 @@ def audit(study, cli, commit, device="cuda"):
     points = frozen_points()
     summary = {
         m: {
-            n: {"passed": 0, "failed_samples": 0, "fixed": 0, "introduced": 0, "probes": {}}
+            n: {
+                "passed": 0,
+                "failed_samples": 0,
+                "fixed": 0,
+                "introduced": 0,
+                "probes": {},
+                "cases": {},
+            }
             for n in ARMS
         }
         for m in MODES
@@ -109,10 +116,12 @@ def audit(study, cli, commit, device="cuda"):
                 if any(not re.fullmatch(r"[a-f0-9]{64}", h) for h in arm["pcm_sha256"].values()):
                     raise ValueError("Invalid waveform hash")
                 masks = {}
+                row["cases"][name] = {}
                 for stem, channels in arm["failed"].items():
                     masks[stem] = coordinates(channels, official[mode][stem]["reference_samples"])
                     if n == ARMS[0]:
                         baseline[stem] = masks[stem]
+                    row["cases"][name][stem] = len(masks[stem])
                     row["passed"] += int(not masks[stem])
                     row["failed_samples"] += len(masks[stem])
                     row["fixed"] += len(baseline[stem] - masks[stem])
@@ -131,6 +140,21 @@ def audit(study, cli, commit, device="cuda"):
                                     "Frozen probe disagrees with whole-waveform failures"
                                 )
                             ratios.append(ratio)
+                        if probe == "bass_guard":
+                            for band, lower, upper in (
+                                ("882_886", 882, 886),
+                                ("990_994", 990, 994),
+                            ):
+                                band_ratios = [
+                                    ratio
+                                    for (_, sample), ratio in zip(coords, ratios, strict=True)
+                                    if lower <= sample // 1024 + 1
+                                    and (sample + 4095) // 1024 <= upper
+                                ]
+                                row["probes"]["bass_" + band] = {
+                                    "failed": sum(v > 1 for v in band_ratios),
+                                    "max_ratio": max(band_ratios),
+                                }
                         row["probes"][probe] = {
                             "failed": sum(v > 1 for v in ratios),
                             "max_ratio": max(ratios),
@@ -138,3 +162,100 @@ def audit(study, cli, commit, device="cuda"):
     if replay != study["historical_control_match"] or (device == "cuda" and not replay):
         raise ValueError("Historical full or bounded control mismatch")
     return summary
+
+
+PROBE_SIZES = {
+    "drum_target": 52,
+    "drum_remaining": 20,
+    "bass_guard": 221,
+    "bass_882_886": 76,
+    "bass_990_994": 145,
+}
+
+
+def reference_digest(cases):
+    hashes = {
+        name: [case["input_pcm_sha256"], case["reference_sha256"]] for name, case in cases.items()
+    }
+    return hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+
+
+def compact(study, cli):
+    summary = score_local(study, cli, study["source_commit"], study["device"])
+    record = {k: v for k, v in study.items() if k != "cases"}
+    record["reference_digest"] = reference_digest(study["cases"])
+    record["summary"] = summary
+    return record
+
+
+def audit(record, cli, commit, device="cuda"):
+    hist = historical_archive(device)
+    if (
+        record["source_commit"] != commit
+        or record["study_kind"] != "native-drum-tail"
+        or record["device"] != device
+        or record["release_eligible"] is not False
+        or record["reference_run"] != 48283695669
+        or (record["atol"], record["rtol"]) != (ATOL, RTOL)
+        or record["upstream_commit"] != hist["upstream_commit"]
+        or record["checkpoint_sha256"] != cli["checkpoint_sha256"]
+        or record["checkpoint_sha256"] != hist["checkpoint_sha256"]
+        or (
+            device == "cuda"
+            and (
+                record["gpu_name"] != hist["gpu_name"]
+                or record["reference_digest"] != reference_digest(cli["calibration"])
+                or record["historical_control_match"] is not True
+            )
+        )
+        or (
+            record["historical_control_match"]
+            and record["reference_digest"] != reference_digest(hist["cases"])
+        )
+        or set(record["summary"]) != set(MODES)
+    ):
+        raise ValueError("Native drum summary identity mismatch")
+    for arms in record["summary"].values():
+        if set(arms) != set(ARMS):
+            raise ValueError("Missing native drum arm")
+        base = arms[ARMS[0]]["failed_samples"]
+        for n, row in arms.items():
+            if set(row["cases"]) != set(cli["calibration"]) or any(
+                set(stems) != set(STEMS) for stems in row["cases"].values()
+            ):
+                raise ValueError("Incomplete calibration summary")
+            counts = [v for stems in row["cases"].values() for v in stems.values()]
+            fixed, new = row["fixed"], row["introduced"]
+            if (
+                any(type(c) is not int or c < 0 for c in (*counts, fixed, new))
+                or fixed > base
+                or new > sum(counts)
+                or base - fixed + new != sum(counts)
+                or row["failed_samples"] != sum(counts)
+                or row["passed"] != counts.count(0)
+                or (n == ARMS[0] and (fixed or new))
+                or set(row["probes"]) != set(PROBE_SIZES)
+            ):
+                raise ValueError("Inconsistent paired calibration counts")
+            for key, size in PROBE_SIZES.items():
+                p = row["probes"][key]
+                if (
+                    type(p["failed"]) is not int
+                    or not 0 <= p["failed"] <= size
+                    or not math.isfinite(p["max_ratio"])
+                    or p["max_ratio"] < 0
+                    or (p["max_ratio"] > 1) != bool(p["failed"])
+                ):
+                    raise ValueError("Inconsistent probe counts")
+            probes = row["probes"]
+            if (
+                probes["bass_guard"]["failed"]
+                != sum(probes[k]["failed"] for k in ("bass_882_886", "bass_990_994"))
+                or probes["bass_guard"]["max_ratio"]
+                != max(probes[k]["max_ratio"] for k in ("bass_882_886", "bass_990_994"))
+                or probes["bass_guard"]["failed"] > row["cases"][TRACK]["bass"]
+                or probes["drum_target"]["failed"] + probes["drum_remaining"]["failed"]
+                > row["cases"][TRACK]["drums"]
+            ):
+                raise ValueError("Inconsistent probe partitions")
+    return record["summary"]

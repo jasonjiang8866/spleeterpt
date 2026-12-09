@@ -1,6 +1,7 @@
 """Cross two native drum-decoder precisions throughout the five-input FFT64 calibration."""
 
 import argparse
+import gzip
 import json
 import os
 import subprocess
@@ -27,7 +28,7 @@ from spleeterpt.pretrained import digest
 
 sys.path.insert(0, str(ROOT / "runpod"))
 from drum_logits_result import historical_archive
-from native_drum_tail_result import ARMS, MODES, TRACK, frozen_points
+from native_drum_tail_result import ARMS, MODES, TRACK, compact, frozen_points
 
 
 @contextmanager
@@ -134,7 +135,16 @@ def main():
         "rtol": RTOL,
         "release_eligible": False,
     }
-    args.output.write_text(json.dumps(report, allow_nan=False) + "\n")
+    if args.device == "cuda":
+        cli = json.loads((args.output.parent / "cuda-cli.json").read_bytes())
+    else:
+        cli = json.loads(
+            gzip.decompress(
+                (ROOT / "docs/results/drum-frames-20261209/cuda-cli.json.gz").read_bytes()
+            )
+        )
+    summary = compact(report, cli)
+    args.output.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":
