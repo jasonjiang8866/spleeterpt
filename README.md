@@ -13,10 +13,11 @@ official Deezer release.
 **Five-stem progress · 9 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
 AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recordings.
 The Blackwell FFT64 CUDA CLI passed 23/25 in both full-file and bounded modes.
-On the repeated mix, replacing the experimental decoder's drum logits in four frames corrected
-52 drum samples, leaving 20 drum failures and zero bass failures. Replacing only the other
-508 frames reproduced all 221 bass regressions from the whole-window experiment.
-[Four-frame comparison and paired samples](docs/five-stem-drum-frames-20261209.md#blackwell-mig-24-gb).
+On the repeated mix, widening only drum decoder block 6 on top of the early-block candidate
+fixed 49 of 52 target drum samples and introduced 103 bass failures. Across all five inputs
+the candidate still passed 23/25 in both modes.
+[Native decoder comparison](docs/five-stem-native-drum-tail-20261209.md#blackwell-mig-24-gb) ·
+[Four-frame TensorFlow comparison](docs/five-stem-drum-frames-20261209.md#blackwell-mig-24-gb).
 Five-stem weights remain research-only.
 [Blackwell four-variant comparison](docs/five-stem-native-early-decoder-blackwell-20261205.md) ·
 [Intel comparison](docs/five-stem-native-early-decoder-20261203.md) ·

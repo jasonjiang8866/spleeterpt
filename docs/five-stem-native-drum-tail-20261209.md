@@ -31,3 +31,46 @@ TF_ENABLE_ONEDNN_OPTS=0 TF_CPP_MIN_LOG_LEVEL=2 OPENBLAS_NUM_THREADS=1 \
 
 python -m unittest discover -s runpod -p 'test_native_drum_tail_result.py'
 ```
+
+## Blackwell MIG 24 GB
+
+Widening the sixth drum transpose convolution recovered 49 of the 52 target drum coordinates on the repeated mix. The remaining three reached 1.053 times the allowed error. All five stems on the original mix then passed, including the two drum coordinates that failed under the early-only arm. The same operation introduced 103 bass failures on the repeated mix. Across the five calibration inputs it still passed 23/25 outputs. Full-file and bounded execution agreed on every aggregate in the table.
+
+| Additional drum operation in FP64 | Passed / 25 | All failed samples | Fixed / introduced vs early-only | Original drum failures | Repeated drum failures | Repeated bass failures | Target drum failures / 52 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | 23 | 74 | 0 / 0 | 2 | 72 | 0 | 52 |
+| Block 6 | 23 | 172 | 59 / 157 | 0 | 69 | 103 | 3 |
+| Output convolution | 22 | 137 | 6 / 69 | 13 | 88 | 36 | 52 |
+| Both | 23 | 538 | 11 / 475 | 0 | 168 | 370 | 49 |
+
+The block-6 arm fixed eight of the other 20 previously failing repeated-mix drum coordinates. Its 69 remaining drum failures comprise 15 earlier failures and 54 newly failing coordinates. Of the 103 new bass failures, 97 were at previously identified coordinates supported by frames 990–994. The other six were outside the 221 frozen bass coordinates. All 76 monitored bass coordinates supported by frames 882–886 passed across the four arms. Vocals, piano, other and all five stems of the three shorter or synthetic controls passed throughout.
+
+Widening the output convolution along with block 6 left 49 of the 52 targets over tolerance. It also produced 370 repeated-mix bass failures, the largest count in this comparison. A follow-up can freeze the input to drum block 6 and compare its native FP32 and FP64 outputs against the official TF operation on that same input. Measuring the error before activation, after normalization and at the ratio masks in the 562–565 and 990–994 frame groups would test where the drum improvement and bass regression first diverge. A release candidate still needs the full calibration and independent holdout.
+
+### Production status and recovery
+
+The separately measured public FFT64 CUDA CLI passed 23/25 outputs in each mode. Its five input hashes, 25 TF reference hashes and 50 output hashes matched the previous Blackwell CLI archive. CUDA TRIOS stayed sealed. GitHub Actions recorded a numerical rejection for production acceptance. The worker completed the four native arms, deleted the Pod, and recovered the exported metrics. A second process verified the download digest, all bundle members and the aggregate accounting against the production references.
+
+One MIG at US$0.69/hour used 348.98 controller seconds, an estimated US$0.0669 in compute. Independent inventory found zero project Pods before the run and after cleanup, with the same Global Volume.
+
+[Paid run](https://github.com/jasonjiang8866/spleeterpt/actions/runs/48289274369) · [Running worker](https://github.com/jasonjiang8866/spleeterpt/actions/runs/48289545536) · [Post-run inventory](https://github.com/jasonjiang8866/spleeterpt/actions/runs/48290431336) · [Blackwell aggregate metrics](results/native-drum-tail-20261209/blackwell-summary.json) · [Provenance and costs](results/native-drum-tail-20261209/blackwell-provenance.json)
+
+To check the exported counts after the Actions artifact expires, use the archived production references with the same hashes.
+
+```bash
+PYTHONPATH=runpod python - <<'PY'
+import gzip, hashlib, json
+from pathlib import Path
+from native_drum_tail_result import audit
+
+root = Path("docs/results")
+data = root / "native-drum-tail-20261209"
+provenance = json.loads((data / "blackwell-provenance.json").read_bytes())
+raw = (data / "blackwell-summary.json").read_bytes()
+assert hashlib.sha256(raw).hexdigest() == provenance["summary_sha256"]
+cli = json.loads(gzip.decompress((root / "drum-frames-20261209/cuda-cli.json.gz").read_bytes()))
+scores = audit(json.loads(raw), cli, provenance["source_commit"])
+assert scores["full"] == scores["bounded"]
+print({arm: (v["passed"], v["failed_samples"]) for arm, v in scores["full"].items()})
+PY
+```
