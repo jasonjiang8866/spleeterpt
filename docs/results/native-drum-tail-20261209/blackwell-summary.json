@@ -1,0 +1,543 @@
+{
+  "study_kind": "native-drum-tail",
+  "reference_run": 48283695669,
+  "device": "cuda",
+  "source_commit": "a5eacd7e647d08eaf56f68962c1973bc54b1b127",
+  "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "checkpoint_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+  "tensorflow_version": "2.18.1",
+  "torch_version": "2.8.0+cu128",
+  "script_sha256": "41d44dde19edb2694941db812b319d05eb2d8c3de8a4ce530a1c6456f339b352",
+  "historical_control_match": true,
+  "atol": 1e-05,
+  "rtol": 0.0001,
+  "release_eligible": false,
+  "reference_digest": "9bade0ce302697ed0e038861ac75d09d98f1297585adaeb555429810ca1bc7a0",
+  "summary": {
+    "full": {
+      "early_only": {
+        "passed": 23,
+        "failed_samples": 74,
+        "fixed": 0,
+        "introduced": 0,
+        "probes": {
+          "drum_target": {
+            "failed": 52,
+            "max_ratio": 1.3246764557720034
+          },
+          "drum_remaining": {
+            "failed": 20,
+            "max_ratio": 1.2162711746869113
+          },
+          "bass_882_886": {
+            "failed": 0,
+            "max_ratio": 0.8143110461092529
+          },
+          "bass_990_994": {
+            "failed": 0,
+            "max_ratio": 0.6130809450596368
+          },
+          "bass_guard": {
+            "failed": 0,
+            "max_ratio": 0.8143110461092529
+          }
+        },
+        "cases": {
+          "music_original": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 2,
+            "bass": 0,
+            "other": 0
+          },
+          "music_multiwindow": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 72,
+            "bass": 0,
+            "other": 0
+          },
+          "music_short": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "silence": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "boundary_impulses": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      },
+      "drum_block6": {
+        "passed": 23,
+        "failed_samples": 172,
+        "fixed": 59,
+        "introduced": 157,
+        "probes": {
+          "drum_target": {
+            "failed": 3,
+            "max_ratio": 1.0527243395564485
+          },
+          "drum_remaining": {
+            "failed": 12,
+            "max_ratio": 1.158910431739297
+          },
+          "bass_882_886": {
+            "failed": 0,
+            "max_ratio": 0.9366189783207973
+          },
+          "bass_990_994": {
+            "failed": 97,
+            "max_ratio": 1.2193287294780082
+          },
+          "bass_guard": {
+            "failed": 97,
+            "max_ratio": 1.2193287294780082
+          }
+        },
+        "cases": {
+          "music_original": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "music_multiwindow": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 69,
+            "bass": 103,
+            "other": 0
+          },
+          "music_short": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "silence": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "boundary_impulses": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      },
+      "drum_head": {
+        "passed": 22,
+        "failed_samples": 137,
+        "fixed": 6,
+        "introduced": 69,
+        "probes": {
+          "drum_target": {
+            "failed": 52,
+            "max_ratio": 1.5231638263808422
+          },
+          "drum_remaining": {
+            "failed": 14,
+            "max_ratio": 1.266427627184825
+          },
+          "bass_882_886": {
+            "failed": 0,
+            "max_ratio": 0.9036990760385455
+          },
+          "bass_990_994": {
+            "failed": 36,
+            "max_ratio": 1.0953716212178137
+          },
+          "bass_guard": {
+            "failed": 36,
+            "max_ratio": 1.0953716212178137
+          }
+        },
+        "cases": {
+          "music_original": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 13,
+            "bass": 0,
+            "other": 0
+          },
+          "music_multiwindow": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 88,
+            "bass": 36,
+            "other": 0
+          },
+          "music_short": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "silence": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "boundary_impulses": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      },
+      "drum_block6_head": {
+        "passed": 23,
+        "failed_samples": 538,
+        "fixed": 11,
+        "introduced": 475,
+        "probes": {
+          "drum_target": {
+            "failed": 49,
+            "max_ratio": 1.2910051140355918
+          },
+          "drum_remaining": {
+            "failed": 14,
+            "max_ratio": 1.2750265631897952
+          },
+          "bass_882_886": {
+            "failed": 0,
+            "max_ratio": 0.9260134220074482
+          },
+          "bass_990_994": {
+            "failed": 119,
+            "max_ratio": 1.6615682719921503
+          },
+          "bass_guard": {
+            "failed": 119,
+            "max_ratio": 1.6615682719921503
+          }
+        },
+        "cases": {
+          "music_original": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "music_multiwindow": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 168,
+            "bass": 370,
+            "other": 0
+          },
+          "music_short": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "silence": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "boundary_impulses": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      }
+    },
+    "bounded": {
+      "early_only": {
+        "passed": 23,
+        "failed_samples": 74,
+        "fixed": 0,
+        "introduced": 0,
+        "probes": {
+          "drum_target": {
+            "failed": 52,
+            "max_ratio": 1.3246764557720034
+          },
+          "drum_remaining": {
+            "failed": 20,
+            "max_ratio": 1.2162711746869113
+          },
+          "bass_882_886": {
+            "failed": 0,
+            "max_ratio": 0.8143110461092529
+          },
+          "bass_990_994": {
+            "failed": 0,
+            "max_ratio": 0.6130809450596368
+          },
+          "bass_guard": {
+            "failed": 0,
+            "max_ratio": 0.8143110461092529
+          }
+        },
+        "cases": {
+          "music_original": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 2,
+            "bass": 0,
+            "other": 0
+          },
+          "music_multiwindow": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 72,
+            "bass": 0,
+            "other": 0
+          },
+          "music_short": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "silence": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "boundary_impulses": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      },
+      "drum_block6": {
+        "passed": 23,
+        "failed_samples": 172,
+        "fixed": 59,
+        "introduced": 157,
+        "probes": {
+          "drum_target": {
+            "failed": 3,
+            "max_ratio": 1.0527243395564485
+          },
+          "drum_remaining": {
+            "failed": 12,
+            "max_ratio": 1.158910431739297
+          },
+          "bass_882_886": {
+            "failed": 0,
+            "max_ratio": 0.9366189783207973
+          },
+          "bass_990_994": {
+            "failed": 97,
+            "max_ratio": 1.2193287294780082
+          },
+          "bass_guard": {
+            "failed": 97,
+            "max_ratio": 1.2193287294780082
+          }
+        },
+        "cases": {
+          "music_original": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "music_multiwindow": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 69,
+            "bass": 103,
+            "other": 0
+          },
+          "music_short": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "silence": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "boundary_impulses": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      },
+      "drum_head": {
+        "passed": 22,
+        "failed_samples": 137,
+        "fixed": 6,
+        "introduced": 69,
+        "probes": {
+          "drum_target": {
+            "failed": 52,
+            "max_ratio": 1.5231638263808422
+          },
+          "drum_remaining": {
+            "failed": 14,
+            "max_ratio": 1.266427627184825
+          },
+          "bass_882_886": {
+            "failed": 0,
+            "max_ratio": 0.9036990760385455
+          },
+          "bass_990_994": {
+            "failed": 36,
+            "max_ratio": 1.0953716212178137
+          },
+          "bass_guard": {
+            "failed": 36,
+            "max_ratio": 1.0953716212178137
+          }
+        },
+        "cases": {
+          "music_original": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 13,
+            "bass": 0,
+            "other": 0
+          },
+          "music_multiwindow": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 88,
+            "bass": 36,
+            "other": 0
+          },
+          "music_short": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "silence": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "boundary_impulses": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      },
+      "drum_block6_head": {
+        "passed": 23,
+        "failed_samples": 538,
+        "fixed": 11,
+        "introduced": 475,
+        "probes": {
+          "drum_target": {
+            "failed": 49,
+            "max_ratio": 1.2910051140355918
+          },
+          "drum_remaining": {
+            "failed": 14,
+            "max_ratio": 1.2750265631897952
+          },
+          "bass_882_886": {
+            "failed": 0,
+            "max_ratio": 0.9260134220074482
+          },
+          "bass_990_994": {
+            "failed": 119,
+            "max_ratio": 1.6615682719921503
+          },
+          "bass_guard": {
+            "failed": 119,
+            "max_ratio": 1.6615682719921503
+          }
+        },
+        "cases": {
+          "music_original": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "music_multiwindow": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 168,
+            "bass": 370,
+            "other": 0
+          },
+          "music_short": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "silence": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "boundary_impulses": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      }
+    }
+  }
+}

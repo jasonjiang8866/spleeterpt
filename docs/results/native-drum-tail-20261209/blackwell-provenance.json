@@ -1,0 +1,31 @@
+{
+  "source_commit": "a5eacd7e647d08eaf56f68962c1973bc54b1b127",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+  "cost_per_hour_usd": 0.69,
+  "controller_seconds": 348.9761440753937,
+  "estimated_compute_usd": 0.06688709428111712,
+  "cleanup_confirmed": true,
+  "local_and_actions_recovery_match": true,
+  "bundle_sha256": "d095fd6ffb2536d1f4b85e0b94086b18c5a04403667ea08a43a184467d230c0e",
+  "artifact_sha256": "23d83ffbdd134e7f5a1fa0f606f93e232cc49932d3acac40de929f1900671d53",
+  "summary_sha256": "939fbab1abd8d3dcad115a0cc05c8b69d8dd6ecd0a64c95ccbff360fa8bb01b1",
+  "cli_passed": {
+    "full": 23,
+    "bounded": 23
+  },
+  "cli_acceptance": "rejected",
+  "cuda_trios_opened": false,
+  "paid_run": 48289274369,
+  "preflight_run": 48287446157,
+  "capacity_run": 48287465789,
+  "worker_status_run": 48289545536,
+  "postflight_run": 48290431336,
+  "project_pods_before": 0,
+  "project_pods_after": 0,
+  "same_global_volume": true,
+  "production_replay": {
+    "input_pcm_hashes": 5,
+    "reference_pcm_hashes": 25,
+    "output_pcm_hashes": 50
+  }
+}
