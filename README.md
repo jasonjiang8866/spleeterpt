@@ -15,10 +15,10 @@ AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recording
 MIG, the FFT64 CUDA CLI passed 23/25. Widening the first two decoder convolutions together
 passed the entire repeated-mix bass waveform and reduced failing channel samples from 270 to 74.
 All 74 were in drums, across two mixes. Both inference modes still passed 23/25.
-On Blackwell, changing only the four non-drum networks reduced repeated-mix drum failures from 56 to 42
-and left 217 bass samples outside tolerance. Of the 74 drum failures with all five networks widened,
-52 came from four synthesis frames in the repeated mix.
-[Blackwell and AMD drum comparisons with sample coordinates](docs/five-stem-drum-scope-20261207.md).
+A single-window diagnostic restored all 52 concentrated drum samples by substituting the official
+drum logits, but introduced 221 bass failures in the repeated mix. Substituting all five sets of
+logits also restored all 52 and left 110 bass failures.
+[Blackwell window comparison and CPU control](docs/five-stem-drum-logits-20261207.md#blackwell-mig-24-gb).
 Five-stem weights remain research-only.
 [Blackwell four-variant comparison](docs/five-stem-native-early-decoder-blackwell-20261205.md) ·
 [Intel comparison](docs/five-stem-native-early-decoder-20261203.md) ·

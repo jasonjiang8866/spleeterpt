@@ -1,0 +1,93 @@
+{
+  "workflow_run": 47676446695,
+  "attempt": 1,
+  "source_commit": "d3d29fb3ade80ce7627fd2b62912e62e0af6e878",
+  "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "checkpoint_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+  "image": "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853",
+  "artifact_id": 15998948512,
+  "zip_sha256": "41cd1db8241033e69aff96397ce096c0874e32adacb3f3918ae76b210ed375d4",
+  "bundle_sha256": "9a43bef144642ff0f8f8f96b8c29f81e7afe39042af720f8c90e5d8c0e0ba8e3",
+  "sha256_uncompressed": {
+    "blackwell.json.gz": "d4aa6f52193d2f9d6ea1833a40dfda6972bcf3015b8bffad929b0bf767ef6ff2",
+    "cuda-cli.json.gz": "db506fcacdf33634c47819c3f46cc6965f8f8348eb0f312346b349a557c09dbd"
+  },
+  "paid_run_count": 1,
+  "cost_per_hour_usd": 0.69,
+  "controller_seconds": 377.9128291606903,
+  "estimated_compute_usd": 0.07243329225579898,
+  "estimate_scope": "Controller elapsed time at observed hourly price, excluding persistent storage and requests",
+  "resource_observations": {
+    "preflight_run": 47675873735,
+    "preflight_project_pods": 0,
+    "capacity_run": 47675881131,
+    "catalog_region": "EUR-IS-2",
+    "worker_status_run": 47676662677,
+    "postflight_run": 47677208235,
+    "postflight_project_pods": 0,
+    "same_global_volume": true
+  },
+  "cleanup_confirmed": true,
+  "local_and_actions_recovery_match": true,
+  "release_eligible": false,
+  "cli_acceptance": "rejected",
+  "cuda_trios_opened": false,
+  "summary": {
+    "candidate": {
+      "target_failed": 52,
+      "stem_failures": {
+        "vocals": 0,
+        "piano": 0,
+        "drums": 72,
+        "bass": 0,
+        "other": 0
+      },
+      "max_target_ratio": 1.3246764557720034
+    },
+    "tf_drums": {
+      "target_failed": 0,
+      "stem_failures": {
+        "vocals": 0,
+        "piano": 0,
+        "drums": 46,
+        "bass": 221,
+        "other": 0
+      },
+      "max_target_ratio": 0.4101083958809867
+    },
+    "tf_non_drums": {
+      "target_failed": 48,
+      "stem_failures": {
+        "vocals": 0,
+        "piano": 0,
+        "drums": 71,
+        "bass": 0,
+        "other": 0
+      },
+      "max_target_ratio": 1.2858583376784896
+    },
+    "tf_all": {
+      "target_failed": 0,
+      "stem_failures": {
+        "vocals": 0,
+        "piano": 0,
+        "drums": 41,
+        "bass": 110,
+        "other": 0
+      },
+      "max_target_ratio": 0.3698956627310933
+    },
+    "tf_all_masks": {
+      "target_failed": 0,
+      "stem_failures": {
+        "vocals": 0,
+        "piano": 0,
+        "drums": 41,
+        "bass": 110,
+        "other": 0
+      },
+      "max_target_ratio": 0.37014348124814667
+    }
+  }
+}
