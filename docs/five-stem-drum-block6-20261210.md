@@ -36,6 +36,22 @@ Restoring the normalization output brought the native drum head into exact agree
 
 [Aggregate Intel measurements](results/drum-block6-20261210/intel-cpu.json) · [Measured source](https://github.com/jasonjiang8866/spleeterpt/commit/385d645ca6cd40838f642edf7ecf5640633cf373)
 
+## AMD CPU paired replay
+
+On the AMD EPYC 9V74, two separate processes agreed on every arm, stage metric, waveform equality check and paired probe count. The same normalization pattern appeared on this second CPU: after restoring the TF convolution, activation matched exactly and normalization differed at 311, 429 and 496 entries in the respective frame groups. Restoring normalization or restoring the head produced identical complete PCM waveforms for all five stems.
+
+| Drum branch intervention | Drum waveform failures | Bass waveform failures | Piano waveform failures |
+| --- | ---: | ---: | ---: |
+| Native block 6 FP32 | 981 | 419 | 0 |
+| Native block 6 FP64 | 274 | 133 | 1 |
+| Restore TF convolution output | 77 | 150 | 0 |
+| Restore TF normalization output | 74 | 181 | 0 |
+| Restore TF drum logits | 74 | 181 | 0 |
+
+Every one of the 293 frozen drum and bass coordinates passed in every arm. The FP64 arm introduced one piano failure elsewhere on the track, as in the earlier AMD calibration. The AMD and Intel experiments both leave the Blackwell-specific bass regression unresolved.
+
+[AMD aggregate and paired counts](results/drum-block6-20261210/amd-cpu-paired.json) · [Measured source](https://github.com/jasonjiang8866/spleeterpt/commit/7dcd5843e8e268681d78f05bdac22d8baba42ebf)
+
 ## Reproduction
 
 Prepare the pinned checkout and weights using the [early decoder protocol](five-stem-native-early-decoder-20261203.md#reproduction-and-evidence). Two separate CPU processes reproduced all aggregate metrics, reference hashes and waveform equality checks with PyTorch 2.8.0+cpu and TensorFlow 2.18.1.

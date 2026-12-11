@@ -21,6 +21,16 @@ class Block6RecoveryTests(unittest.TestCase):
         self.assertEqual(counts["fp64"]["bass"]["failed"], 105)
         self.assertTrue(all(self.record["norm_head_pcm_match"].values()))
 
+    def test_paired_cpu_record(self):
+        self.record = json.loads(
+            (ROOT / "docs/results/drum-block6-20261210/amd-cpu-paired.json").read_bytes()
+        )
+        self.assertEqual(self.recover()["tf_norm"]["bass"]["failed"], 181)
+        self.assertEqual(self.record["probe_failure_patterns"]["bass_regression"], {"00000": 145})
+        del self.record["probe_failure_patterns"]
+        with self.assertRaisesRegex(ValueError, "groups missing"):
+            self.recover()
+
     def test_stage_cannot_claim_an_inexact_tf_splice(self):
         stage = self.record["arms"]["tf_conv"]["stages"]["bass_regression"]["conv"]
         stage.update(changed=1, rms=1e-9, max_abs=1e-7)
