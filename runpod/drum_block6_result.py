@@ -3,6 +3,7 @@
 import hashlib
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 from native_drum_tail_result import ATOL, RTOL, STEMS, TRACK
@@ -19,6 +20,54 @@ PROBES = {
 ROOT = Path(__file__).resolve().parents[1]
 
 
+# The original Intel report predates paired probe counts and remains reproducible.
+INTEL_SOURCE = "385d645ca6cd40838f642edf7ecf5640633cf373"
+INTEL_SCRIPT = "9277204bd5e0f9fab35fa52d4d0852c08859a05550930400e891fd257ac9a4c3"
+PAIRED_GROUPS = ("drum_target", "drum_remaining", "bass_control", "bass_regression")
+
+
+def failure_patterns(flags):
+    """Count exact failure combinations in fixed stereo-coordinate order, one bit per arm."""
+    patterns = {}
+    for group in PAIRED_GROUPS:
+        rows = zip(*(flags[arm][group] for arm in ARMS), strict=True)
+        patterns[group] = dict(
+            sorted(
+                Counter("".join("1" if failed else "0" for failed in row) for row in rows).items()
+            )
+        )
+    return patterns
+
+
+def audit_patterns(patterns, arms, norm_head_match):
+    if set(patterns) != set(PAIRED_GROUPS):
+        raise ValueError("Paired probe groups missing")
+    for group, histogram in patterns.items():
+        stem = "bass" if group.startswith("bass") else "drums"
+        if (
+            not isinstance(histogram, dict)
+            or any(
+                len(bits) != len(ARMS)
+                or set(bits) - {"0", "1"}
+                or type(n) is not int
+                or n <= 0
+                or (
+                    norm_head_match[stem]
+                    and bits[ARMS.index("tf_norm")] != bits[ARMS.index("tf_head")]
+                )
+                for bits, n in histogram.items()
+            )
+            or sum(histogram.values()) != PROBES[group]
+        ):
+            raise ValueError("Invalid paired probe pattern or population")
+        for i, arm in enumerate(ARMS):
+            if (
+                sum(n for bits, n in histogram.items() if bits[i] == "1")
+                != arms[arm]["probes"][group]["failed"]
+            ):
+                raise ValueError("Paired probe marginal disagrees with waveform measurements")
+
+
 def audit(record, cli, commit, device="cuda"):
     calibration = cli["calibration"][TRACK]
     history_dir = ROOT / "docs/results/native-drum-tail-20261209"
@@ -29,6 +78,9 @@ def audit(record, cli, commit, device="cuda"):
     ):
         raise ValueError("Blackwell control summary changed")
     history = json.loads(raw)
+    old_intel = (
+        device == "cpu" and commit == INTEL_SOURCE and record["script_sha256"] == INTEL_SCRIPT
+    )
     if (
         record["study_kind"] != "drum-block6-boundaries"
         or record["source_commit"] != commit
@@ -40,8 +92,11 @@ def audit(record, cli, commit, device="cuda"):
         or record["native_controls_match_uninstrumented"] is not True
         or record["frames"] != {k: list(v) for k, v in BANDS.items()}
         or (record["atol"], record["rtol"]) != (ATOL, RTOL)
-        or record["script_sha256"]
-        != hashlib.sha256((ROOT / "scripts/study_drum_block6.py").read_bytes()).hexdigest()
+        or (
+            not old_intel
+            and record["script_sha256"]
+            != hashlib.sha256((ROOT / "scripts/study_drum_block6.py").read_bytes()).hexdigest()
+        )
         or record["checkpoint_sha256"] != cli["checkpoint_sha256"]
         or record["upstream_commit"] != history["upstream_commit"]
         or record["input_pcm_sha256"] != calibration["input_pcm_sha256"]
@@ -128,4 +183,8 @@ def audit(record, cli, commit, device="cuda"):
                     for m in ("failed", "max_ratio")
                 ):
                     raise ValueError("Previous Blackwell probe values differ")
+    if not old_intel or "probe_failure_patterns" in record:
+        audit_patterns(
+            record.get("probe_failure_patterns", {}), arms, record["norm_head_pcm_match"]
+        )
     return {name: arm["stems"] for name, arm in arms.items()}

@@ -26,7 +26,7 @@ from spleeterpt.convert import layer_name
 from spleeterpt.pretrained import digest
 
 sys.path.insert(0, str(ROOT / "runpod"))
-from drum_block6_result import ARMS, BANDS
+from drum_block6_result import ARMS, BANDS, failure_patterns
 from native_drum_tail_result import TRACK, frozen_points
 
 
@@ -68,6 +68,7 @@ def waveform_counts(ref, out, baseline, config):
             "introduced": int((mask & ~prev).sum()),
         }
     probes = {}
+    flags = {}
     for name, (stem, coords) in frozen_points().items():
         groups = {name: coords}
         if name == "bass_guard":
@@ -83,12 +84,14 @@ def waveform_counts(ref, out, baseline, config):
             c, s = np.asarray(group, dtype=int).T
             official = ref[stem][c, s].astype(np.float64)
             ratio = np.abs(out[stem][c, s] - official) / (ATOL + RTOL * np.abs(official))
+            if key != "bass_guard":
+                flags[key] = masks[stem][c, s].tolist()
             probes[key] = {
                 "count": len(group),
                 "failed": int(masks[stem][c, s].sum()),
                 "max_ratio": float(ratio.max()),
             }
-    return {"stems": paired, "probes": probes}, masks
+    return {"stems": paired, "probes": probes}, masks, flags
 
 
 def tail_tensors(oracle, model):
@@ -175,6 +178,7 @@ def measure(oracle, model, waveform, device):
     cache, arms = [], {}
     baseline = None
     wave_hashes = {}
+    flags = {}
     tensors = tail_tensors(oracle, model)
     for arm in ARMS:
         out, seen, logits = run_arm(arm, oracle, model, waveform, tensors, cache)
@@ -207,7 +211,7 @@ def measure(oracle, model, waveform, device):
                 official[s + "_mask"] = masks[s]
         elif fixed_logits != other:
             raise ValueError("Non-drum logits changed in the observed window")
-        row, mask = waveform_counts(ref, out, baseline, config)
+        row, mask, flags[arm] = waveform_counts(ref, out, baseline, config)
         if arm == "fp32":
             baseline = mask
         row["stages"] = stage_errors(seen, official, config)
@@ -218,6 +222,7 @@ def measure(oracle, model, waveform, device):
         arms[arm] = row
     return {
         "arms": arms,
+        "probe_failure_patterns": failure_patterns(flags),
         "model_windows": len(cache),
         "native_controls_match_uninstrumented": True,
         "norm_head_pcm_match": {

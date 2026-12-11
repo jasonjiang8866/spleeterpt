@@ -10,6 +10,8 @@ All arms widen the first two decoder blocks in all five stems and use the same F
 
 Stage observations cover all 1,024 learned frequency bins and every channel in the selected global frames of window 2 (zero-based index 1). The TF mask reference uses the official drum logits from that frozen input, the other four native logits, and the same native magnitude and complex carrier. Whole-waveform errors instead use the unmodified official end-to-end TF output and the existing sample tolerance. Only aggregate statistics, control outcomes and digests are exported.
 
+The report also counts how many frozen stereo coordinates fail each exact combination of arms. Bits run left to right in the order FP32, FP64, TF convolution, TF normalization, TF head. For example, `01100` counts points that failed FP64 and TF convolution, then passed after restoring normalization. Separate counts cover the 52 target and 20 other drum points, 76 bass control points, and 145 bass regression points. Within the last group the second bit identifies the reproduced FP64 failures, so another arm can repair one point and introduce a different one even when its total is unchanged. No per-sample values are needed for this comparison.
+
 ## Intel CPU results
 
 | Drum branch intervention | Drum waveform failures | Bass waveform failures | Failed drum targets / 52 | Failed bass guards / 221 |
