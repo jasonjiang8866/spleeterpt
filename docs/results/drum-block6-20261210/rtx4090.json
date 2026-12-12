@@ -1,0 +1,932 @@
+{
+  "arms": {
+    "fp32": {
+      "stems": {
+        "vocals": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        },
+        "piano": {
+          "failed": 437,
+          "fixed": 0,
+          "introduced": 0
+        },
+        "drums": {
+          "failed": 4146,
+          "fixed": 0,
+          "introduced": 0
+        },
+        "bass": {
+          "failed": 5857,
+          "fixed": 0,
+          "introduced": 0
+        },
+        "other": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        }
+      },
+      "probes": {
+        "drum_target": {
+          "count": 52,
+          "failed": 0,
+          "max_ratio": 0.7949654775987625
+        },
+        "drum_remaining": {
+          "count": 20,
+          "failed": 5,
+          "max_ratio": 1.0864808000912436
+        },
+        "bass_guard": {
+          "count": 221,
+          "failed": 102,
+          "max_ratio": 2.5004384529404913
+        },
+        "bass_control": {
+          "count": 76,
+          "failed": 76,
+          "max_ratio": 1.657442282490438
+        },
+        "bass_regression": {
+          "count": 145,
+          "failed": 26,
+          "max_ratio": 2.5004384529404913
+        }
+      },
+      "stages": {
+        "drum_target": {
+          "conv": {
+            "bins": 4096,
+            "changed": 3512,
+            "rms": 3.501266531418758e-05,
+            "max_abs": 0.00146484375
+          },
+          "norm": {
+            "bins": 4096,
+            "changed": 3568,
+            "rms": 2.7008442565302456e-05,
+            "max_abs": 0.0010986328125
+          },
+          "activation": {
+            "bins": 4096,
+            "changed": 3512,
+            "rms": 3.500698505742815e-05,
+            "max_abs": 0.00146484375
+          },
+          "head": {
+            "bins": 8192,
+            "changed": 7395,
+            "rms": 2.492483981704116e-05,
+            "max_abs": 0.00067138671875
+          },
+          "drums_mask": {
+            "bins": 8192,
+            "changed": 5792,
+            "rms": 3.6848763500220513e-06,
+            "max_abs": 8.982419967651367e-05
+          },
+          "bass_mask": {
+            "bins": 8192,
+            "changed": 7866,
+            "rms": 2.477714271617073e-06,
+            "max_abs": 8.951127529144287e-05
+          }
+        },
+        "bass_control": {
+          "conv": {
+            "bins": 5120,
+            "changed": 4314,
+            "rms": 2.425068097665416e-05,
+            "max_abs": 0.000732421875
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 4375,
+            "rms": 1.8961109606127692e-05,
+            "max_abs": 0.00054931640625
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 4314,
+            "rms": 2.4250589428573624e-05,
+            "max_abs": 0.000732421875
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 9361,
+            "rms": 2.199541405406117e-05,
+            "max_abs": 0.000457763671875
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 8441,
+            "rms": 2.6387519171694333e-06,
+            "max_abs": 9.518861770629883e-05
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 9662,
+            "rms": 2.122842557659939e-06,
+            "max_abs": 9.465217590332031e-05
+          }
+        },
+        "bass_regression": {
+          "conv": {
+            "bins": 5120,
+            "changed": 4365,
+            "rms": 2.1122617011873393e-05,
+            "max_abs": 0.000732421875
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 4431,
+            "rms": 1.6353906626157725e-05,
+            "max_abs": 0.00054931640625
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 4365,
+            "rms": 2.1122617011873393e-05,
+            "max_abs": 0.000732421875
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 9365,
+            "rms": 2.040007576341556e-05,
+            "max_abs": 0.00054931640625
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 7359,
+            "rms": 5.189841209691055e-06,
+            "max_abs": 0.0002745985984802246
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 9410,
+            "rms": 4.239789890085488e-06,
+            "max_abs": 0.00027436017990112305
+          }
+        }
+      }
+    },
+    "fp64": {
+      "stems": {
+        "vocals": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        },
+        "piano": {
+          "failed": 168,
+          "fixed": 283,
+          "introduced": 14
+        },
+        "drums": {
+          "failed": 351,
+          "fixed": 3881,
+          "introduced": 86
+        },
+        "bass": {
+          "failed": 1848,
+          "fixed": 5095,
+          "introduced": 1086
+        },
+        "other": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        }
+      },
+      "probes": {
+        "drum_target": {
+          "count": 52,
+          "failed": 0,
+          "max_ratio": 0.2724493211490211
+        },
+        "drum_remaining": {
+          "count": 20,
+          "failed": 0,
+          "max_ratio": 0.9698061348166503
+        },
+        "bass_guard": {
+          "count": 221,
+          "failed": 44,
+          "max_ratio": 1.587425765691235
+        },
+        "bass_control": {
+          "count": 76,
+          "failed": 18,
+          "max_ratio": 1.1507577854365012
+        },
+        "bass_regression": {
+          "count": 145,
+          "failed": 26,
+          "max_ratio": 1.587425765691235
+        }
+      },
+      "stages": {
+        "drum_target": {
+          "conv": {
+            "bins": 4096,
+            "changed": 2540,
+            "rms": 8.911105807866986e-06,
+            "max_abs": 0.000244140625
+          },
+          "norm": {
+            "bins": 4096,
+            "changed": 3255,
+            "rms": 9.07338144526034e-06,
+            "max_abs": 0.000244140625
+          },
+          "activation": {
+            "bins": 4096,
+            "changed": 2540,
+            "rms": 8.907558996342597e-06,
+            "max_abs": 0.000244140625
+          },
+          "head": {
+            "bins": 8192,
+            "changed": 6800,
+            "rms": 1.0099633397429091e-05,
+            "max_abs": 0.000213623046875
+          },
+          "drums_mask": {
+            "bins": 8192,
+            "changed": 5285,
+            "rms": 1.7898314275691525e-06,
+            "max_abs": 6.04093074798584e-05
+          },
+          "bass_mask": {
+            "bins": 8192,
+            "changed": 7657,
+            "rms": 1.1842387152262819e-06,
+            "max_abs": 6.0498714447021484e-05
+          }
+        },
+        "bass_control": {
+          "conv": {
+            "bins": 5120,
+            "changed": 2856,
+            "rms": 7.794295903808162e-06,
+            "max_abs": 0.00018310546875
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 4366,
+            "rms": 8.957887305724263e-06,
+            "max_abs": 0.000244140625
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 2856,
+            "rms": 7.793156341407253e-06,
+            "max_abs": 0.00018310546875
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 8708,
+            "rms": 1.1354032020586801e-05,
+            "max_abs": 0.00030517578125
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 7942,
+            "rms": 1.599278166052469e-06,
+            "max_abs": 6.103515625e-05
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 9428,
+            "rms": 1.3942291763980385e-06,
+            "max_abs": 6.014108657836914e-05
+          }
+        },
+        "bass_regression": {
+          "conv": {
+            "bins": 5120,
+            "changed": 2997,
+            "rms": 6.210745174352372e-06,
+            "max_abs": 0.0001220703125
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 4353,
+            "rms": 6.337697021517016e-06,
+            "max_abs": 0.00018310546875
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 2997,
+            "rms": 6.210745174352372e-06,
+            "max_abs": 0.0001220703125
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 8787,
+            "rms": 9.694948271875217e-06,
+            "max_abs": 0.000244140625
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 7008,
+            "rms": 2.546743338323401e-06,
+            "max_abs": 0.0001221299171447754
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 9120,
+            "rms": 1.9523070669580183e-06,
+            "max_abs": 0.00012201070785522461
+          }
+        }
+      }
+    },
+    "tf_conv": {
+      "stems": {
+        "vocals": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        },
+        "piano": {
+          "failed": 65,
+          "fixed": 372,
+          "introduced": 0
+        },
+        "drums": {
+          "failed": 353,
+          "fixed": 3928,
+          "introduced": 135
+        },
+        "bass": {
+          "failed": 2516,
+          "fixed": 4975,
+          "introduced": 1634
+        },
+        "other": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        }
+      },
+      "probes": {
+        "drum_target": {
+          "count": 52,
+          "failed": 0,
+          "max_ratio": 0.20417060796361297
+        },
+        "drum_remaining": {
+          "count": 20,
+          "failed": 14,
+          "max_ratio": 1.383522299477732
+        },
+        "bass_guard": {
+          "count": 221,
+          "failed": 96,
+          "max_ratio": 1.5266416271419938
+        },
+        "bass_control": {
+          "count": 76,
+          "failed": 70,
+          "max_ratio": 1.421366176733727
+        },
+        "bass_regression": {
+          "count": 145,
+          "failed": 26,
+          "max_ratio": 1.5266416271419938
+        }
+      },
+      "stages": {
+        "drum_target": {
+          "conv": {
+            "bins": 4096,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "norm": {
+            "bins": 4096,
+            "changed": 3631,
+            "rms": 6.001520587647668e-06,
+            "max_abs": 0.0001220703125
+          },
+          "activation": {
+            "bins": 4096,
+            "changed": 1,
+            "rms": 9.313225746154785e-10,
+            "max_abs": 5.960464477539063e-08
+          },
+          "head": {
+            "bins": 8192,
+            "changed": 6488,
+            "rms": 7.3664735408877005e-06,
+            "max_abs": 0.00018310546875
+          },
+          "drums_mask": {
+            "bins": 8192,
+            "changed": 5082,
+            "rms": 1.2217808990032939e-06,
+            "max_abs": 4.273653030395508e-05
+          },
+          "bass_mask": {
+            "bins": 8192,
+            "changed": 7552,
+            "rms": 6.852048764612443e-07,
+            "max_abs": 3.0279159545898438e-05
+          }
+        },
+        "bass_control": {
+          "conv": {
+            "bins": 5120,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 4607,
+            "rms": 6.327006546439843e-06,
+            "max_abs": 0.000244140625
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 8334,
+            "rms": 8.118106996252855e-06,
+            "max_abs": 0.00030517578125
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 7638,
+            "rms": 1.0258629296608226e-06,
+            "max_abs": 3.680586814880371e-05
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 9259,
+            "rms": 8.6036508100585e-07,
+            "max_abs": 3.622472286224365e-05
+          }
+        },
+        "bass_regression": {
+          "conv": {
+            "bins": 5120,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 4552,
+            "rms": 3.94943042334707e-06,
+            "max_abs": 0.0001220703125
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 8360,
+            "rms": 6.738931614817773e-06,
+            "max_abs": 0.000244140625
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 6796,
+            "rms": 2.03529790097312e-06,
+            "max_abs": 0.0001221299171447754
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 8968,
+            "rms": 1.724090719358016e-06,
+            "max_abs": 0.00012201070785522461
+          }
+        }
+      }
+    },
+    "tf_norm": {
+      "stems": {
+        "vocals": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        },
+        "piano": {
+          "failed": 28,
+          "fixed": 410,
+          "introduced": 1
+        },
+        "drums": {
+          "failed": 344,
+          "fixed": 4022,
+          "introduced": 220
+        },
+        "bass": {
+          "failed": 2876,
+          "fixed": 5225,
+          "introduced": 2244
+        },
+        "other": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        }
+      },
+      "probes": {
+        "drum_target": {
+          "count": 52,
+          "failed": 0,
+          "max_ratio": 0.39982609012153536
+        },
+        "drum_remaining": {
+          "count": 20,
+          "failed": 14,
+          "max_ratio": 1.2796771939489269
+        },
+        "bass_guard": {
+          "count": 221,
+          "failed": 90,
+          "max_ratio": 1.5030921987347312
+        },
+        "bass_control": {
+          "count": 76,
+          "failed": 72,
+          "max_ratio": 1.5030921987347312
+        },
+        "bass_regression": {
+          "count": 145,
+          "failed": 18,
+          "max_ratio": 1.0406884352667447
+        }
+      },
+      "stages": {
+        "drum_target": {
+          "conv": {
+            "bins": 4096,
+            "changed": 3512,
+            "rms": 3.501266531418758e-05,
+            "max_abs": 0.00146484375
+          },
+          "norm": {
+            "bins": 4096,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "activation": {
+            "bins": 4096,
+            "changed": 3512,
+            "rms": 3.500698505742815e-05,
+            "max_abs": 0.00146484375
+          },
+          "head": {
+            "bins": 8192,
+            "changed": 5461,
+            "rms": 4.587414569221209e-06,
+            "max_abs": 0.0001220703125
+          },
+          "drums_mask": {
+            "bins": 8192,
+            "changed": 4695,
+            "rms": 7.292930002440284e-07,
+            "max_abs": 1.5735626220703125e-05
+          },
+          "bass_mask": {
+            "bins": 8192,
+            "changed": 7158,
+            "rms": 4.0582790875626e-07,
+            "max_abs": 1.564621925354004e-05
+          }
+        },
+        "bass_control": {
+          "conv": {
+            "bins": 5120,
+            "changed": 4314,
+            "rms": 2.425068097665416e-05,
+            "max_abs": 0.000732421875
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 4314,
+            "rms": 2.4250589428573624e-05,
+            "max_abs": 0.000732421875
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 7373,
+            "rms": 5.266248751314183e-06,
+            "max_abs": 0.00018310546875
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 7144,
+            "rms": 6.60587256857186e-07,
+            "max_abs": 4.1544437408447266e-05
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 8911,
+            "rms": 5.379281625126811e-07,
+            "max_abs": 4.1484832763671875e-05
+          }
+        },
+        "bass_regression": {
+          "conv": {
+            "bins": 5120,
+            "changed": 4365,
+            "rms": 2.1122617011873393e-05,
+            "max_abs": 0.000732421875
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 4365,
+            "rms": 2.1122617011873393e-05,
+            "max_abs": 0.000732421875
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 7298,
+            "rms": 4.739354642905376e-06,
+            "max_abs": 0.0001220703125
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 6475,
+            "rms": 1.3413372983646343e-06,
+            "max_abs": 6.103515625e-05
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 8640,
+            "rms": 1.1350043361998964e-06,
+            "max_abs": 6.103515625e-05
+          }
+        }
+      }
+    },
+    "tf_head": {
+      "stems": {
+        "vocals": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        },
+        "piano": {
+          "failed": 30,
+          "fixed": 408,
+          "introduced": 1
+        },
+        "drums": {
+          "failed": 358,
+          "fixed": 4015,
+          "introduced": 227
+        },
+        "bass": {
+          "failed": 3107,
+          "fixed": 5295,
+          "introduced": 2545
+        },
+        "other": {
+          "failed": 0,
+          "fixed": 0,
+          "introduced": 0
+        }
+      },
+      "probes": {
+        "drum_target": {
+          "count": 52,
+          "failed": 0,
+          "max_ratio": 0.2496836448695006
+        },
+        "drum_remaining": {
+          "count": 20,
+          "failed": 14,
+          "max_ratio": 1.2431319240998215
+        },
+        "bass_guard": {
+          "count": 221,
+          "failed": 75,
+          "max_ratio": 1.4809339337906242
+        },
+        "bass_control": {
+          "count": 76,
+          "failed": 75,
+          "max_ratio": 1.4809339337906242
+        },
+        "bass_regression": {
+          "count": 145,
+          "failed": 0,
+          "max_ratio": 0.9651288239266064
+        }
+      },
+      "stages": {
+        "drum_target": {
+          "conv": {
+            "bins": 4096,
+            "changed": 3512,
+            "rms": 3.501266531418758e-05,
+            "max_abs": 0.00146484375
+          },
+          "norm": {
+            "bins": 4096,
+            "changed": 3568,
+            "rms": 2.7008442565302456e-05,
+            "max_abs": 0.0010986328125
+          },
+          "activation": {
+            "bins": 4096,
+            "changed": 3512,
+            "rms": 3.500698505742815e-05,
+            "max_abs": 0.00146484375
+          },
+          "head": {
+            "bins": 8192,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "drums_mask": {
+            "bins": 8192,
+            "changed": 3102,
+            "rms": 4.278277481489463e-08,
+            "max_abs": 1.7881393432617188e-07
+          },
+          "bass_mask": {
+            "bins": 8192,
+            "changed": 5503,
+            "rms": 2.566527041997027e-09,
+            "max_abs": 1.1920928955078125e-07
+          }
+        },
+        "bass_control": {
+          "conv": {
+            "bins": 5120,
+            "changed": 4314,
+            "rms": 2.425068097665416e-05,
+            "max_abs": 0.000732421875
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 4375,
+            "rms": 1.8961109606127692e-05,
+            "max_abs": 0.00054931640625
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 4314,
+            "rms": 2.4250589428573624e-05,
+            "max_abs": 0.000732421875
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 4460,
+            "rms": 4.096147220899909e-08,
+            "max_abs": 1.7881393432617188e-07
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 6813,
+            "rms": 3.131310444761817e-09,
+            "max_abs": 1.1920928955078125e-07
+          }
+        },
+        "bass_regression": {
+          "conv": {
+            "bins": 5120,
+            "changed": 4365,
+            "rms": 2.1122617011873393e-05,
+            "max_abs": 0.000732421875
+          },
+          "norm": {
+            "bins": 5120,
+            "changed": 4431,
+            "rms": 1.6353906626157725e-05,
+            "max_abs": 0.00054931640625
+          },
+          "activation": {
+            "bins": 5120,
+            "changed": 4365,
+            "rms": 2.1122617011873393e-05,
+            "max_abs": 0.000732421875
+          },
+          "head": {
+            "bins": 10240,
+            "changed": 0,
+            "rms": 0.0,
+            "max_abs": 0.0
+          },
+          "drums_mask": {
+            "bins": 10240,
+            "changed": 4562,
+            "rms": 3.649557789454488e-08,
+            "max_abs": 1.7881393432617188e-07
+          },
+          "bass_mask": {
+            "bins": 10240,
+            "changed": 6634,
+            "rms": 4.853556017507473e-09,
+            "max_abs": 1.7881393432617188e-07
+          }
+        }
+      }
+    }
+  },
+  "probe_failure_patterns": {
+    "drum_target": {
+      "00000": 52
+    },
+    "drum_remaining": {
+      "00000": 4,
+      "00111": 11,
+      "10000": 2,
+      "10111": 3
+    },
+    "bass_control": {
+      "10000": 1,
+      "10001": 3,
+      "10011": 2,
+      "10111": 52,
+      "11111": 18
+    },
+    "bass_regression": {
+      "00000": 119,
+      "11100": 8,
+      "11110": 18
+    }
+  },
+  "model_windows": 3,
+  "native_controls_match_uninstrumented": true,
+  "norm_head_pcm_match": {
+    "vocals": false,
+    "piano": false,
+    "drums": false,
+    "bass": false,
+    "other": false
+  },
+  "reference_sha256": {
+    "vocals": "4ec5e45302819f8c7b375f67be4f5fdc55b876a233ea53fc1dc6d47e0b9483e0",
+    "piano": "e2d895c46a73f9b670f40b8643bff01433d0da984c497196a2107abd484fe8a3",
+    "drums": "b2dec886fa58e3785b6ecce454055f9f0718b11d7c7a1b2117980dac5066cf97",
+    "bass": "298d6fcbd8989241ff7542aa7c554d8d75f22ede2865a02117b33b2c28fabb00",
+    "other": "a27023c9366f4fc8c138cc22d81e981f4582b2b3fd4c073114e2e3cdafe90175"
+  },
+  "input_pcm_sha256": "44e0ffe396e9bd9ed80d7c4a39b8d2c582f8e64c0de18e87803982764abbdcf2",
+  "study_kind": "drum-block6-boundaries",
+  "device": "cuda",
+  "gpu_name": "NVIDIA GeForce RTX 4090",
+  "source_commit": "562280d3086414d9ddad66f98969355e2f44dfd7",
+  "script_sha256": "fd33b512fe0ff1683f5a0c1a5291631376367b7da72920c06f19ecef910d5f98",
+  "checkpoint_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "torch_version": "2.8.0+cu128",
+  "tensorflow_version": "2.18.1",
+  "frames": {
+    "drum_target": [
+      562,
+      565
+    ],
+    "bass_control": [
+      882,
+      886
+    ],
+    "bass_regression": [
+      990,
+      994
+    ]
+  },
+  "track": "music_multiwindow",
+  "window": 1,
+  "atol": 1e-05,
+  "rtol": 0.0001,
+  "release_eligible": false
+}
