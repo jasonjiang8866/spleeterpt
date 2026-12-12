@@ -26,6 +26,7 @@ on:
           - fft64-drum-logits
           - fft64-drum-frames
           - fft64-drum-tail
+          - fft64-drum-block6
       cuda_bass_study:
         description: 'Trace window 2 decoder blocks, masks and synthesis at 199 frozen bass samples (requires fft64 CLI acceptance)'
         type: boolean

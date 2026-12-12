@@ -121,3 +121,13 @@ def test_native_drum_precision_scope(study, tiny_config, monkeypatch, block6, he
         for layer in (*net.decoder, net.output):
             layer(None)
             assert not seen[layer]
+
+
+def test_block6_stage_comparison_uses_inclusive_global_frames_and_learned_bins(study):
+    from study_drum_block6 import band_values
+
+    frames = np.arange(24).reshape(4, 3, 2)
+    assert np.array_equal(band_values(frames, 513, 514, 512, 2), frames[1:3, :2, :])
+    for first, last, bins in ((511, 512, 2), (514, 516, 2), (514, 513, 2), (512, 513, 4)):
+        with pytest.raises(ValueError, match="outside"):
+            band_values(frames, first, last, 512, bins)

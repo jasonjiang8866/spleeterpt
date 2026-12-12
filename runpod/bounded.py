@@ -286,6 +286,8 @@ def run(output, *, five_stem=False):
             script, filename = "scripts/study_early_decoder.py", "native-early-decoder.json"
             if drum_scope:
                 filename = "drum-scope.json"
+            elif native_tail and os.environ.get("SPT_CUDA_DRUM_BLOCK6") == "true":
+                script, filename = "scripts/study_drum_block6.py", "drum-block6.json"
             elif native_tail:
                 script, filename = "scripts/study_native_drum_tail.py", "native-drum-tail.json"
             elif drum_logits:
