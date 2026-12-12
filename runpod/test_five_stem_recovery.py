@@ -165,6 +165,16 @@ class Tests(unittest.TestCase):
             path.write_text(json.dumps(meta))
             with self.assertRaisesRegex(ValueError, "drum-block6.json"):
                 verify(root, allow_rejected=True)
+            meta.update(
+                cuda_drum_block6_4090=True, gpu_rate_cap_usd_per_hour=0.90, cost_per_hour=0.91
+            )
+            path.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError, "4090 block 6 profile or rate"):
+                verify(root, allow_rejected=True)
+            meta["cost_per_hour"] = 0.89
+            path.write_text(json.dumps(meta))
+            with self.assertRaisesRegex(ValueError, "selected GPU"):
+                verify(root, allow_rejected=True)
 
     def test_completed_native_drum_tail_requires_its_own_archive(self):
         with tempfile.TemporaryDirectory() as tmp:

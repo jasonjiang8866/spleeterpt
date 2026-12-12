@@ -14,8 +14,8 @@ from unittest.mock import patch
 
 import benchmark_budget as budget
 import benchmark_control as control
-from global_storage import NAME
-from gpu_profile import MIG24
+from global_storage import NAME, NoGpuCapacity
+from gpu_profile import ADA, MIG24
 
 ENV = {
     "GITHUB_REPOSITORY": "jasonjiang8866/spleeterpt",
@@ -29,8 +29,9 @@ ENV = {
 
 
 class Fake:
-    def __init__(self, *, rate=0.69, lost=False):
+    def __init__(self, *, rate=0.69, lost=False, gpu=MIG24):
         self.items, self.calls = [], []
+        self.gpu = gpu
         self.rate, self.lost = rate, lost
 
     def pods(self):
@@ -46,7 +47,7 @@ class Fake:
         if method == "DELETE":
             self.items = [p for p in self.items if "/pods/" + p["id"] != path]
             return
-        return {"cost": self.rate, "gpu": {"id": MIG24}}
+        return {"cost": self.rate, "gpu": {"id": self.gpu}}
 
 
 class Tests(unittest.TestCase):
@@ -180,9 +181,13 @@ class Tests(unittest.TestCase):
         replay = Fake()
         meta = self.run_controller(replay, env={**env, "SPT_CUDA_CLI_PROFILE": "fft64-drum-block6"})
         self.assertTrue(meta["cuda_drum_block6"])
+        self.assertFalse(meta["cuda_drum_block6_4090"])
+        self.assertEqual(meta["gpu_id"], MIG24)
         self.assertEqual(replay.calls[0][2]["env"]["SPT_CUDA_DRUM_BLOCK6"], "true")
         self.assertEqual(replay.calls[0][2]["env"]["SPT_CUDA_CLI_PROFILE"], "fft64")
         for change in (
+            {"SPT_CUDA_CLI_PROFILE": "fft64-drum-block6-4090", "SPT_ALLOW_4090_FALLBACK": "true"},
+            {"SPT_CUDA_CLI_PROFILE": "fft64-drum-block6-4090", "SPT_CUDA_BASS_STUDY": "true"},
             {"SPT_CUDA_CLI_PROFILE": "fft64-drum-block6", "SPT_ALLOW_4090_FALLBACK": "true"},
             {"SPT_CUDA_CLI_PROFILE": "fft64-drum-tail", "SPT_ALLOW_4090_FALLBACK": "true"},
             {"SPT_CUDA_CLI_PROFILE": "fft64-drum-tail", "SPT_CUDA_BASS_STUDY": "true"},
@@ -204,6 +209,34 @@ class Tests(unittest.TestCase):
             with patch.dict(os.environ, {**ENV, **env, **change}), self.assertRaises(ValueError):
                 control.launch(api)
             self.assertEqual(api.calls, [])
+
+    def test_direct_block6_4090_never_substitutes_another_gpu(self):
+        api = Fake()
+        with patch.object(control, "mig_regions", side_effect=NoGpuCapacity) as regions:
+            with self.assertRaises(NoGpuCapacity):
+                control.select_gpu(api, "five-stem", block6_4090=True)
+            regions.assert_called_once_with(api, ADA, rate_cap=0.90)
+        env = {
+            "SPT_BENCHMARK_PROFILE": "five-stem",
+            "SPT_CLI_ACCEPTANCE": "true",
+            "SPT_FFT_BATCH_STUDY": "true",
+            "SPT_CUDA_CLI_PROFILE": "fft64-drum-block6-4090",
+        }
+        for gpu, rate, allowed in ((ADA, 0.89, True), (ADA, 0.91, False), (MIG24, 0.69, False)):
+            with self.subTest(gpu=gpu, rate=rate):
+                api = Fake(gpu=gpu, rate=rate)
+                meta = self.run_controller(api, env=env)
+                payload = api.calls[0][2]
+                self.assertEqual([m for _, m, _ in api.calls], ["POST", "GET", "DELETE"])
+                self.assertEqual(payload["gpu"]["id"], ADA)
+                self.assertEqual(payload["gpu"]["count"], 1)
+                self.assertEqual(payload["env"]["SPT_GPU_ID"], ADA)
+                self.assertEqual(payload["env"]["SPT_CUDA_DRUM_BLOCK6"], "true")
+                self.assertEqual(payload["env"]["SPT_CUDA_NATIVE_DRUM_TAIL"], "true")
+                self.assertTrue(meta["cuda_drum_block6_4090"])
+                self.assertEqual(meta["gpu_rate_cap_usd_per_hour"], 0.90)
+                self.assertEqual(meta.get("cost_per_hour"), rate if allowed else None)
+                self.assertTrue(meta["cleanup_confirmed"])
 
     def test_lost_create_response_cleanup_no_retry_or_volume_delete(self):
         api = Fake(lost=True)

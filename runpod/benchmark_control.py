@@ -1,4 +1,4 @@
-"""One bounded MIG launch, account key stays on Actions, compute-only cleanup."""
+"""One bounded GPU launch, account key stays on Actions, compute-only cleanup."""
 
 import json
 import math
@@ -13,7 +13,7 @@ from pathlib import Path
 from benchmark_budget import LEASE_SECONDS, RATE_CAP, check
 from control import Runpod, cleanup, identity, owned, request, resolve_image
 from global_storage import NAME, NoGpuCapacity, ensure_global, mig_regions
-from gpu_profile import ADA, MIG24
+from gpu_profile import ADA, ADA_BLOCK6_RATE_CAP, MIG24
 from quality import ROOT
 
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -23,8 +23,10 @@ class BenchmarkDeadline(Exception):
     """Must not be swallowed by retryable transport-error handling."""
 
 
-def select_gpu(api, profile):
-    """Prefer MIG; allow only the explicitly enabled 24GB fallback on five-stem."""
+def select_gpu(api, profile, *, block6_4090=False):
+    """Pin the dedicated replay to Ada. Other profiles retain MIG-first placement."""
+    if block6_4090:
+        return ADA, ADA_BLOCK6_RATE_CAP, mig_regions(api, ADA, rate_cap=ADA_BLOCK6_RATE_CAP)
     try:
         return MIG24, RATE_CAP, mig_regions(api, MIG24)
     except NoGpuCapacity:
@@ -52,14 +54,15 @@ def launch(api):
     drum_scope = os.environ.get("SPT_CUDA_DRUM_SCOPE") == "true"
     frame_scope = cli_profile == "fft64-drum-frames"
     drum_logits = frame_scope or cli_profile == "fft64-drum-logits"
-    block6 = cli_profile == "fft64-drum-block6"
+    block6_4090 = cli_profile == "fft64-drum-block6-4090"
+    block6 = block6_4090 or cli_profile == "fft64-drum-block6"
     native_tail = block6 or cli_profile == "fft64-drum-tail"
     if drum_logits or native_tail:
         cli_profile = "fft64"
     if (drum_scope or drum_logits or native_tail) and os.environ.get(
         "SPT_ALLOW_4090_FALLBACK"
     ) == "true":
-        raise ValueError("Drum study requires the archived Blackwell MIG controls")
+        raise ValueError("Drum studies require a fixed GPU selection with fallback disabled")
     experiments = (early_decoder, bass_study, drum_scope, drum_logits, native_tail)
     if sum(experiments) > 1:
         raise ValueError("Select one decoder experiment per run")
@@ -89,7 +92,7 @@ def launch(api):
     if any(owned(p, repo, repo_id) for p in api.pods()):
         raise RuntimeError("A managed Pod already exists; refusing another paid launch")
     global_volume = ensure_global(api, create=False)
-    gpu_id, rate_cap, regions = select_gpu(api, profile)
+    gpu_id, rate_cap, regions = select_gpu(api, profile, block6_4090=block6_4090)
     budget = check(api)
     budget["gpu_rate_cap_usd_per_hour"] = rate_cap
     image = resolve_image()
@@ -117,6 +120,7 @@ def launch(api):
         "cuda_early_decoder": early_decoder,
         "cuda_drum_scope": drum_scope,
         "cuda_drum_block6": block6,
+        "cuda_drum_block6_4090": block6_4090,
         "cuda_native_drum_tail": native_tail,
         "cuda_drum_logits": drum_logits,
         "cuda_drum_frame_scope": frame_scope,
