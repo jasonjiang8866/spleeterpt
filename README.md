@@ -10,18 +10,18 @@ official Deezer release.
 [Model architecture](#model-architecture) · [Alternatives](#spleeter-and-its-alternatives) ·
 [When to use Spleeter](#where-spleeter-and-this-port-fit) · [Current progress](#current-progress)
 
-**Five-stem progress · 10 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
+**Five-stem progress · 12 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
 AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recordings.
-The Blackwell FFT64 CUDA CLI passed 23/25 in both full-file and bounded modes.
-On the repeated mix, widening only drum decoder block 6 on top of the early-block candidate
-fixed 49 of 52 target drum samples and introduced 103 bass failures. Across all five inputs
-the candidate still passed 23/25 in both modes.
+The FFT64 CUDA CLI passed **19/25** on RTX 4090 and **23/25** on Blackwell MIG in each
+mode. The TensorFlow reference hashes differed across hosts for all five stems
+on each of the four non-silent inputs, so the gap cannot be attributed to the GPU alone.
+In a separate RTX 4090 diagnostic on the repeated mix, widening drum decoder block 6
+on top of the early-block candidate reduced out-of-tolerance samples by **77.3%**
+(10,440 to 2,367). Five-stem weights remain research-only.
+[RTX 4090 results](docs/five-stem-drum-block6-20261210.md#rtx-4090) ·
 [Native decoder comparison](docs/five-stem-native-drum-tail-20261209.md#blackwell-mig-24-gb) ·
 [Four-frame TensorFlow comparison](docs/five-stem-drum-frames-20261209.md#blackwell-mig-24-gb).
-On Intel, restoring the official drum convolution matched activation exactly in three monitored
-frame groups. The first remaining difference appeared at batch normalization.
-[Fixed-input decoder study](docs/five-stem-drum-block6-20261210.md).
-Five-stem weights remain research-only.
+[Fixed-input decoder study](docs/five-stem-drum-block6-20261210.md) ·
 [Blackwell four-variant comparison](docs/five-stem-native-early-decoder-blackwell-20261205.md) ·
 [Intel comparison](docs/five-stem-native-early-decoder-20261203.md) ·
 [Five-stem results and availability](#five-stem-validation)
@@ -138,6 +138,11 @@ At 600 s, bounded inference used **572 MiB** versus **17.01 GiB** for full-file 
 The CUDA TRIOS holdout remains unopened and five-stem weights remain research-only.
 [Calibration, long-file results and raw evidence](docs/five-stem-cuda-cli-fft64-20261127.md).
 [Earlier GPU measurements](docs/five-stem-gpu-20261102.md)
+
+On [RTX 4090](docs/five-stem-drum-block6-20261210.md#rtx-4090) the same option passed
+**19/25** in each mode. Piano, drums and bass exceeded tolerance on the original
+and repeated music. Both modes failed at the same 10,403 channel samples on the
+repeated mix, all outside window overlaps. The 600 s bounded run used 572 MiB.
 
 ## Ready-to-use official weights
 
