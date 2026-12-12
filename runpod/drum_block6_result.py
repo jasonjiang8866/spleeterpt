@@ -6,6 +6,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
+from gpu_profile import ADA, MIG24
 from native_drum_tail_result import ATOL, RTOL, STEMS, TRACK
 
 BANDS = {"drum_target": (562, 565), "bass_control": (882, 886), "bass_regression": (990, 994)}
@@ -68,7 +69,7 @@ def audit_patterns(patterns, arms, norm_head_match):
                 raise ValueError("Paired probe marginal disagrees with waveform measurements")
 
 
-def audit(record, cli, commit, device="cuda"):
+def audit(record, cli, commit, device="cuda", *, expected_gpu=MIG24):
     calibration = cli["calibration"][TRACK]
     history_dir = ROOT / "docs/results/native-drum-tail-20261209"
     raw = (history_dir / "blackwell-summary.json").read_bytes()
@@ -105,7 +106,8 @@ def audit(record, cli, commit, device="cuda"):
         or (
             device == "cuda"
             and (
-                record["gpu_name"] != history["gpu_name"]
+                expected_gpu not in (MIG24, ADA)
+                or record["gpu_name"] != (ADA if expected_gpu == ADA else history["gpu_name"])
                 or record["reference_sha256"] != calibration["reference_sha256"]
             )
         )
@@ -167,7 +169,8 @@ def audit(record, cli, commit, device="cuda"):
                     or (name == "tf_" + stage and m["changed"])
                 ):
                     raise ValueError("Invalid boundary or exact TF restoration")
-        if device == "cuda" and name in ("fp32", "fp64"):
+        # Only Blackwell has an archived, same-architecture native control.
+        if device == "cuda" and expected_gpu == MIG24 and name in ("fp32", "fp64"):
             previous = history["summary"]["full"]["early_only" if name == "fp32" else "drum_block6"]
             if {s: v["failed"] for s, v in arm["stems"].items()} != previous["cases"][TRACK]:
                 raise ValueError("Previous Blackwell waveform counts differ")

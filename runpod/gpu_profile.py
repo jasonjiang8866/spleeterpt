@@ -1,6 +1,7 @@
-"""Explicit GPU identities and budget for the user-selected BN diagnostic."""
+"""Explicit GPU identities and experiment-specific rate limits."""
 
 ADA = "NVIDIA GeForce RTX 4090"
+ADA_BLOCK6_RATE_CAP = 0.90
 BLACKWELL = "NVIDIA RTX PRO 6000 Blackwell Server Edition"
 MIG24 = BLACKWELL + " MIG 1g.24gb"
 

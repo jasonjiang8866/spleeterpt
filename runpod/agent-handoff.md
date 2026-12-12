@@ -115,6 +115,13 @@ select `fft_batch_study=true`, `cli_acceptance=true` and `cuda_cli_profile=fft64
 five calibration inputs, the three long-file cases and the gated TRIOS recordings. The default
 CLI can still be measured by selecting `cuda_cli_profile=default`.
 
+For the [block 6 replay](../docs/five-stem-drum-block6-20261210.md), keep FFT study
+and CLI acceptance enabled and leave fallback and all other studies off. Select
+`fft64-drum-block6` for the Blackwell MIG controls or `fft64-drum-block6-4090`
+for a separately authorized RTX 4090 only (US$0.90/hour maximum, 60 minutes,
+US$1 reserve). The latter stops if no qualifying 4090 is available. Its fixed
+probes measure cross-device overlap without assuming Blackwell failure counts.
+
 Set `allow_4090_fallback=true` only when that fallback and its cost are within the
 user's authorization. Confirm the run's recorded `head_sha` matches the reviewed
 main commit; a moving branch must not be treated as an immutable revision.

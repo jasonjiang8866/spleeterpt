@@ -3,6 +3,7 @@ import json
 import unittest
 
 from drum_block6_result import ROOT, audit
+from gpu_profile import ADA
 
 
 class Block6RecoveryTests(unittest.TestCase):
@@ -30,6 +31,29 @@ class Block6RecoveryTests(unittest.TestCase):
         del self.record["probe_failure_patterns"]
         with self.assertRaisesRegex(ValueError, "groups missing"):
             self.recover()
+
+    def test_ada_requires_device_and_current_reference_but_has_distinct_controls(self):
+        # Synthetic CUDA identity over an existing paired fixture with different counts.
+        record = json.loads(
+            (ROOT / "docs/results/drum-block6-20261210/amd-cpu-paired.json").read_bytes()
+        )
+        reference = self.cli["calibration"][record["track"]]["reference_sha256"]
+        record.update(device="cuda", gpu_name=ADA, reference_sha256=reference)
+        args = record, self.cli, record["source_commit"]
+        self.assertEqual(audit(*args, expected_gpu=ADA)["tf_norm"]["bass"]["failed"], 181)
+        with self.assertRaisesRegex(ValueError, "identity"):
+            audit(*args)
+        record["reference_sha256"] = {}
+        with self.assertRaisesRegex(ValueError, "identity"):
+            audit(*args, expected_gpu=ADA)
+        previous = ROOT / "docs/results/native-drum-tail-20261209/blackwell-summary.json"
+        record.update(
+            reference_sha256=reference, gpu_name=json.loads(previous.read_bytes())["gpu_name"]
+        )
+        with self.assertRaisesRegex(ValueError, "identity"):
+            audit(*args, expected_gpu=ADA)
+        with self.assertRaisesRegex(ValueError, "Blackwell waveform"):
+            audit(*args)
 
     def test_stage_cannot_claim_an_inexact_tf_splice(self):
         stage = self.record["arms"]["tf_conv"]["stages"]["bass_regression"]["conv"]

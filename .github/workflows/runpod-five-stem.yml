@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_paid_benchmark:
-        description: 'One RTX PRO 6000 MIG 24GB, <=$0.69/hour, 60-minute lease, $1 reserve; existing Global Volume only'
+        description: 'One GPU for 60 min, $1 reserve. MIG 24GB <=$0.69/h by default. Block 6 4090 profile <=$0.90/h. Existing Global Volume only.'
         type: boolean
         required: true
         default: false
@@ -17,7 +17,7 @@ on:
         type: boolean
         default: false
       cuda_cli_profile:
-        description: 'FFT64 drum studies on Blackwell: cross-stem logits, four-frame timing, or native drum decoder precision'
+        description: 'FFT64 drum studies require CLI and FFT study. Only fft64-drum-block6-4090 selects RTX 4090 directly. Leave fallback off.'
         type: choice
         default: default
         options:
@@ -27,6 +27,7 @@ on:
           - fft64-drum-frames
           - fft64-drum-tail
           - fft64-drum-block6
+          - fft64-drum-block6-4090
       cuda_bass_study:
         description: 'Trace window 2 decoder blocks, masks and synthesis at 199 frozen bass samples (requires fft64 CLI acceptance)'
         type: boolean
@@ -71,7 +72,7 @@ jobs:
           python-version: '3.12'
       - name: CPU-only lifecycle regressions before renting GPU
         run: python -m unittest discover -s runpod -p 'test_*.py' -v
-      - name: Check budget, launch one MIG, measure, validate and retrieve results
+      - name: Check budget, launch one GPU, measure, validate and retrieve results
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
           SPT_BENCHMARK_PROFILE: five-stem

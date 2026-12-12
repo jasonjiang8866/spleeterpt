@@ -5,12 +5,13 @@ import hashlib
 import json
 import os
 import tarfile
+from functools import partial
 from pathlib import Path
 
 from bass_window_result import audit as audit_bass_window
 from bounded_result import validate
 from finetune_result import validate_export
-from gpu_profile import MIG24, validate_runtime
+from gpu_profile import ADA, ADA_BLOCK6_RATE_CAP, MIG24, validate_runtime
 
 
 def verify(root, *, allow_rejected=False):
@@ -109,6 +110,14 @@ def verify(root, *, allow_rejected=False):
         raise ValueError("Four-frame study requires the drum-logit profile")
     native_tail = meta.get("cuda_native_drum_tail", False)
     block6 = meta.get("cuda_drum_block6", False)
+    block6_4090 = meta.get("cuda_drum_block6_4090", False)
+    if block6_4090 and (
+        block6_4090 is not True
+        or block6 is not True
+        or meta.get("gpu_rate_cap_usd_per_hour") != ADA_BLOCK6_RATE_CAP
+        or not 0 < meta.get("cost_per_hour", 0) <= ADA_BLOCK6_RATE_CAP
+    ):
+        raise ValueError("Invalid RTX 4090 block 6 profile or rate")
     if block6 and not native_tail:
         raise ValueError("Block 6 replay requires the native drum profile")
     if native_tail and meta.get("cuda_drum_logits"):
@@ -117,19 +126,19 @@ def verify(root, *, allow_rejected=False):
         from drum_logits_result import audit as audit_drum_logits
 
         if (
-            meta["gpu_id"] != MIG24
+            meta["gpu_id"] != (ADA if block6_4090 else MIG24)
             or cli_profile != "fft64"
             or any(
                 meta.get(k) for k in ("cuda_drum_scope", "cuda_bass_study", "cuda_early_decoder")
             )
         ):
-            raise ValueError("Drum studies require standalone Blackwell MIG FFT64 acceptance")
+            raise ValueError("Drum studies require standalone FFT64 acceptance on the selected GPU")
         audit_study = audit_drum_logits
         label, filename = "drum_logits", "drum-logits.json"
         if block6:
             from drum_block6_result import audit as audit_block6
 
-            audit_study = audit_block6
+            audit_study = partial(audit_block6, expected_gpu=meta["gpu_id"])
             label, filename = "drum_block6", "drum-block6.json"
         elif native_tail:
             from native_drum_tail_result import audit as audit_native
