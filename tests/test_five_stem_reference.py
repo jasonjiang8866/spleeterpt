@@ -1,0 +1,160 @@
+import hashlib
+import importlib
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import soundfile as sf
+import torch
+
+
+@pytest.fixture
+def study(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    return importlib.import_module("compare_five_stem_reference")
+
+
+def test_manifest_is_bound_to_existing_inputs_and_stem_order(study, monkeypatch, tmp_path):
+    spec, hashes = study.checked_manifest()
+    assert len(spec["case_order"]) * len(spec["instruments"]) == 25
+    assert len(hashes) == 3
+    assert spec["bytes"] == 61_713_720
+    assert spec["sha256"] == "d4c50ed8848fac3846e29e80b35ac31ac276a2c6a0acfab85c4bce5ab98a4c9f"
+    monkeypatch.setattr(study, "MANIFEST", tmp_path / "spec.json")
+    spec["cases"]["silence"]["input_pcm_sha256"] = "0" * 64
+    study.MANIFEST.write_text(json.dumps(spec))
+    with pytest.raises(ValueError, match="inventory"):
+        study.checked_manifest()
+
+
+def test_frozen_pcm_requires_full_and_individual_hashes(study, tmp_path):
+    a = np.arange(12, dtype="<f4").reshape(2, 6)
+    stems = {"a": a, "b": -a}
+    data = a.tobytes() + (-a).tobytes()
+    spec = {
+        "bytes": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "case_order": ["x"],
+        "instruments": ["a", "b"],
+        "cases": {
+            "x": {
+                "samples": 6,
+                "reference_sha256": {s: study.pcm_hash(t) for s, t in stems.items()},
+            }
+        },
+    }
+    path = tmp_path / "fixed.pcm"
+    oracle = SimpleNamespace(separate=lambda _: stems)
+    study.freeze(path, spec, {"x": None}, oracle)
+    assert path.read_bytes() == data
+    assert path.stat().st_mode & 0o077 == 0
+    with pytest.raises(FileExistsError):
+        study.freeze(path, spec, {"x": None}, oracle)
+    unpacked = study.unpack(data, spec)["x"]
+    for stem, array in unpacked.items():
+        assert not array.flags.writeable
+        np.testing.assert_array_equal(array, stems[stem])
+    for bad in (data[1:], data + b"0", bytes([data[0] ^ 1]) + data[1:]):
+        with pytest.raises(ValueError, match="digest or length"):
+            study.unpack(bad, spec)
+    spec["instruments"].reverse()
+    with pytest.raises(ValueError, match="x/b"):
+        study.unpack(data, spec)
+    rejected = tmp_path / "new.pcm"
+    with pytest.raises(ValueError, match="digest"):
+        study.freeze(rejected, spec, {"x": None}, oracle)
+    assert not rejected.exists()
+
+
+def test_paired_masks_distinguish_moving_failures_and_use_each_reference_scale(study):
+    frozen = np.zeros((2, 6), dtype=np.float32)
+    local, output = frozen.copy(), frozen.copy()
+    local[0, :2] = 3e-5
+    output[0, 0] = 3e-5
+    output[1, 1] = 2e-5
+    row = study.paired(frozen, local, output)
+    assert row["frozen"]["strict_failed_samples"] == row["local"]["strict_failed_samples"] == 2
+    assert row["failed_both"] == row["failed_local_only"] == row["failed_frozen_only"] == 1
+    assert row["output_pcm_sha256"] == study.pcm_hash(output)
+    # A large reference value permits a larger absolute error at the same coordinate.
+    local.fill(1)
+    output.fill(1.00008)
+    row = study.paired(frozen, local, output)
+    assert row["failed_frozen_only"] == 12
+    assert row["local"]["strict_failed_samples"] == 0
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        np.zeros((2, 3), "f"),
+        np.zeros((1, 4), "f"),
+        np.full((2, 4), np.inf, "f"),
+        np.zeros((2, 4), "d"),
+    ],
+)
+def test_no_truncation_broadcast_or_nonfinite_pcm(study, bad):
+    a = np.zeros((2, 4), "f")
+    with pytest.raises(ValueError, match="PCM"):
+        study.paired(a, a, bad)
+    with pytest.raises(ValueError, match="PCM"):
+        study.paired(a, bad, a)
+
+
+@pytest.mark.parametrize("device", ["cpu", "cuda"])
+def test_score_each_cli_invocation_twice_without_rerunning(study, monkeypatch, device):
+    calls = []
+    audio = torch.zeros(2, 64)
+    key = study.pcm_hash(audio.numpy())
+    frozen = {s: audio.numpy() for s in study.STEMS}
+    local = {s: v.copy() for s, v in frozen.items()}
+    local["bass"][1, 4] = 3e-5
+
+    def emit(directory):
+        directory.mkdir()
+        calls.append(directory.name)
+        source = frozen if len(calls) == 1 else local
+        for stem, data in source.items():
+            sf.write(directory / f"{stem}.wav", data.T, 44100, subtype="FLOAT")
+
+    def cuda(checkpoint, wav, root, mode, *, profile):
+        assert profile == "fft64"
+        emit(root / mode)
+
+    def cpu(args):
+        assert args[args.index("--device") + 1] == "cpu"
+        assert ("--five-stem-cpu-precision" in args) == bool(calls)
+        emit(Path(args[args.index("--output") + 1]))
+
+    monkeypatch.setattr(study, "cli", cuda)
+    monkeypatch.setattr(study, "cpu_cli", cpu)
+    result = study.compare_case(device, Path("model.pt"), audio, key, frozen, local)
+    assert calls == (["full", "bounded"] if device == "cuda" else ["default", "precision"])
+    hashes = {s: key for s in study.STEMS}
+    summary = study.summarize({"x": result}, {"cases": {"x": {"reference_sha256": hashes}}}, device)
+    assert summary["reference_hash_matches"] == summary["reference_waveforms_in_tolerance"] == 4
+    first, second = summary["modes"].values()
+    assert first["passed_frozen"] == second["passed_local"] == 5
+    assert first["passed_local"] == second["passed_frozen"] == 4
+    assert first["failed_local_only"] == second["failed_frozen_only"] == 1
+    assert first["changed_verdicts"] == second["changed_verdicts"] == 1
+    with pytest.raises(ValueError, match="round trip"):
+        study.compare_case(device, Path("model.pt"), audio, "0" * 64, frozen, local)
+    assert len(calls) == 2
+
+
+def test_capture_isa_does_not_leak_into_local_replay(study, tmp_path, monkeypatch):
+    args = SimpleNamespace(action="cpu", reference=tmp_path / "absent.pcm")
+    monkeypatch.setenv("TF_ENABLE_ONEDNN_OPTS", "0")
+    monkeypatch.setenv("ONEDNN_MAX_CPU_ISA", "AVX2")
+    with pytest.raises(ValueError, match="only for freeze"):
+        study.run(args)
+    args.action = "freeze"
+    monkeypatch.delenv("ONEDNN_MAX_CPU_ISA")
+    with pytest.raises(ValueError, match="only for freeze"):
+        study.run(args)
+    monkeypatch.setenv("TF_ENABLE_ONEDNN_OPTS", "1")
+    with pytest.raises(ValueError, match="TF_ENABLE_ONEDNN_OPTS"):
+        study.run(args)
