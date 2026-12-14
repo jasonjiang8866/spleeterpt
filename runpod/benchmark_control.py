@@ -38,7 +38,7 @@ def select_gpu(api, profile, *, block6_4090=False):
 def launch(api):
     repo, repo_id = identity()
     profile = os.environ.get("SPT_BENCHMARK_PROFILE", "four-stem")
-    if profile not in ("four-stem", "vocal", "convergence", "bounded", "five-stem"):
+    if profile not in ("four-stem", "vocal", "convergence", "bounded", "five-stem", "paired"):
         raise RuntimeError("Unknown benchmark profile; refusing compute")
     fft_policy = (
         "pad-long-tail"
@@ -89,15 +89,37 @@ def launch(api):
         raise RuntimeError("Benchmark requires exact main commit and Actions identity")
     if os.environ.get("SPT_CONFIRM_BENCHMARK") != "true":
         raise RuntimeError("Explicit paid benchmark dispatch required")
+    paired = profile == "paired"
+    if paired:
+        from paired_control import prepare
+
+        if cli_acceptance or cli_profile != "default" or any(experiments):
+            raise ValueError("Do not mix paired replay with other studies")
+        target, reference = prepare()
+        cli_profile = "fft64"
     if any(owned(p, repo, repo_id) for p in api.pods()):
         raise RuntimeError("A managed Pod already exists; refusing another paid launch")
     global_volume = ensure_global(api, create=False)
-    gpu_id, rate_cap, regions = select_gpu(api, profile, block6_4090=block6_4090)
+    gpu_id, rate_cap, regions = select_gpu(
+        api, profile, block6_4090=block6_4090 or (paired and target == "4090")
+    )
     budget = check(api)
     budget["gpu_rate_cap_usd_per_hour"] = rate_cap
     image = resolve_image()
     output = Path("runpod-results")
-    output.mkdir(exist_ok=True)
+    if paired:
+        output = reference.parent / ("paired-" + target)
+        if target == "blackwell" and os.environ.get("SPT_PAIR_BOTH") == "true":
+            first = json.loads((output.parent / "paired-4090/provision.json").read_text())
+            if (
+                first["cleanup_confirmed"] is not True
+                or first["image"] != image
+                or first["commit"] != sha
+                or first["gpu_id"] != ADA
+                or first["global_volume_id"] != global_volume["id"]
+            ):
+                raise RuntimeError("First device not cleaned up or inputs changed")
+    output.mkdir(mode=0o700, exist_ok=not paired)
     token = secrets.token_urlsafe(32)
     print("::add-mask::" + token, flush=True)
     started = time.time()
@@ -133,6 +155,11 @@ def launch(api):
     def save():
         (output / "provision.json").write_text(json.dumps(meta, indent=2, allow_nan=False) + "\n")
 
+    if paired:
+        from paired_pcm import PIN
+
+        meta["frozen_sha256"] = PIN
+        meta["recipient"] = os.environ["SPT_RECIPIENT"]
     save()
     payload = {
         "name": name,
@@ -222,13 +249,39 @@ def launch(api):
         url = f"https://{pod_id}-8888.proxy.runpod.net/result"
         last = None
         last_phase = None
+        delivered = False
         while time.time() < expiry - 120:
             try:
                 result = request(url, token=token)
             except RuntimeError:
                 time.sleep(15)
                 continue
+            if paired and not delivered and result.get("status") == "running":
+                from transfer import probe_transfer, upload_reference
+
+                probe_transfer(url.removesuffix("result") + "checkpoint", token)
+                upload_reference(url.removesuffix("result") + "restore", token, reference)
+                delivered = meta["reference_delivered"] = True
+                save()
+                print("Verified frozen PCM delivery", PIN, flush=True)
             if result.get("status") in {"passed", "failed"}:
+                if paired:
+                    from paired_control import retrieve
+
+                    if not delivered:
+                        raise RuntimeError("Worker stopped before reference delivery")
+                    retrieve(
+                        url.removesuffix("result") + "checkpoint",
+                        token,
+                        result,
+                        output,
+                        meta,
+                        experiment,
+                        expiry,
+                    )
+                    meta["private_export_verified"] = True
+                    save()
+                    return
                 (output / "result.json").write_text(
                     json.dumps(result, indent=2, allow_nan=False) + "\n"
                 )

@@ -1,0 +1,249 @@
+name: Private five-stem paired calibration
+on:
+  pull_request:
+    paths:
+      - .github/workflows/runpod-paired.yml
+      - runpod/paired_*.py
+      - scripts/paired_replay.py
+  workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [cpu, pair, '4090', blackwell]
+        default: cpu
+        description: 'CPU handoff only, or one lease per selected GPU. No fallback.'
+      recipient:
+        type: string
+        required: true
+        description: 'Public age X25519 recipient for private PCM (age1...). Never supply a private key.'
+      confirm_paid:
+        type: boolean
+        default: false
+        required: true
+        description: 'Allow 60 min per device, RTX 4090 <= $0.90/h and MIG 24GB <= $0.69/h. $3 pair budget including cleanup.'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  receive:
+    if: >-
+      github.repository == 'jasonjiang8866/spleeterpt' &&
+      (github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 145
+    concurrency:
+      group: ${{ github.event_name == 'workflow_dispatch' && 'runpod-spleeterpt-smoke' || format('private-cpu-{0}', github.run_id) }}
+      cancel-in-progress: false
+    env:
+      SPT_RECIPIENT: ${{ inputs.recipient }}
+      SPT_PAIR_BOTH: ${{ inputs.target == 'pair' }}
+      SPT_CONFIRM_BENCHMARK: ${{ inputs.confirm_paid }}
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generate a run-specific receiver outside the checkout
+        run: |
+          umask 077
+          grep -m1 '^model name' /proc/cpuinfo
+          python -m pip install --only-binary=:all: pyrage==1.3.0
+          python runpod/paired_pcm.py keygen "$RUNNER_TEMP/session.agekey" > "$RUNNER_TEMP/session.pub"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: key-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/session.pub
+          retention-days: 1
+          if-no-files-found: error
+      - name: Wait for the first verified producer
+        id: producer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python runpod/paired_channel.py frozen
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.producer.outputs.name }}
+          path: ${{ runner.temp }}/incoming
+      - name: Decrypt locally and verify the entire file and 25 hashes
+        run: |
+          umask 077
+          python runpod/paired_pcm.py receive "$RUNNER_TEMP/incoming/frozen.age" "$RUNNER_TEMP/frozen.pcm" "$RUNNER_TEMP/session.agekey"
+          sha256sum "$RUNNER_TEMP/frozen.pcm"
+          rm -f "$RUNNER_TEMP/session.agekey"
+      - name: Transport and lifecycle regressions
+        run: python -m unittest discover -s runpod -p 'test_*.py'
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+        with:
+          version: '0.13.4'
+          enable-cache: false
+      - name: Install CPU verifier before any lease
+        run: |
+          uv sync --locked --group dev --group release
+          uv run --no-sync python scripts/paired_replay.py "$RUNNER_TEMP/frozen.pcm"
+      - name: Check current rates, regions, storage and budget before either lease
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1' && inputs.confirm_paid && inputs.target != 'cpu'
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          SPT_TARGETS: ${{ inputs.target }}
+        run: python runpod/paired_control.py
+      - name: Launch 4090 once, collect verified PCM and release compute
+        id: lease4090
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1' && inputs.confirm_paid && (inputs.target == 'pair' || inputs.target == '4090')
+        env:
+          SPT_BENCHMARK_PROFILE: paired
+          SPT_PAIRED_TARGET: '4090'
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          umask 077
+          python runpod/benchmark_control.py
+      - name: Clean up this run only
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1' && inputs.confirm_paid && (steps.lease4090.outcome == 'success' || steps.lease4090.outcome == 'failure' || steps.lease4090.outcome == 'cancelled')
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python runpod/control.py cleanup
+      - name: Recompute every score on CPU after cleanup
+        if: steps.lease4090.outcome == 'success'
+        run: uv run --no-sync python scripts/paired_replay.py "$RUNNER_TEMP/frozen.pcm" "$RUNNER_TEMP/paired-4090"
+      - uses: actions/upload-artifact@v4
+        if: always() && (steps.lease4090.outcome == 'success' || steps.lease4090.outcome == 'failure')
+        with:
+          name: paired-4090-${{ github.run_id }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/paired-4090/provision.json
+            ${{ runner.temp }}/paired-4090/paired.json
+            ${{ runner.temp }}/paired-4090/predictions.age
+      - name: Launch blackwell once, collect verified PCM and release compute
+        id: leaseblackwell
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1' && inputs.confirm_paid && (inputs.target == 'pair' || inputs.target == 'blackwell')
+        env:
+          SPT_BENCHMARK_PROFILE: paired
+          SPT_PAIRED_TARGET: 'blackwell'
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          umask 077
+          python runpod/benchmark_control.py
+      - name: Clean up this run only
+        if: always() && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1' && inputs.confirm_paid && (steps.leaseblackwell.outcome == 'success' || steps.leaseblackwell.outcome == 'failure' || steps.leaseblackwell.outcome == 'cancelled')
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python runpod/control.py cleanup
+      - name: Recompute every score on CPU after cleanup
+        if: steps.leaseblackwell.outcome == 'success'
+        run: uv run --no-sync python scripts/paired_replay.py "$RUNNER_TEMP/frozen.pcm" "$RUNNER_TEMP/paired-blackwell"
+      - uses: actions/upload-artifact@v4
+        if: always() && (steps.leaseblackwell.outcome == 'success' || steps.leaseblackwell.outcome == 'failure')
+        with:
+          name: paired-blackwell-${{ github.run_id }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/paired-blackwell/provision.json
+            ${{ runner.temp }}/paired-blackwell/paired.json
+            ${{ runner.temp }}/paired-blackwell/predictions.age
+      - name: Cross-check both devices on the common sample grid
+        if: steps.lease4090.outcome == 'success' && steps.leaseblackwell.outcome == 'success'
+        run: |
+          uv run --no-sync python scripts/paired_replay.py "$RUNNER_TEMP/frozen.pcm" \
+            "$RUNNER_TEMP/paired-4090" "$RUNNER_TEMP/paired-blackwell" --output "$RUNNER_TEMP/comparison.json"
+      - uses: actions/upload-artifact@v4
+        if: steps.lease4090.outcome == 'success' && steps.leaseblackwell.outcome == 'success'
+        with:
+          name: comparison-${{ github.run_id }}
+          path: ${{ runner.temp }}/comparison.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove ephemeral plaintext
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP"/{session.agekey,frozen.pcm,paired-4090.pcm,paired-blackwell.pcm}
+
+  produce:
+    if: >-
+      github.repository == 'jasonjiang8866/spleeterpt' &&
+      (github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == '1'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        slot: [1, 2, 3, 4, 5, 6]
+    env:
+      TF_ENABLE_ONEDNN_OPTS: '0'
+      TF_CPP_MIN_LOG_LEVEL: '2'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      TF_NUM_INTRAOP_THREADS: '2'
+      TF_NUM_INTEROP_THREADS: '2'
+    steps:
+      - name: Only attempt reproduction on Intel
+        id: cpu
+        run: |
+          grep -m1 '^model name' /proc/cpuinfo
+          if grep -q GenuineIntel /proc/cpuinfo; then echo 'intel=yes' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.cpu.outputs.intel == 'yes'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.cpu.outputs.intel == 'yes'
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+        if: steps.cpu.outputs.intel == 'yes'
+        with:
+          version: '0.13.4'
+          enable-cache: false
+      - name: Prepare the original reference
+        if: steps.cpu.outputs.intel == 'yes'
+        run: |
+          umask 077
+          python -m pip install --only-binary=:all: pyrage==1.3.0
+          uv sync --locked --group dev --group release
+          git clone -q https://github.com/deezer/spleeter.git "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" checkout -q --detach c8854001ac8acad34a9bc2bd15f28475541828b1
+          uv run --no-sync python scripts/prepare_five_stem.py --work "$RUNNER_TEMP/weights"
+          ONEDNN_MAX_CPU_ISA=AVX2 uv run --no-sync python scripts/compare_five_stem_reference.py freeze \
+            --upstream-root "$RUNNER_TEMP/upstream" --weights "$RUNNER_TEMP/weights" \
+            --reference "$RUNNER_TEMP/frozen.pcm"
+      - name: Find this attempt's public key
+        if: steps.cpu.outputs.intel == 'yes'
+        id: channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python runpod/paired_channel.py key
+      - uses: actions/download-artifact@v4
+        if: steps.cpu.outputs.intel == 'yes'
+        with:
+          name: ${{ steps.channel.outputs.name }}
+          path: ${{ runner.temp }}/public
+      - name: Encrypt only the pinned reference for this runner and the operator
+        if: steps.cpu.outputs.intel == 'yes'
+        env:
+          # PR smoke test has a dedicated public receiver for the calibration file only.
+          RECIPIENT: ${{ github.event_name == 'pull_request' && 'age1h4jhquklxxjujfpw6j5grnvvh546tnyzz8atcqvsfwvhnhczl4wq5f52fq' || inputs.recipient }}
+        run: |
+          python runpod/paired_pcm.py send-reference "$RUNNER_TEMP/frozen.pcm" "$RUNNER_TEMP/frozen.age" \
+            "$(cat "$RUNNER_TEMP/public/session.pub")" "$RECIPIENT"
+      - uses: actions/upload-artifact@v4
+        if: steps.cpu.outputs.intel == 'yes'
+        with:
+          name: frozen-${{ github.run_attempt }}-${{ matrix.slot }}
+          path: ${{ runner.temp }}/frozen.age
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove ephemeral plaintext
+        if: always()
+        run: rm -f "$RUNNER_TEMP/frozen.pcm"

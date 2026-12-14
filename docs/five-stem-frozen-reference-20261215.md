@@ -140,3 +140,6 @@ identities alongside the output hashes.
 This calibration-only experiment never opens TRIOS, changes the release
 gate or provisions a GPU. The existing long-audio and holdout checks still
 apply. Five-stem weights remain research-only.
+
+For private cross-host delivery, full prediction retention and independent
+CPU replay, see [the paired calibration protocol](five-stem-private-pair.md).

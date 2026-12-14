@@ -10,7 +10,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from recovery_result import digest, validate_bundle
+from recovery_result import validate_bundle
 
 PROBE_BYTES = b"spleeterpt-transfer-probe" * 512
 
@@ -56,10 +56,29 @@ def download_bundle(url, token, descriptor, output, *, complete):
 
 
 def upload_bundle(url, token, path, descriptor):
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "https" or not parsed.hostname.endswith(".proxy.runpod.net"):
-        raise RuntimeError("Unexpected restore destination")
     validate_bundle(path, descriptor, complete=False)
+    _upload(url, token, path, descriptor)
+
+
+def upload_reference(url, token, path):
+    from paired_pcm import descriptor, verify_reference
+
+    verify_reference(path)
+    _upload(url, token, path, descriptor())
+
+
+def _upload(url, token, path, descriptor):
+    parsed = urllib.parse.urlsplit(url)
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or not parsed.hostname.endswith(".proxy.runpod.net")
+        or parsed.path != "/restore"
+        or parsed.query
+        or parsed.fragment
+        or parsed.netloc != parsed.hostname
+    ):
+        raise RuntimeError("Unexpected restore destination")
     connection = http.client.HTTPSConnection(parsed.hostname, timeout=120)
     try:
         offset = 0
@@ -78,7 +97,7 @@ def upload_bundle(url, token, path, descriptor):
                 offset += len(chunk)
                 if reply.get("received") != offset:
                     raise RuntimeError("Restore upload offset mismatch")
-        if reply.get("sha256") != digest(path):
+        if offset != descriptor["bytes"] or reply.get("sha256") != descriptor["sha256"]:
             raise RuntimeError("Restore upload checksum mismatch")
     finally:
         connection.close()

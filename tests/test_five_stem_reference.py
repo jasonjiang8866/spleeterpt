@@ -1,5 +1,6 @@
 import hashlib
 import importlib
+import io
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -134,7 +135,11 @@ def test_score_each_cli_invocation_twice_without_rerunning(study, monkeypatch, d
 
     monkeypatch.setattr(study, "cli", cuda)
     monkeypatch.setattr(study, "cpu_cli", cpu)
-    result = study.compare_case(device, Path("model.pt"), audio, key, frozen, local)
+    stream = io.BytesIO()
+    result = study.compare_case(device, Path("model.pt"), audio, key, frozen, local, stream=stream)
+    assert stream.getvalue() == b"".join(
+        case[stem].tobytes() for case in (local, frozen, local) for stem in study.STEMS
+    )
     assert calls == (["full", "bounded"] if device == "cuda" else ["default", "precision"])
     hashes = {s: key for s in study.STEMS}
     summary = study.summarize({"x": result}, {"cases": {"x": {"reference_sha256": hashes}}}, device)
@@ -193,3 +198,75 @@ def test_independent_intel_replays_use_one_reference_and_consistent_mask_counts(
                         assert n == row["failed_both"] + row[f"failed_{side}_only"]
                         assert (n == 0) == (row[side]["max_tolerance_ratio"] <= 1)
         assert report["summary"] == study.summarize(cal, spec, "cpu")
+
+
+def test_cross_gpu_scores_verified_and_mixed_devices_rejected(study, tmp_path):
+    replay = importlib.import_module("paired_replay")
+    x = np.zeros((2, 6), dtype="<f4")
+    y = x.copy()
+    y[1, 3] = 3e-5
+    data = {"x": {s: x for s in study.STEMS}}
+    spec = {
+        "case_order": ["x"],
+        "cases": {
+            "x": {"samples": 6, "reference_sha256": {s: study.pcm_hash(x) for s in study.STEMS}}
+        },
+        "instruments": study.STEMS,
+    }
+
+    def result(gpu, local, got):
+        stream = tmp_path / ("ada" if gpu == replay.ADA else "blackwell")
+        # A file with the exact transport layout, unrelated to any historical verdict.
+        stream.write_bytes(b"".join(a.tobytes() for a in (local, got, got) for _ in study.STEMS))
+        pcm = replay.read_pcm(stream, spec)
+        rows = {
+            "x": {
+                "local_sha256": {s: study.pcm_hash(local) for s in study.STEMS},
+                "reference_drift": {s: study.score(x, local)[0] for s in study.STEMS},
+                "modes": {
+                    mode: {s: study.paired(x, local, got) for s in study.STEMS}
+                    for mode in study.MODES
+                },
+            }
+        }
+        report = {
+            "calibration": rows,
+            "summary": study.summarize(rows, spec, "cuda"),
+            "source": {},
+            "thresholds": {},
+            "manifest_sha256": "same",
+            "snapshot_sha256": "same",
+            "environment": dict.fromkeys(
+                ["torch", "cuda", "tensorflow", "numpy", "thread_settings"]
+            ),
+        }
+        replay.replay(spec, data, report, pcm)
+        return (
+            {
+                "gpu_id": gpu,
+                "pod_id": gpu,
+                "image": "same",
+                "commit": "same",
+                "frozen_sha256": "same",
+                "global_volume_id": "same",
+            },
+            report,
+            pcm,
+        )
+
+    a = result(replay.ADA, y, y)
+    b = result(replay.MIG24, x, x)
+    comp = replay.compare(data, a, b)
+    assert comp["local_tf_hash_matches"] == 0
+    assert comp["rows"][0]["full"]["failed_4090_only"] == 1
+    assert comp["rows"][0]["full"]["prediction_delta"]["different_samples"] == 1
+    assert comp["4090"]["modes"]["full"]["passed_local"] == 5
+    assert comp["4090"]["modes"]["full"]["passed_frozen"] == 0
+    with pytest.raises(ValueError, match="distinct"):
+        replay.compare(data, a, a)
+    a[0]["frozen_sha256"] = "other"
+    with pytest.raises(ValueError, match="distinct"):
+        replay.compare(data, a, b)
+    a[1]["calibration"]["x"]["modes"]["bounded"]["bass"]["failed_frozen_only"] = 0
+    with pytest.raises(ValueError, match="score mismatch"):
+        replay.replay(spec, data, a[1], a[2])
