@@ -1,0 +1,87 @@
+name: Five-stem reference portability
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/compare_five_stem_reference.py
+      - scripts/five_stem_reference.json
+      - .github/workflows/five-stem-reference.yml
+permissions:
+  contents: read
+jobs:
+  reference-cpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      TF_ENABLE_ONEDNN_OPTS: '0'
+      TF_CPP_MIN_LOG_LEVEL: '2'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+      TF_NUM_INTRAOP_THREADS: '2'
+      TF_NUM_INTEROP_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+        with:
+          version: '0.13.4'
+          enable-cache: true
+      - run: uv sync --locked --group dev --group release
+      - name: Prepare pinned calibration inputs
+        run: |
+          grep -m1 '^model name' /proc/cpuinfo
+          git clone -q https://github.com/deezer/spleeter.git "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" checkout -q --detach c8854001ac8acad34a9bc2bd15f28475541828b1
+          uv run --no-sync python scripts/prepare_five_stem.py --work "$RUNNER_TEMP/weights"
+      - name: Report whether this host can reproduce the reference
+        id: survey
+        env:
+          ONEDNN_MAX_CPU_ISA: AVX2
+        run: |
+          uv run --no-sync python scripts/compare_five_stem_reference.py fingerprint \
+            --upstream-root "$RUNNER_TEMP/upstream" --weights "$RUNNER_TEMP/weights" \
+            > "$RUNNER_TEMP/portability.json"
+          cat "$RUNNER_TEMP/portability.json"
+          matched=$(jq -er '.matched | select(type == "boolean") | tostring' "$RUNNER_TEMP/portability.json")
+          echo "matched=$matched" >> "$GITHUB_OUTPUT"
+          if [[ "$matched" != true ]]; then
+            echo "::warning::Reference digest differs. No paired scores. A verified private copy is required."
+            echo "### Reference unavailable on this host" >> "$GITHUB_STEP_SUMMARY"
+            echo "Regeneration differed. No outputs were scored." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-portability-${{ github.run_id }}
+          path: ${{ runner.temp }}/portability.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Require exact reference regeneration on manual replay
+        if: github.event_name == 'workflow_dispatch' && steps.survey.outputs.matched != 'true'
+        run: exit 1
+      - name: Verify all 25 reference hashes before scoring
+        if: steps.survey.outputs.matched == 'true'
+        env:
+          ONEDNN_MAX_CPU_ISA: AVX2
+        run: |
+          uv run --no-sync python scripts/compare_five_stem_reference.py freeze \
+            --upstream-root "$RUNNER_TEMP/upstream" --weights "$RUNNER_TEMP/weights" \
+            --reference "$RUNNER_TEMP/frozen.pcm"
+          sha256sum "$RUNNER_TEMP/frozen.pcm"
+      - name: Score the default and precision CPU CLIs against both references
+        if: steps.survey.outputs.matched == 'true'
+        run: |
+          uv run --no-sync python scripts/compare_five_stem_reference.py cpu \
+            --upstream-root "$RUNNER_TEMP/upstream" --weights "$RUNNER_TEMP/weights" \
+            --reference "$RUNNER_TEMP/frozen.pcm" --output "$RUNNER_TEMP/paired.json"
+      - uses: actions/upload-artifact@v4
+        if: steps.survey.outputs.matched == 'true'
+        with:
+          name: five-stem-reference-${{ github.run_id }}
+          path: ${{ runner.temp }}/paired.json
+          if-no-files-found: error
+          retention-days: 30

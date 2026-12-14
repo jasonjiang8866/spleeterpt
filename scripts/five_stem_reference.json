@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "sample_rate": 44100,
+  "layout": "stereo planar float32 little-endian",
+  "case_order": [
+    "music_original",
+    "music_multiwindow",
+    "music_short",
+    "silence",
+    "boundary_impulses"
+  ],
+  "instruments": [
+    "vocals",
+    "piano",
+    "drums",
+    "bass",
+    "other"
+  ],
+  "bytes": 61713720,
+  "sha256": "d4c50ed8848fac3846e29e80b35ac31ac276a2c6a0acfab85c4bce5ab98a4c9f",
+  "cases": {
+    "music_original": {
+      "samples": 479832,
+      "input_pcm_sha256": "d1e2014cd40bfe921ba339a115cdf2baa35ff0a7622b72bd12e127e194268091",
+      "reference_sha256": {
+        "vocals": "6aca983417649dab2cdd47ceb8d3cdcdf34613dbfabacae8836522c51f9ee2fa",
+        "piano": "dd64a661c65f7d8d493bb4feb78878273dec551c8b7768a112d204b7548c83f5",
+        "drums": "1c000db96cac37523613e3846de6c2f14ca8d465936158458d537efbde4c7edf",
+        "bass": "b863e41ab186d4fb36a7c8f8721e72b068df600b3c95329a44f0688ee3d6ed34",
+        "other": "60b73b935ce9b41e47a13c58576a57e50db5e2c470ef94afce6d3bffc5eb70b2"
+      }
+    },
+    "music_multiwindow": {
+      "samples": 1048713,
+      "input_pcm_sha256": "44e0ffe396e9bd9ed80d7c4a39b8d2c582f8e64c0de18e87803982764abbdcf2",
+      "reference_sha256": {
+        "vocals": "8192020d7efe7cdfb4d7202d4d43d9554773650fa08e651d4c717ca09d63b6f1",
+        "piano": "578d6dbc4d281df57a6ffee05e1ea15b1c9b290beb1c2bbadee8cddb8264c29f",
+        "drums": "49304d6bf3896ca9e26dc9ea3f0ae69222e17010da908f71fe670ac18030d15c",
+        "bass": "dfd9b7b85355eacb74796468c18bb5b4c0bcdb3b24a9b0a733ef03b23b4857cb",
+        "other": "aff1c3231c301d6708a9505e6803e3cb48c972bde273aa9431d07da0e7ec9107"
+      }
+    },
+    "music_short": {
+      "samples": 2000,
+      "input_pcm_sha256": "378b5488fd2d00958ec1093807f204584a7c37e601c802cb78c31c7b06f7e7d5",
+      "reference_sha256": {
+        "vocals": "1d2b7462c9b1236a2bd2d03aa471c8d21630a19934c7d619f5ab7d702b986a00",
+        "piano": "09d00c94b9ce4dac2db404d6fbbc253d5c1231264a5d8cdb10976a80f710008f",
+        "drums": "a9690c37216c375a1abf9a27eaf8886bca18fb2998546de260394f0ea7b63476",
+        "bass": "70ecb57098d359875da1ef24bd55a45a829c32e81e525f61d4d1b5a77d56d129",
+        "other": "08026797706ff33c8205ef4719888a18e9c068e199d8fbca6849ba969f683d8d"
+      }
+    },
+    "silence": {
+      "samples": 4097,
+      "input_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+      "reference_sha256": {
+        "vocals": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "piano": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "drums": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "bass": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "other": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941"
+      }
+    },
+    "boundary_impulses": {
+      "samples": 8201,
+      "input_pcm_sha256": "1a498502f043c54f087a960c956535951df7bc51f4546efdf1426db9992ef65c",
+      "reference_sha256": {
+        "vocals": "7fdde9dad44a227e6cc23b3975dc0847464b04ac37e5f46e698508c6f2ab433f",
+        "piano": "207ea4dc214997aa058bed4752147e8ce0b816b10245d3317d4fbbad5752de48",
+        "drums": "36bab5b2a6242beb981cabe6e7a222fa7fb5d960f71013cef45e3e7616e2d71e",
+        "bass": "f04fa10cb9e4bd79d667b0be0d1b81f30913fc7dc94bfc5ea8fedd719fa46446",
+        "other": "123b6ad4e804e0d87b3042f35cd2010ee6076ff929e4291576a79f9e1b00d406"
+      }
+    }
+  },
+  "capture": {
+    "base_commit": "e644f6b12c2b3ed6724d34e3a8a399c51ae57168",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "tensorflow": "2.18.1",
+    "TF_ENABLE_ONEDNN_OPTS": "0",
+    "ONEDNN_MAX_CPU_ISA": "AVX2"
+  },
+  "source": {
+    "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+    "audio_sha256": "4b431d535d235bd81b62f816f08c3f1afb6679d2706d84b3b75903b7df909507",
+    "converted_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7"
+  }
+}

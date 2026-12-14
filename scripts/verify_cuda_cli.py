@@ -70,6 +70,16 @@ def bounded_metrics(root, frames, thresholds):
     return rows
 
 
+def read_outputs(root, mode, frames):
+    out = {}
+    for stem in CONFIG.instruments:
+        data, rate = sf.read(root / mode / (stem + ".wav"), dtype="float32", always_2d=True)
+        if (data.shape, rate) != ((frames, 2), 44100) or not np.isfinite(data).all():
+            raise ValueError("Invalid CLI output")
+        out[stem] = torch.from_numpy(np.ascontiguousarray(data.T))
+    return out
+
+
 def replay(work, destination):
     from parity_metrics import agreement_with_failures, multiwindow_failure_locations
     from verify_audio_parity import OfficialGraph, audio_cases
@@ -132,15 +142,6 @@ def replay(work, destination):
             rows = bounded_metrics(root, seconds * 44100, thresholds)
             report["long_audio"][case] = {"peak_allocated_mib": peaks, "stems": rows}
             save()
-
-    def read_outputs(root, mode, frames):
-        out = {}
-        for stem in CONFIG.instruments:
-            data, rate = sf.read(root / mode / (stem + ".wav"), dtype="float32", always_2d=True)
-            if (data.shape, rate) != ((frames, 2), 44100) or not np.isfinite(data).all():
-                raise ValueError("Invalid CLI output")
-            out[stem] = torch.from_numpy(np.ascontiguousarray(data.T))
-        return out
 
     precision = os.environ.get("SPT_CUDA_PRECISION_STUDY") == "true"
     settings_requested = precision or os.environ.get("SPT_CUDA_SETTINGS_STUDY") == "true"

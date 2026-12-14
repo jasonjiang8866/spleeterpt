@@ -1,0 +1,1077 @@
+{
+  "study": "five-stem-frozen-reference-v1",
+  "release_eligible": false,
+  "source_commit": "23aa2a94d0bbdea3298281f459bb5cbf6717824b",
+  "working_tree_modified": false,
+  "script_sha256": "a7bedb5ffc59b7d2dfb0bee0768f6f0533138ce0e73c1a11eb15d3d08ac66bc4",
+  "manifest_sha256": "1d8d7b7ebcff508b06d808452b45dd568d1145940af77c84a9962779cb587a14",
+  "frozen_sha256": "d4c50ed8848fac3846e29e80b35ac31ac276a2c6a0acfab85c4bce5ab98a4c9f",
+  "source": {
+    "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+    "audio_sha256": "4b431d535d235bd81b62f816f08c3f1afb6679d2706d84b3b75903b7df909507",
+    "converted_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7"
+  },
+  "tf_checkpoint_files": {
+    ".meta": "00fc7ce46920ba5622e9f3d281e5670c711ff1a72003199e1928a19774a1efec",
+    ".index": "b20377789eb084cb5ac78d141a1d480dfdbf8c796ecc554a9b8e4376cd3cee20",
+    ".data-00000-of-00001": "aace47a9eacc62e6fda823cee92ba45375b48e65b7c69713b91a7fa9d87ae920"
+  },
+  "environment": {
+    "cpu_model": "Intel(R) Xeon(R) 6973P-C",
+    "tensorflow": "2.18.1",
+    "torch": "2.8.0+cpu",
+    "numpy": "2.0.2",
+    "python": "3.12.16",
+    "libsndfile": "1.2.2",
+    "torch_threads": 2
+  },
+  "tf_enable_onednn_opts": "0",
+  "local_onednn_max_cpu_isa": null,
+  "device": "cpu",
+  "gpu": null,
+  "cli_profile": "full-track default and CPU precision",
+  "thresholds": {
+    "atol": 1e-05,
+    "rtol": 0.0001
+  },
+  "calibration": {
+    "music_original": {
+      "input_pcm_sha256": "d1e2014cd40bfe921ba339a115cdf2baa35ff0a7622b72bd12e127e194268091",
+      "local_sha256": {
+        "vocals": "bb3d4bfaab8694a23fe385bc94652aef33d69e77b5213655ba1f33988d5b231e",
+        "piano": "720cb3c4cbea2123989b4ccbc412d6eeec919c5f12f8326972d4e2e99a853d7f",
+        "drums": "97c8d936a2d307dd2ec3f162a6e8beb3e860ef96b11d5d4460b77e6c6ab9c921",
+        "bass": "12d7532d58c44c4e6ff925150612c1a319c972465bcfc6df8e0716f7db9961f9",
+        "other": "b85f82a1d790cd740cfecfc44db8948b6204300daf71444519b7be83774662ae"
+      },
+      "reference_drift": {
+        "vocals": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 1.9818544387817383e-06,
+          "max_tolerance_ratio": 0.17849537705717688
+        },
+        "piano": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 4.112720489501953e-06,
+          "max_tolerance_ratio": 0.39035628064614347
+        },
+        "drums": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 7.092952728271484e-06,
+          "max_tolerance_ratio": 0.5680173918779143
+        },
+        "bass": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 6.83218240737915e-06,
+          "max_tolerance_ratio": 0.36680340686040186
+        },
+        "other": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 1.7397105693817139e-06,
+          "max_tolerance_ratio": 0.14022555019019095
+        }
+      },
+      "modes": {
+        "default": {
+          "vocals": {
+            "output_pcm_sha256": "5079ea07a60296dbe6cb579b1112feb1d3c792ac73a9f9005fdb95367a9f42c6",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 4.8354268074035645e-06,
+              "max_tolerance_ratio": 0.3893288966378977
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 6.332993507385254e-06,
+              "max_tolerance_ratio": 0.5309000587502937
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "f8a4ac86b7c077efbfd42a4d642999b0c9de3f2d044a6314f3c518c29ef5451d",
+            "frozen": {
+              "strict_failed_samples": 2,
+              "max_absolute_error": 1.0862946510314941e-05,
+              "max_tolerance_ratio": 1.0200068651274015
+            },
+            "local": {
+              "strict_failed_samples": 13,
+              "max_absolute_error": 1.1786818504333496e-05,
+              "max_tolerance_ratio": 1.1116615285517701
+            },
+            "failed_both": 2,
+            "failed_frozen_only": 0,
+            "failed_local_only": 11
+          },
+          "drums": {
+            "output_pcm_sha256": "6d4fc01b32f53dbace0a2b05e2b5f1dd7eab6b1ae4f3fce0be74be2a00438069",
+            "frozen": {
+              "strict_failed_samples": 694,
+              "max_absolute_error": 2.1653249859809875e-05,
+              "max_tolerance_ratio": 2.0732033973945216
+            },
+            "local": {
+              "strict_failed_samples": 817,
+              "max_absolute_error": 2.1224375814199448e-05,
+              "max_tolerance_ratio": 2.0473026969624124
+            },
+            "failed_both": 653,
+            "failed_frozen_only": 41,
+            "failed_local_only": 164
+          },
+          "bass": {
+            "output_pcm_sha256": "f95a185665ee4d2094e004bcf65ee1a4e495b981d8ee1e139f78fa73f7fd711f",
+            "frozen": {
+              "strict_failed_samples": 1360,
+              "max_absolute_error": 2.4981796741485596e-05,
+              "max_tolerance_ratio": 1.5066720539656617
+            },
+            "local": {
+              "strict_failed_samples": 1593,
+              "max_absolute_error": 2.4273991584777832e-05,
+              "max_tolerance_ratio": 1.5371888281573507
+            },
+            "failed_both": 1136,
+            "failed_frozen_only": 224,
+            "failed_local_only": 457
+          },
+          "other": {
+            "output_pcm_sha256": "ddf4644d0f006127c7753abc9e246373e9f8b5bf19bfa3f2590e46803ac6656b",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 4.380941390991211e-06,
+              "max_tolerance_ratio": 0.26288712547608767
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 3.11434268951416e-06,
+              "max_tolerance_ratio": 0.2805236667467973
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        },
+        "precision": {
+          "vocals": {
+            "output_pcm_sha256": "f3f9074e7c2cfb8c0bbebbdb7e2b92c5910061795ce5aec1be565f4ebf723b6f",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 3.4868717193603516e-06,
+              "max_tolerance_ratio": 0.31087554785893656
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 3.3527612686157227e-06,
+              "max_tolerance_ratio": 0.28019396666961977
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "df4beb548d7669ee4fed21d7cae1e0a1de09838888318aa048488eff41138c2c",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 6.16908073425293e-06,
+              "max_tolerance_ratio": 0.554392664541375
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 5.8710575103759766e-06,
+              "max_tolerance_ratio": 0.5283077139594065
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "drums": {
+            "output_pcm_sha256": "0d906494e3d61ecff73c06782fc44042a7f5b06ec1b066d3add2008066acee7e",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.1116266250610352e-05,
+              "max_tolerance_ratio": 0.8530195848251283
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 8.41636210680008e-06,
+              "max_tolerance_ratio": 0.8271813068053745
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "bass": {
+            "output_pcm_sha256": "7e2102088060b8d8cb95b7b4cf84efbe10c3c66af69fa76f010156afd8a59923",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 7.808208465576172e-06,
+              "max_tolerance_ratio": 0.5216120196392813
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 8.25151801109314e-06,
+              "max_tolerance_ratio": 0.5960469904675849
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "other": {
+            "output_pcm_sha256": "fb62111ad134c45d8657a7ee244fc71fd1d029c78c66dd76b557805eaf327170",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 3.0100345611572266e-06,
+              "max_tolerance_ratio": 0.18773765897987918
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.6971101760864258e-06,
+              "max_tolerance_ratio": 0.17472140871633943
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        }
+      }
+    },
+    "music_multiwindow": {
+      "input_pcm_sha256": "44e0ffe396e9bd9ed80d7c4a39b8d2c582f8e64c0de18e87803982764abbdcf2",
+      "local_sha256": {
+        "vocals": "a71616837e83267ef190f6b509368e3bf2302f6671d788bba64bbe3aa9627d3a",
+        "piano": "e173df81f2f5a1112361d6570b5bb32c755373d3ff2df5c4bce5abf79dbee60f",
+        "drums": "24f247c0650007398c137f79006d37772a35dbc39bee4cd71bc7fd3f318ee71e",
+        "bass": "1de837a72803705bcb3a23a9e8701ebb28095f3633a830f0d3121235c52adf03",
+        "other": "af15f249df2676dad6cbc1835e39ef6e483373dbf1878572ec03a18e0636f0fe"
+      },
+      "reference_drift": {
+        "vocals": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 2.294778823852539e-06,
+          "max_tolerance_ratio": 0.2231886488636205
+        },
+        "piano": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 4.1425228118896484e-06,
+          "max_tolerance_ratio": 0.39035628064614347
+        },
+        "drums": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 7.092952728271484e-06,
+          "max_tolerance_ratio": 0.5680173918779143
+        },
+        "bass": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 6.83218240737915e-06,
+          "max_tolerance_ratio": 0.4292264003958393
+        },
+        "other": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 1.6167759895324707e-06,
+          "max_tolerance_ratio": 0.15883188259397196
+        }
+      },
+      "modes": {
+        "default": {
+          "vocals": {
+            "output_pcm_sha256": "c26d910afd6b29f8fedbe6d6f21add06dbecabab14e34fd0a6684d6cade6053f",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 5.193054676055908e-06,
+              "max_tolerance_ratio": 0.43200233830548557
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 5.237758159637451e-06,
+              "max_tolerance_ratio": 0.4378679129452203
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "ba213323bdf0cb015b127adb68c9f0ed7c7f023bca92393e3cd0dd1eac3d8704",
+            "frozen": {
+              "strict_failed_samples": 20,
+              "max_absolute_error": 1.2248754501342773e-05,
+              "max_tolerance_ratio": 1.194164047983717
+            },
+            "local": {
+              "strict_failed_samples": 22,
+              "max_absolute_error": 1.2472271919250488e-05,
+              "max_tolerance_ratio": 1.2224433836077726
+            },
+            "failed_both": 19,
+            "failed_frozen_only": 1,
+            "failed_local_only": 3
+          },
+          "drums": {
+            "output_pcm_sha256": "5227801e35ceb641bf0a8ad18f3c8cdcad1cfb92ba357a12fd405c7367990d1d",
+            "frozen": {
+              "strict_failed_samples": 627,
+              "max_absolute_error": 1.6689300537109375e-05,
+              "max_tolerance_ratio": 1.477610320388117
+            },
+            "local": {
+              "strict_failed_samples": 724,
+              "max_absolute_error": 1.6629695892333984e-05,
+              "max_tolerance_ratio": 1.562219603580527
+            },
+            "failed_both": 496,
+            "failed_frozen_only": 131,
+            "failed_local_only": 228
+          },
+          "bass": {
+            "output_pcm_sha256": "329cb82ab67c3cbc6b57efd028d9ff850baad91bf381e6bfb98bb15040f82f19",
+            "frozen": {
+              "strict_failed_samples": 683,
+              "max_absolute_error": 2.068653702735901e-05,
+              "max_tolerance_ratio": 1.3242998073009036
+            },
+            "local": {
+              "strict_failed_samples": 702,
+              "max_absolute_error": 1.9535422325134277e-05,
+              "max_tolerance_ratio": 1.2831514023620973
+            },
+            "failed_both": 366,
+            "failed_frozen_only": 317,
+            "failed_local_only": 336
+          },
+          "other": {
+            "output_pcm_sha256": "46b7883268b7c7a1fd02a38f13d2ceb2e767731cf766dcb153085bd58fcc1481",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 4.08664345741272e-06,
+              "max_tolerance_ratio": 0.328530309333462
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 3.919005393981934e-06,
+              "max_tolerance_ratio": 0.2924017692508026
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        },
+        "precision": {
+          "vocals": {
+            "output_pcm_sha256": "214db84557254e35a960608f0ce057775383bf64855fda7ab4c641863907301c",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 3.5315752029418945e-06,
+              "max_tolerance_ratio": 0.3273552542158875
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 3.248453140258789e-06,
+              "max_tolerance_ratio": 0.3176991787485569
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "337223f70c67ba54b87aa408a5396df3de0a6ba65c9baf53ad667705d402d107",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 9.47713851928711e-06,
+              "max_tolerance_ratio": 0.9158130867454334
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 9.872019290924072e-06,
+              "max_tolerance_ratio": 0.944091635305452
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "drums": {
+            "output_pcm_sha256": "f2cbc78f1513f375093bc717da10ec39cd992ffa1f7abe9ea013576728ab5580",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.2993812561035156e-05,
+              "max_tolerance_ratio": 0.8120104563449071
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.2874603271484375e-05,
+              "max_tolerance_ratio": 0.7875242088453773
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "bass": {
+            "output_pcm_sha256": "bf3ff790695128cb9e83056d80e7f688b584c71da0e26ed84d4f52c399992e47",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.411139965057373e-05,
+              "max_tolerance_ratio": 0.6450201664255956
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.4513731002807617e-05,
+              "max_tolerance_ratio": 0.6673987393576299
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "other": {
+            "output_pcm_sha256": "bfe079b451455fe243a8ede47543f08449d463572e0900011404bb72bab89a22",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.8312206268310547e-06,
+              "max_tolerance_ratio": 0.17623834402257926
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.942979335784912e-06,
+              "max_tolerance_ratio": 0.20549821627001738
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        }
+      }
+    },
+    "music_short": {
+      "input_pcm_sha256": "378b5488fd2d00958ec1093807f204584a7c37e601c802cb78c31c7b06f7e7d5",
+      "local_sha256": {
+        "vocals": "24a99ffbb2df286ba7b80d3b33981f01bfb05af02ff4dd2df5460e14d349241c",
+        "piano": "7911a779dec816c9ec89fc98b3103de8f1deee59128de3c7784bc648a71d62eb",
+        "drums": "3720662e15e5031d6a87ad412098967661e709aa9af0c183176cbbb843525527",
+        "bass": "1c3fc380b865f9e40fa5f2dfdd5af6aaf7eb7467204da506d9445afa1c965d25",
+        "other": "bd4c6d7cb4d78f373a83eec6337d6665130583317276b62a4f7f7c51fef7df58"
+      },
+      "reference_drift": {
+        "vocals": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 3.67872416973114e-08,
+          "max_tolerance_ratio": 0.003594173420499931
+        },
+        "piano": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 1.4901161193847656e-08,
+          "max_tolerance_ratio": 0.0014334547686929724
+        },
+        "drums": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 6.705522537231445e-08,
+          "max_tolerance_ratio": 0.006381840549299055
+        },
+        "bass": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 3.818422555923462e-08,
+          "max_tolerance_ratio": 0.0036329964882197687
+        },
+        "other": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 9.150244295597076e-08,
+          "max_tolerance_ratio": 0.008898404499001072
+        }
+      },
+      "modes": {
+        "default": {
+          "vocals": {
+            "output_pcm_sha256": "951de14e0c6c277a4bb89d9c8c532b1086ad60e09387de7a2c8b089d8547581c",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.3597309589385986e-07,
+              "max_tolerance_ratio": 0.012808302879524317
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.3504177331924438e-07,
+              "max_tolerance_ratio": 0.012287221301787242
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "6b4ee76f187a33fca61418cb27caa1a20cf6db78efb879c7e83b5cdea8cc641f",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 4.98257577419281e-08,
+              "max_tolerance_ratio": 0.004655794586844088
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 4.237517714500427e-08,
+              "max_tolerance_ratio": 0.003959601279429498
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "drums": {
+            "output_pcm_sha256": "68751636de19647749cc3717c12973ce4a8d3b7b3e7e0dc8f97898920087b77c",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.0104849934577942e-07,
+              "max_tolerance_ratio": 0.009838709410396943
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.587904989719391e-07,
+              "max_tolerance_ratio": 0.0151766909661452
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "bass": {
+            "output_pcm_sha256": "afc097eebd6a0527546a0f33370b359b37b791b3621fc6aff93f6e0dff26baa0",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.30385160446167e-07,
+              "max_tolerance_ratio": 0.011933109290001954
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.126900315284729e-07,
+              "max_tolerance_ratio": 0.010582228157975593
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "other": {
+            "output_pcm_sha256": "a151a1849dd42ae57852ccc25c5fc19f8bcd0a51cdd91faa93039d409ba5322b",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.5331974029541016e-07,
+              "max_tolerance_ratio": 0.019764805962029244
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.7939677238464355e-07,
+              "max_tolerance_ratio": 0.021222913858258762
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        },
+        "precision": {
+          "vocals": {
+            "output_pcm_sha256": "d25f99d81d0505902d59b292775db9979e3aa293c986b9603802abf0a2ed2dfc",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.2898817658424377e-07,
+              "max_tolerance_ratio": 0.01215034211516519
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.30385160446167e-07,
+              "max_tolerance_ratio": 0.011827954687247528
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "88858613820a270c71725aa21bba1fd30581b25a8535f0dabf7d502fc7875fbe",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 4.330649971961975e-08,
+              "max_tolerance_ratio": 0.004061157134725046
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 3.655441105365753e-08,
+              "max_tolerance_ratio": 0.0035287773045611487
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "drums": {
+            "output_pcm_sha256": "30f146e140ca0557809b6b7a1752744624441038e3db65266bd66c0e6978a8f1",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.0244548320770264e-07,
+              "max_tolerance_ratio": 0.009847800153728457
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.5739351511001587e-07,
+              "max_tolerance_ratio": 0.015043171690783218
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "bass": {
+            "output_pcm_sha256": "1dbac48bebd171e9f5aeacc592e86a3f9b191c8f627947eccbc8dd4a0ece841b",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.2759119272232056e-07,
+              "max_tolerance_ratio": 0.011681268183684488
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.0896474123001099e-07,
+              "max_tolerance_ratio": 0.009975975259526785
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "other": {
+            "output_pcm_sha256": "4019383442881cfc226e79c663c6bfd1cf696de02f96263204ef0bb677ff6b23",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.5331974029541016e-07,
+              "max_tolerance_ratio": 0.019221510486101254
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.7939677238464355e-07,
+              "max_tolerance_ratio": 0.021222913858258762
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        }
+      }
+    },
+    "silence": {
+      "input_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+      "local_sha256": {
+        "vocals": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "piano": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "drums": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "bass": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "other": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941"
+      },
+      "reference_drift": {
+        "vocals": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 0.0,
+          "max_tolerance_ratio": 0.0
+        },
+        "piano": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 0.0,
+          "max_tolerance_ratio": 0.0
+        },
+        "drums": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 0.0,
+          "max_tolerance_ratio": 0.0
+        },
+        "bass": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 0.0,
+          "max_tolerance_ratio": 0.0
+        },
+        "other": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 0.0,
+          "max_tolerance_ratio": 0.0
+        }
+      },
+      "modes": {
+        "default": {
+          "vocals": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "drums": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "bass": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "other": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        },
+        "precision": {
+          "vocals": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "drums": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "bass": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "other": {
+            "output_pcm_sha256": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 0.0,
+              "max_tolerance_ratio": 0.0
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        }
+      }
+    },
+    "boundary_impulses": {
+      "input_pcm_sha256": "1a498502f043c54f087a960c956535951df7bc51f4546efdf1426db9992ef65c",
+      "local_sha256": {
+        "vocals": "c360e61064e46e6a6be9ef6e66c962bfcc89d290317de2f13f3d18c397c01319",
+        "piano": "5fe137ea452bbda36d735fcf901950e1d4ede9155c31d8b560f2cf543eda0c8b",
+        "drums": "111c5a91db16b42a888c6a2c5f9ca718b3994b6eda6c41a245e33872ccb0ab5a",
+        "bass": "2f389f9141e863c4ba86e4dac84eaa9ca591c774b9e827b9f14b5526a72bd472",
+        "other": "ea90eed1ee43e014b04e07388b227270c62065cdec024da6a3dc76e2e9c301e2"
+      },
+      "reference_drift": {
+        "vocals": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 1.4901161193847656e-08,
+          "max_tolerance_ratio": 0.0012347917853023362
+        },
+        "piano": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 1.4210854715202004e-12,
+          "max_tolerance_ratio": 1.4210731546556017e-07
+        },
+        "drums": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 1.2689270079135895e-08,
+          "max_tolerance_ratio": 0.0012468218921762812
+        },
+        "bass": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 8.003553375601768e-11,
+          "max_tolerance_ratio": 7.996877379786014e-06
+        },
+        "other": {
+          "strict_failed_samples": 0,
+          "max_absolute_error": 4.001776687800884e-11,
+          "max_tolerance_ratio": 4.001334499051624e-06
+        }
+      },
+      "modes": {
+        "default": {
+          "vocals": {
+            "output_pcm_sha256": "647a47c8ea1e49bee61d1df8bf50ef1433afa91457b927e8e24fdd5044734712",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.4901161193847656e-08,
+              "max_tolerance_ratio": 0.0012841613525638473
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.9802322387695312e-08,
+              "max_tolerance_ratio": 0.0021516748711246495
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "21551923817bee41d6b20aea109c83d54852f17c120562925961a023192b32e3",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 7.73070496506989e-12,
+              "max_tolerance_ratio": 7.730659186279537e-07
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 7.617018127348274e-12,
+              "max_tolerance_ratio": 7.616973021784084e-07
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "drums": {
+            "output_pcm_sha256": "43b885582e205222f518564cb258f44513bdc8546e7aa56498a82c5cdbc7a1e7",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.2980308383703232e-08,
+              "max_tolerance_ratio": 0.0012905106226598336
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.223532646894455e-08,
+              "max_tolerance_ratio": 0.0021867717536998873
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "bass": {
+            "output_pcm_sha256": "03c49085db3c385a6c2847281980ad58b2144a74520c765caceccf4c0739873c",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 5.384208634495735e-10,
+              "max_tolerance_ratio": 5.379471780170701e-05
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 6.039044819772243e-10,
+              "max_tolerance_ratio": 6.033731857595183e-05
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "other": {
+            "output_pcm_sha256": "5dbadc798c96362c885c780249f6ddb8998b8653ced59cc207f11b4ad9ccfc18",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.7280399333685637e-10,
+              "max_tolerance_ratio": 1.7277284188536335e-05
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.091837814077735e-10,
+              "max_tolerance_ratio": 2.0914607183203933e-05
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        },
+        "precision": {
+          "vocals": {
+            "output_pcm_sha256": "6b52de4944f6f25a68c0cef38e007d26e5a16f5dd3d8d8026546bbcf74257644",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.4901161193847656e-08,
+              "max_tolerance_ratio": 0.001422989606895074
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.9802322387695312e-08,
+              "max_tolerance_ratio": 0.0023691313740574595
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "piano": {
+            "output_pcm_sha256": "209a1922dd5c0d105876f909d7a3710b7f0e23d7184b0a9ca055037b70589796",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 9.322320693172514e-12,
+              "max_tolerance_ratio": 9.322265489337089e-07
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 9.208633855450898e-12,
+              "max_tolerance_ratio": 9.208579324843446e-07
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "drums": {
+            "output_pcm_sha256": "a7bc92e84b355396a5b190487f01fe61df5f5963189220fa43001d4f4339d9a1",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.4493707567453384e-08,
+              "max_tolerance_ratio": 0.0014409737445842986
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.4097971618175507e-08,
+              "max_tolerance_ratio": 0.0023699568220726525
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "bass": {
+            "output_pcm_sha256": "c9dc669550dcc0490de12f46ef460b83a2716ab4af30edc30165cbfc5dd98c0c",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 5.165929906070232e-10,
+              "max_tolerance_ratio": 5.1613850863799965e-05
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 5.820766091346741e-10,
+              "max_tolerance_ratio": 5.815645163947164e-05
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          },
+          "other": {
+            "output_pcm_sha256": "6c02f3cb65b3af047130da0a6b9b452dfa5530155f681f9cbc9e5391859de5ab",
+            "frozen": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 1.709850039333105e-10,
+              "max_tolerance_ratio": 1.709541803918332e-05
+            },
+            "local": {
+              "strict_failed_samples": 0,
+              "max_absolute_error": 2.0736479200422764e-10,
+              "max_tolerance_ratio": 2.0732741033784767e-05
+            },
+            "failed_both": 0,
+            "failed_frozen_only": 0,
+            "failed_local_only": 0
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "waveforms": 25,
+    "reference_hash_matches": 5,
+    "reference_waveforms_in_tolerance": 25,
+    "modes": {
+      "default": {
+        "passed_frozen": 19,
+        "passed_local": 19,
+        "changed_verdicts": 0,
+        "failed_both": 2672,
+        "failed_frozen_only": 714,
+        "failed_local_only": 1199
+      },
+      "precision": {
+        "passed_frozen": 25,
+        "passed_local": 25,
+        "changed_verdicts": 0,
+        "failed_both": 0,
+        "failed_frozen_only": 0,
+        "failed_local_only": 0
+      }
+    }
+  }
+}
