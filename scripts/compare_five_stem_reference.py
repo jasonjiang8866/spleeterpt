@@ -6,7 +6,7 @@ import json
 import os
 import subprocess
 import tempfile
-from contextlib import closing
+from contextlib import closing, nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -178,11 +178,13 @@ def run_cli(device, mode, checkpoint, wav, root):
         cpu_cli(args)
 
 
-def compare_case(device, checkpoint, audio, key, frozen, local):
+def compare_case(device, checkpoint, audio, key, frozen, local, *, stream=None):
     frames = audio.shape[1]
     for stem in STEMS:
         check_pcm(local[stem], frames)
         check_pcm(frozen[stem], frames)
+        if stream is not None:
+            stream.write(local[stem].tobytes())
     results = {}
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -194,6 +196,9 @@ def compare_case(device, checkpoint, audio, key, frozen, local):
             run_cli(device, mode, checkpoint, wav, root)
             outputs = read_outputs(root, mode, frames)
             results[mode] = {s: paired(frozen[s], local[s], outputs[s].numpy()) for s in STEMS}
+            if stream is not None:
+                for stem in STEMS:
+                    stream.write(outputs[stem].numpy().tobytes())
     return {
         "input_pcm_sha256": key,
         "local_sha256": {s: pcm_hash(local[s]) for s in STEMS},
@@ -271,7 +276,15 @@ def run(args):
         check_pcm(audio.numpy(), case["samples"])
         if pcm_hash(audio.numpy()) != case["input_pcm_sha256"]:
             raise ValueError(f"Calibration PCM changed: {name}")
-    with closing(OfficialGraph(prefix, STEMS, args.upstream_root)) as oracle:
+    private = getattr(args, "private_pcm", None)
+    if private and (capture or private.resolve().is_relative_to(ROOT)):
+        raise ValueError("Use a private output outside the checkout for scoring only")
+    with (
+        closing(OfficialGraph(prefix, STEMS, args.upstream_root)) as oracle,
+        os.fdopen(os.open(private, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb")
+        if private
+        else nullcontext() as stream,
+    ):
         if args.action == "fingerprint":
             info = fingerprint(spec, reference_bytes(spec, cases, oracle))
             info.update(cpu_model=environment()["cpu_model"], tensorflow=tf.__version__)
@@ -313,7 +326,16 @@ def run(args):
             "thresholds": {"atol": ATOL, "rtol": RTOL},
             "calibration": {},
         }
-        for name, audio in cases.items():
+        if private:
+            report["environment"].update(
+                thread_settings=env["environment_variables"],
+                tf_session_threads=env["tf_session_threads"],
+                cuda=torch.version.cuda,
+                cudnn=torch.backends.cudnn.version() if args.action == "cuda" else None,
+                cpu_capability=env["torch_cpu_capability"],
+            )
+        for name in spec["case_order"]:
+            audio = cases[name]
             report["calibration"][name] = compare_case(
                 args.action,
                 checkpoint,
@@ -321,7 +343,17 @@ def run(args):
                 spec["cases"][name]["input_pcm_sha256"],
                 frozen[name],
                 oracle.separate(audio),
+                stream=stream,
             )
+    if private:
+        if private.stat().st_size != spec["bytes"] * 3:
+            raise ValueError("Incomplete private PCM")
+        report["private_pcm"] = {
+            "bytes": private.stat().st_size,
+            "sha256": digest(private),
+            "layout": "case/stream/stem/channel/frame:<f4",
+            "streams": ["local", *(MODES if args.action == "cuda" else CPU_MODES)],
+        }
     report["summary"] = summarize(report["calibration"], spec, args.action)
     with args.output.open("x") as stream:
         stream.write(json.dumps(report, indent=2, allow_nan=False) + "\n")
@@ -335,6 +367,7 @@ if __name__ == "__main__":
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--reference", type=Path)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--private-pcm", type=Path)
     options = parser.parse_args()
     if (options.action == "fingerprint") != (options.reference is None):
         parser.error("--reference is required except in fingerprint mode")

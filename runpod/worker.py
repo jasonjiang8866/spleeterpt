@@ -109,13 +109,20 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(401)
             return
         route = urllib.parse.urlsplit(self.path)
-        if route.path != "/restore" or os.environ.get("SPT_TASK") != "recovery-resume":
+        task = os.environ.get("SPT_TASK")
+        paired = task == "benchmark" and os.environ.get("SPT_BENCHMARK_PROFILE") == "paired"
+        if route.path != "/restore" or (task != "recovery-resume" and not paired):
             self.send_error(404)
             return
         with RESTORE_LOCK:
             temporary = RESTORE_FILE.with_suffix(".part")
             try:
-                spec = json.loads(os.environ["SPT_RESTORE_DESCRIPTOR"])
+                if paired:
+                    from paired_pcm import descriptor
+
+                    spec = descriptor()
+                else:
+                    spec = json.loads(os.environ["SPT_RESTORE_DESCRIPTOR"])
                 size = int(self.headers.get("Content-Length", "-1"))
                 offset = int(urllib.parse.parse_qs(route.query).get("offset", ["0"])[0])
                 existing = temporary.stat().st_size if temporary.exists() else 0
@@ -132,7 +139,9 @@ class Handler(BaseHTTPRequestHandler):
                 chunk = self.rfile.read(size)
                 if len(chunk) != size:
                     raise ValueError("Short upload")
-                with temporary.open("ab") as stream:
+                with os.fdopen(
+                    os.open(temporary, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600), "ab"
+                ) as stream:
                     stream.write(chunk)
                 reply = {"received": offset + size}
                 if offset + size == spec["bytes"]:
@@ -375,7 +384,7 @@ def run():
                     ["python", "-m", "uv", "pip", "check", "--python", python],
                     [python, "runpod/convergence.py", "--output", str(report)],
                 ]
-            elif profile in {"bounded", "five-stem"}:
+            elif profile in {"bounded", "five-stem", "paired"}:
                 commands = commands[1:3] + [
                     [
                         "python",
@@ -396,7 +405,11 @@ def run():
                     ["python", "-m", "uv", "pip", "check", "--python", python],
                     [python, "runpod/bounded.py", "--output", str(report)],
                 ]
-                if profile == "five-stem":
+                if profile == "paired":
+                    commands[2][commands[2].index(".")] = ".[verify]"
+                    commands[-1][1] = "runpod/paired_worker.py"
+                    env["TF_ENABLE_ONEDNN_OPTS"] = "0"
+                elif profile == "five-stem":
                     commands[2][commands[2].index(".")] = (
                         ".[verify]"
                         if os.environ.get("SPT_CLI_ACCEPTANCE") == "true"
@@ -442,7 +455,8 @@ def run():
         result = {"status": "failed", "error": type(error).__name__}
         if report.exists():
             result["report"] = json.loads(report.read_text())
-    result["log_tail"] = log.read_text(errors="replace")[-100_000:] if log.exists() else ""
+    if env.get("SPT_BENCHMARK_PROFILE") != "paired":
+        result["log_tail"] = log.read_text(errors="replace")[-100_000:] if log.exists() else ""
     RESULT = result
 
 

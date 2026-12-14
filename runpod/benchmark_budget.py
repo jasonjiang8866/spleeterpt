@@ -26,7 +26,7 @@ def finite(value):
     return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
 
 
-def check(api, *, now=None):
+def check(api, *, now=None, reserve=RESERVE_USD):
     now = now or datetime.now(timezone.utc)
     start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     result = request(
@@ -50,12 +50,17 @@ def check(api, *, now=None):
         raise RuntimeError("Invalid account charge history")
     # Conservative with either API charge sign convention: refunds cannot expand budget.
     charged = sum(abs(x) for x in amounts)
-    if balance < RESERVE_USD or charged + spend + RESERVE_USD > MONTHLY_BUDGET_USD:
+    if (
+        not nonnegative(reserve)
+        or reserve < RESERVE_USD
+        or balance < reserve
+        or charged + spend + reserve > MONTHLY_BUDGET_USD
+    ):
         raise RuntimeError("Insufficient reserve or monthly budget headroom")
     return {
         "checked_at_utc": now.isoformat(),
         "month_basis": "UTC",
-        "reserve_usd": RESERVE_USD,
+        "reserve_usd": reserve,
         "monthly_budget_usd": MONTHLY_BUDGET_USD,
         "balance_sufficient": True,
         "month_headroom_sufficient": True,

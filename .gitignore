@@ -16,3 +16,8 @@ weights/
 *.mp3
 .env
 .env.*
+
+# Private calibration and age identities
+*.pcm
+*.age
+*.agekey
