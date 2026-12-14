@@ -92,8 +92,7 @@ def retrieve(url, token, result, output, meta, experiment, expiry):
         seal(plain, output / "predictions.age", [os.environ["SPT_RECIPIENT"]])
         plain.rename(output.parent / (output.name + ".pcm"))
     (output / "paired.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
-    print("Verified 75 waveforms:", report["private_pcm"]["sha256"], flush=True)
-    print(json.dumps(report["summary"]), flush=True)
+    print("Verified and encrypted all 75 waveforms", flush=True)
 
 
 def preflight():

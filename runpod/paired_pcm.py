@@ -90,21 +90,25 @@ def seal(source, out, recipients):
         pyrage.encrypt_io(plain, sealed, keys)
 
 
-def receive(source, out, key, report=None):
+def receive(source, out, key, report=None, *, metadata=False):
     """Never expose partial plaintext, including on an invalid age authentication tag."""
     import pyrage
 
     if key.stat().st_mode & 0o077 or key.is_symlink() or out.resolve().is_relative_to(ROOT):
         raise ValueError("Unsafe key permissions or output path")
     expected_size = SIZE * (3 if report is not None else 1)
-    if not expected_size < source.stat().st_size < expected_size + 1_000_000:
+    low, high = (0, 2_000_000) if metadata else (expected_size, expected_size + 1_000_000)
+    if not low < source.stat().st_size < high:
         raise ValueError("Unexpected ciphertext length")
     identity = pyrage.x25519.Identity.from_str(key.read_text().strip())
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         plain = Path(tmp) / "received"
         with source.open("rb") as encrypted, private_file(plain) as stream:
             pyrage.decrypt_io(encrypted, stream, [identity])
-        if report is None:
+        if metadata:
+            if not isinstance(json.loads(plain.read_bytes()), dict):
+                raise ValueError("Expected measurement metadata")
+        elif report is None:
             verify_reference(plain)
         else:
             verify_predictions(plain, report)
@@ -124,11 +128,16 @@ if __name__ == "__main__":
     publish.add_argument("source", type=Path)
     publish.add_argument("output", type=Path)
     publish.add_argument("recipient", nargs="+")
+    metadata = subs.add_parser("seal-json")
+    metadata.add_argument("source", type=Path)
+    metadata.add_argument("recipient")
     read = subs.add_parser("receive")
     read.add_argument("source", type=Path)
     read.add_argument("output", type=Path)
     read.add_argument("key", type=Path)
-    read.add_argument("--report", type=Path)
+    kind = read.add_mutually_exclusive_group()
+    kind.add_argument("--report", type=Path)
+    kind.add_argument("--json", action="store_true")
     args = parser.parse_args()
     if args.action == "keygen":
         identity = pyrage.x25519.Identity.generate()
@@ -138,11 +147,16 @@ if __name__ == "__main__":
     elif args.action == "send-reference":
         verify_reference(args.source)
         seal(args.source, args.output, args.recipient)
+    elif args.action == "seal-json":
+        if args.source.name not in {"paired.json", "provision.json", "comparison.json"}:
+            parser.error("Unexpected metadata filename")
+        seal(args.source, args.source.with_suffix(".json.age"), [args.recipient])
     else:
         receive(
             args.source,
             args.output,
             args.key,
             json.loads(args.report.read_text()) if args.report else None,
+            metadata=args.json,
         )
         print("Verified", args.output.name, args.output.stat().st_size, "bytes")

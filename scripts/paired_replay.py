@@ -71,7 +71,8 @@ def load(folder, spec, frozen, checkpoint):
     path = folder.with_name(folder.name + ".pcm")
     verify_predictions(path, report)
     pcm = read_pcm(path, spec)
-    print(meta["gpu_id"], json.dumps(replay(spec, frozen, report, pcm)))
+    replay(spec, frozen, report, pcm)
+    print("Verified both scores for all predictions")
     return meta, report, pcm
 
 

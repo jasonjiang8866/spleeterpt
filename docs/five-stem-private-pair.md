@@ -15,9 +15,9 @@ The CPU pool checks the vendor first. Intel candidates run the locked AVX2
 capture with TF CPU 2.18.1. Only successful captures can publish an encrypted
 file. The receiver takes one file, authenticates it, checks every stem and
 uses that file for both workers. If no candidate reproduces the file, stop
-before spending. A pull request exercises only this CPU path. Its additional
-public recipient is for the calibration transfer test. Paid measurements
-require a fresh explicit operator public recipient.
+before spending. A pull request exercises only this CPU path using a
+run-specific ephemeral recipient. Manual runs also require an explicit
+operator public recipient.
 
 For a new run, keep the private key outside the checkout and retain it until
 the encrypted results have been independently verified and backed up.
@@ -44,7 +44,8 @@ its provisioning receipts, live inventory and remaining approval.
 Each worker receives the same verified PCM through authenticated chunked
 HTTPS. The account key stays on the controller. Only mount metadata is read.
 Raw files stay outside the checkout and persistent mount. The results archive
-allowlist is `provision.json`, `paired.json` and `predictions.age`. Keep the
+allowlist is `provision.json.age`, `paired.json.age` and `predictions.age`.
+The combined report is also encrypted as `comparison.json.age`. Keep the
 selected encrypted reference and both result archives before expiry
 (14 days for the reference, 30 days for the device results).
 
@@ -64,6 +65,9 @@ receive_pcm() {
 receive_pcm "$work/frozen.age" "$work/frozen.pcm" "$work/receiver.agekey"
 for device in 4090 blackwell; do
   dir="$work/paired-$device"
+  for name in provision.json paired.json; do
+    receive_pcm "$dir/$name.age" "$dir/$name" "$work/receiver.agekey" --json
+  done
   receive_pcm "$dir/predictions.age" "$dir.pcm" "$work/receiver.agekey" --report "$dir/paired.json"
 done
 uv sync --locked --group dev --group release

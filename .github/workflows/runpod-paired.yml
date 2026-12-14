@@ -110,6 +110,14 @@ jobs:
       - name: Recompute every score on CPU after cleanup
         if: steps.lease4090.outcome == 'success'
         run: uv run --no-sync python scripts/paired_replay.py "$RUNNER_TEMP/frozen.pcm" "$RUNNER_TEMP/paired-4090"
+      - name: Encrypt 4090 provenance and measurements
+        if: always() && (steps.lease4090.outcome == 'success' || steps.lease4090.outcome == 'failure')
+        run: |
+          for report in "$RUNNER_TEMP/paired-4090"/{provision,paired}.json; do
+            if [[ -f "$report" ]]; then
+              python runpod/paired_pcm.py seal-json "$report" "$SPT_RECIPIENT"
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always() && (steps.lease4090.outcome == 'success' || steps.lease4090.outcome == 'failure')
         with:
@@ -118,8 +126,8 @@ jobs:
           retention-days: 30
           if-no-files-found: error
           path: |
-            ${{ runner.temp }}/paired-4090/provision.json
-            ${{ runner.temp }}/paired-4090/paired.json
+            ${{ runner.temp }}/paired-4090/provision.json.age
+            ${{ runner.temp }}/paired-4090/paired.json.age
             ${{ runner.temp }}/paired-4090/predictions.age
       - name: Launch blackwell once, collect verified PCM and release compute
         id: leaseblackwell
@@ -139,6 +147,14 @@ jobs:
       - name: Recompute every score on CPU after cleanup
         if: steps.leaseblackwell.outcome == 'success'
         run: uv run --no-sync python scripts/paired_replay.py "$RUNNER_TEMP/frozen.pcm" "$RUNNER_TEMP/paired-blackwell"
+      - name: Encrypt blackwell provenance and measurements
+        if: always() && (steps.leaseblackwell.outcome == 'success' || steps.leaseblackwell.outcome == 'failure')
+        run: |
+          for report in "$RUNNER_TEMP/paired-blackwell"/{provision,paired}.json; do
+            if [[ -f "$report" ]]; then
+              python runpod/paired_pcm.py seal-json "$report" "$SPT_RECIPIENT"
+            fi
+          done
       - uses: actions/upload-artifact@v4
         if: always() && (steps.leaseblackwell.outcome == 'success' || steps.leaseblackwell.outcome == 'failure')
         with:
@@ -147,25 +163,27 @@ jobs:
           retention-days: 30
           if-no-files-found: error
           path: |
-            ${{ runner.temp }}/paired-blackwell/provision.json
-            ${{ runner.temp }}/paired-blackwell/paired.json
+            ${{ runner.temp }}/paired-blackwell/provision.json.age
+            ${{ runner.temp }}/paired-blackwell/paired.json.age
             ${{ runner.temp }}/paired-blackwell/predictions.age
       - name: Cross-check both devices on the common sample grid
         if: steps.lease4090.outcome == 'success' && steps.leaseblackwell.outcome == 'success'
         run: |
           uv run --no-sync python scripts/paired_replay.py "$RUNNER_TEMP/frozen.pcm" \
             "$RUNNER_TEMP/paired-4090" "$RUNNER_TEMP/paired-blackwell" --output "$RUNNER_TEMP/comparison.json"
+          python runpod/paired_pcm.py seal-json "$RUNNER_TEMP/comparison.json" "$SPT_RECIPIENT"
       - uses: actions/upload-artifact@v4
         if: steps.lease4090.outcome == 'success' && steps.leaseblackwell.outcome == 'success'
         with:
           name: comparison-${{ github.run_id }}
-          path: ${{ runner.temp }}/comparison.json
+          path: ${{ runner.temp }}/comparison.json.age
           if-no-files-found: error
           retention-days: 30
       - name: Remove ephemeral plaintext
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP"/{session.agekey,frozen.pcm,paired-4090.pcm,paired-blackwell.pcm}
+          rm -f "$RUNNER_TEMP"/{session.agekey,frozen.pcm,paired-4090.pcm,paired-blackwell.pcm,comparison.json}
+          rm -f "$RUNNER_TEMP"/paired-{4090,blackwell}/{paired,provision}.json
 
   produce:
     if: >-
@@ -228,14 +246,17 @@ jobs:
         with:
           name: ${{ steps.channel.outputs.name }}
           path: ${{ runner.temp }}/public
-      - name: Encrypt only the pinned reference for this runner and the operator
+      - name: Encrypt for this run and, on explicit dispatch only, the operator
         if: steps.cpu.outputs.intel == 'yes'
         env:
-          # PR smoke test has a dedicated public receiver for the calibration file only.
-          RECIPIENT: ${{ github.event_name == 'pull_request' && 'age1h4jhquklxxjujfpw6j5grnvvh546tnyzz8atcqvsfwvhnhczl4wq5f52fq' || inputs.recipient }}
+          RECIPIENT: ${{ inputs.recipient }}
         run: |
+          recipients=("$(cat "$RUNNER_TEMP/public/session.pub")")
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            recipients+=("$RECIPIENT")
+          fi
           python runpod/paired_pcm.py send-reference "$RUNNER_TEMP/frozen.pcm" "$RUNNER_TEMP/frozen.age" \
-            "$(cat "$RUNNER_TEMP/public/session.pub")" "$RECIPIENT"
+            "${recipients[@]}"
       - uses: actions/upload-artifact@v4
         if: steps.cpu.outputs.intel == 'yes'
         with:

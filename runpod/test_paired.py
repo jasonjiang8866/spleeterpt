@@ -110,6 +110,10 @@ class PairTests(unittest.TestCase):
                 self.assertEqual(out.stat().st_mode & 0o777, 0o600)
                 with self.assertRaises(FileExistsError):
                     paired_pcm.receive(dst, out, key)
+            src.write_bytes(b'{"summary": {}}')
+            paired_pcm.seal(src, root / "report.age", [str(identity.to_public())])
+            paired_pcm.receive(root / "report.age", root / "report", key, metadata=True)
+            self.assertEqual((root / "report").read_bytes(), src.read_bytes())
 
     def test_reject_swapped_modes_truncated_trailing_or_modified_streams(self):
         def h(data):
