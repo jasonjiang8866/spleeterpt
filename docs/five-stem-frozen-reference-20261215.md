@@ -1,17 +1,19 @@
 # Five-stem calibration with a frozen TensorFlow reference
 
-On an Intel Xeon Platinum 8573C, the opt-in CPU CLI passed **25/25** waveforms
-against both the frozen and host-local TensorFlow outputs. The default CPU
-CLI passed **19/25** against each. Changing only the reference changed the
-verdict at **2,319 individual channel samples**, while the same six waveforms
-failed. The two reference sets themselves passed all 25 comparisons.
+Two Intel hosts independently generated the same 61,713,720-byte TensorFlow
+reference. The opt-in CPU CLI passed **25/25** waveforms against both the
+frozen and host-local TensorFlow outputs on each host. Default CPU inference
+passed **19/25** in all four comparisons. Changing only the reference changed
+the verdict at 2,319 channel samples on the 8573C and 1,913 on the 6973P-C.
+The same six waveforms failed. An AMD EPYC 9V45 failed to regenerate the
+pinned bytes and produced **no paired scores**.
 
 The [previous CUDA runs](five-stem-drum-block6-20261210.md#rtx-4090) scored RTX 4090
 and Blackwell MIG against different local TF outputs. Their archives lack the
 complete calibration PCM needed for a new score. The CPU results below measure
-sensitivity to the reference on one machine. They cannot explain the GPU gap.
+sensitivity to the reference on two CPU hosts. They cannot explain the GPU gap.
 
-## Paired measurements on Intel
+## Paired measurements on Intel Xeon Platinum 8573C
 
 Each input passes through each CLI mode once. The scorer reads the resulting
 stereo float WAV once and scores that exact array twice. Both scores use the
@@ -45,6 +47,42 @@ reference occurred on the repeated piano.
 [Measured code](https://github.com/jasonjiang8866/spleeterpt/commit/e8bc5aad1c6117947e22220a86bef2c697fd5715) ·
 [Per-stem metrics and hashes](results/frozen-reference-20261215/intel-cpu.json) ·
 [Reference manifest](../scripts/five_stem_reference.json)
+
+## Independent CPU replay
+
+The [GitHub runner](https://github.com/jasonjiang8866/spleeterpt/actions/runs/49340893368)
+reported Intel Xeon 6973P-C. Its 25 host-local TF hashes also matched those of
+the 8573C. Across the two CLI modes only the ten silent PyTorch output hashes
+matched across CPUs. The default CLI failed on piano, drums and bass in the two
+music cases on both hosts. The CPU precision option passed every check despite
+the differences in output bytes.
+
+| 6973P-C CPU mode | Passed vs frozen | Passed vs local | Peak ratio vs frozen | Peak ratio vs local | Failed both | Frozen only | Local only |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default | 19/25 | 19/25 | 2.0732 | 2.0473 | 2,672 | 714 | 1,199 |
+| Precision | 25/25 | 25/25 | 0.9158 | 0.9441 | 0 | 0 | 0 |
+
+[6973P-C measurements](results/frozen-reference-20261215/intel-6973p-c.json)
+were extracted unchanged from artifact `16785415552` after verifying ZIP SHA-256
+`f3ac5974612a1c806a3966f069140f9b71fff02d86d34a10e27932eced746063`.
+
+With AVX2 capped, a [four-setting probe](https://github.com/jasonjiang8866/spleeterpt/commit/23aa2a94d0bbdea3298281f459bb5cbf6717824b)
+compared one and two intra-op threads with the TensorFlow oneDNN graph
+optimizations off and on. Each table entry is the first 12 hex digits of
+the complete PCM digest. Only the original two-thread, optimizations-off
+capture is used for scoring.
+
+| TF_ENABLE_ONEDNN_OPTS | Intra-op threads | 8573C | 6973P-C |
+| ---: | ---: | --- | --- |
+| 0 | 2 | `d4c50ed8848f` | `d4c50ed8848f` |
+| 0 | 1 | `60d1f0311311` | `60d1f0311311` |
+| 1 | 2 | `c27ee0213641` | `3190cadf3008` |
+| 1 | 1 | `c27ee0213641` | `aa90bf89dacc` |
+
+The [AMD 9V45 run](https://github.com/jasonjiang8866/spleeterpt/actions/runs/49340190381)
+stopped at the original two-thread reference check. The other three settings
+were measured on the two Intel hosts only. Regeneration is host-dependent.
+No conclusion about AMD inference accuracy follows from that failure.
 
 ## How the reference is fixed
 
@@ -80,12 +118,19 @@ export TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=2
 unset DNNL_MAX_CPU_ISA ONEDNN_MAX_CPU_ISA
 uv run --no-sync python scripts/prepare_five_stem.py --work "$work/weights"
 args=(--upstream-root "$work/upstream" --weights "$work/weights" --reference "$work/frozen.pcm")
+ONEDNN_MAX_CPU_ISA=AVX2 uv run --no-sync python scripts/compare_five_stem_reference.py fingerprint \
+  --upstream-root "$work/upstream" --weights "$work/weights"
 ONEDNN_MAX_CPU_ISA=AVX2 uv run --no-sync python scripts/compare_five_stem_reference.py freeze "${args[@]}"
 uv run --no-sync python scripts/compare_five_stem_reference.py cpu "${args[@]}" --output "$work/paired.json"
 ```
 
 The [CPU replay workflow](../.github/workflows/five-stem-reference.yml) checks
-regeneration on a separate runner and publishes only the aggregate JSON.
+regeneration on a separate runner. Its pull-request survey reports the CPU
+and digest even on a mismatch. A mismatch skips both scoring and the paired
+artifact, with an explicit warning. A manual replay requires a match. Both
+`freeze` and the scoring commands reject a mismatched file. A successful
+survey alone says nothing about inference.
+
 For a future CUDA comparison, use the same verified file on both GPU hosts,
 a CUDA-enabled PyTorch build and the `cuda` action in place of `cpu`. It invokes
 the production FFT64 full-file and bounded CLIs. Compare the frozen scores

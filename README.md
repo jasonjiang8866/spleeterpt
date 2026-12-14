@@ -15,9 +15,10 @@ AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recording
 The FFT64 CUDA CLI passed **19/25** on RTX 4090 and **23/25** on Blackwell MIG in each
 mode. The TensorFlow reference hashes differed across hosts for all five stems
 on each of the four non-silent inputs, so the gap cannot be attributed to the GPU alone.
-A [paired Intel CPU replay](docs/five-stem-frozen-reference-20261215.md) scored each
-output against both a fixed TensorFlow reference and the local graph. The precision
-CLI passed **25/25** against both. CUDA still needs this comparison.
+In a [paired CPU replay](docs/five-stem-frozen-reference-20261215.md), two Intel
+hosts reproduced the same TensorFlow reference. The precision CLI passed
+**25/25** against both the fixed and local references on each host. An AMD EPYC
+9V45 could not regenerate the fixed reference. CUDA still needs this comparison.
 
 In a separate RTX 4090 diagnostic on the repeated mix, widening drum decoder block 6
 on top of the early-block candidate reduced out-of-tolerance samples by **77.3%**

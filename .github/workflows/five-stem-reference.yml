@@ -1,4 +1,4 @@
-name: Five-stem frozen reference replay
+name: Five-stem reference portability
 on:
   workflow_dispatch:
   pull_request:
@@ -38,18 +38,33 @@ jobs:
           git clone -q https://github.com/deezer/spleeter.git "$RUNNER_TEMP/upstream"
           git -C "$RUNNER_TEMP/upstream" checkout -q --detach c8854001ac8acad34a9bc2bd15f28475541828b1
           uv run --no-sync python scripts/prepare_five_stem.py --work "$RUNNER_TEMP/weights"
-      - name: Fingerprint reference settings without scoring or saving audio
+      - name: Report whether this host can reproduce the reference
+        id: survey
         env:
           ONEDNN_MAX_CPU_ISA: AVX2
         run: |
-          for opts in 0 1; do
-            for threads in 2 1; do
-              TF_ENABLE_ONEDNN_OPTS="$opts" uv run --no-sync python scripts/compare_five_stem_reference.py \
-                fingerprint --intra-threads "$threads" --upstream-root "$RUNNER_TEMP/upstream" \
-                --weights "$RUNNER_TEMP/weights"
-            done
-          done
+          uv run --no-sync python scripts/compare_five_stem_reference.py fingerprint \
+            --upstream-root "$RUNNER_TEMP/upstream" --weights "$RUNNER_TEMP/weights" \
+            > "$RUNNER_TEMP/portability.json"
+          cat "$RUNNER_TEMP/portability.json"
+          matched=$(jq -er '.matched | select(type == "boolean") | tostring' "$RUNNER_TEMP/portability.json")
+          echo "matched=$matched" >> "$GITHUB_OUTPUT"
+          if [[ "$matched" != true ]]; then
+            echo "::warning::Reference digest differs. No paired scores. A verified private copy is required."
+            echo "### Reference unavailable on this host" >> "$GITHUB_STEP_SUMMARY"
+            echo "Regeneration differed. No outputs were scored." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reference-portability-${{ github.run_id }}
+          path: ${{ runner.temp }}/portability.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Require exact reference regeneration on manual replay
+        if: github.event_name == 'workflow_dispatch' && steps.survey.outputs.matched != 'true'
+        run: exit 1
       - name: Verify all 25 reference hashes before scoring
+        if: steps.survey.outputs.matched == 'true'
         env:
           ONEDNN_MAX_CPU_ISA: AVX2
         run: |
@@ -58,11 +73,13 @@ jobs:
             --reference "$RUNNER_TEMP/frozen.pcm"
           sha256sum "$RUNNER_TEMP/frozen.pcm"
       - name: Score the default and precision CPU CLIs against both references
+        if: steps.survey.outputs.matched == 'true'
         run: |
           uv run --no-sync python scripts/compare_five_stem_reference.py cpu \
             --upstream-root "$RUNNER_TEMP/upstream" --weights "$RUNNER_TEMP/weights" \
             --reference "$RUNNER_TEMP/frozen.pcm" --output "$RUNNER_TEMP/paired.json"
       - uses: actions/upload-artifact@v4
+        if: steps.survey.outputs.matched == 'true'
         with:
           name: five-stem-reference-${{ github.run_id }}
           path: ${{ runner.temp }}/paired.json

@@ -34,7 +34,7 @@ class OfficialGraph:
     Only replace the builder's model_outputs with the restored pretrained graph.
     """
 
-    def __init__(self, prefix, instruments, upstream_root, *, intra_threads=2):
+    def __init__(self, prefix, instruments, upstream_root):
         package = types.ModuleType("spleeter")
         package.__path__ = [str(upstream_root.resolve() / "spleeter")]
         sys.modules["spleeter"] = package
@@ -65,7 +65,7 @@ class OfficialGraph:
         self.session = tf.compat.v1.Session(
             graph=self.graph,
             config=tf.compat.v1.ConfigProto(
-                intra_op_parallelism_threads=intra_threads, inter_op_parallelism_threads=2
+                intra_op_parallelism_threads=2, inter_op_parallelism_threads=2
             ),
         )
         with self.graph.as_default():

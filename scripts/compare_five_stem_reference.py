@@ -112,6 +112,22 @@ def reference_bytes(spec, cases, oracle):
     return b"".join(chunks)
 
 
+def fingerprint(spec, data):
+    """Identify unsupported hosts without storing or scoring an unpinned reference."""
+    if len(data) != spec["bytes"]:
+        raise ValueError("Unexpected calibration byte count")
+    observed = hashlib.sha256(data).hexdigest()
+    matched = observed == spec["sha256"]
+    if matched:
+        unpack(data, spec)
+    return {
+        "bytes": len(data),
+        "expected_sha256": spec["sha256"],
+        "observed_sha256": observed,
+        "matched": matched,
+    }
+
+
 def freeze(path, spec, cases, oracle):
     data = reference_bytes(spec, cases, oracle)
     # A different host may produce different bytes. Never rebaseline or write them.
@@ -220,25 +236,27 @@ def summarize(calibration, spec, device):
 
 def run(args):
     spec, tf_hashes = checked_manifest()
-    probe = args.action == "fingerprint"
-    capture = args.action == "freeze"
-    if not probe and args.reference.resolve().is_relative_to(ROOT):
+    capture = args.action in ("freeze", "fingerprint")
+    if args.reference and args.reference.resolve().is_relative_to(ROOT):
         raise ValueError("Keep calibration PCM outside the repository")
-    if not probe and os.getenv("TF_ENABLE_ONEDNN_OPTS") != "0":
+    if os.getenv("TF_ENABLE_ONEDNN_OPTS") != "0":
         raise ValueError("Set TF_ENABLE_ONEDNN_OPTS=0 before starting Python")
     if (
         os.getenv("ONEDNN_MAX_CPU_ISA")
-        != (spec["capture"]["ONEDNN_MAX_CPU_ISA"] if capture or probe else None)
+        != (spec["capture"]["ONEDNN_MAX_CPU_ISA"] if capture else None)
         or os.getenv("DNNL_MAX_CPU_ISA") is not None
     ):
-        raise ValueError("Set ONEDNN_MAX_CPU_ISA=AVX2 only for freeze and unset DNNL_MAX_CPU_ISA")
-    if not capture and not probe:
+        raise ValueError(
+            "Set ONEDNN_MAX_CPU_ISA=AVX2 only for freeze/fingerprint and unset DNNL_MAX_CPU_ISA"
+        )
+    if not capture:
         with args.reference.open("rb") as stream:
             frozen = unpack(stream.read(spec["bytes"] + 1), spec)
     source, checkpoint, prefix = check_sources(
         args.upstream_root, args.weights, spec["source"], tf_hashes
     )
 
+    from study_audio_cross import environment
     from verify_audio_parity import OfficialGraph, audio_cases, tf
 
     if tf.__version__ != spec["capture"]["tensorflow"]:
@@ -253,26 +271,15 @@ def run(args):
         check_pcm(audio.numpy(), case["samples"])
         if pcm_hash(audio.numpy()) != case["input_pcm_sha256"]:
             raise ValueError(f"Calibration PCM changed: {name}")
-    threads = args.intra_threads if probe else 2
-    with closing(OfficialGraph(prefix, STEMS, args.upstream_root, intra_threads=threads)) as oracle:
-        if probe:
-            data = reference_bytes(spec, cases, oracle)
-            print(
-                json.dumps(
-                    {
-                        "tf_enable_onednn_opts": os.environ["TF_ENABLE_ONEDNN_OPTS"],
-                        "intra_threads": threads,
-                        "bytes": len(data),
-                        "observed_sha256": hashlib.sha256(data).hexdigest(),
-                    }
-                )
-            )
+    with closing(OfficialGraph(prefix, STEMS, args.upstream_root)) as oracle:
+        if args.action == "fingerprint":
+            info = fingerprint(spec, reference_bytes(spec, cases, oracle))
+            info.update(cpu_model=environment()["cpu_model"], tensorflow=tf.__version__)
+            print(json.dumps(info))
             return
         if capture:
             freeze(args.reference, spec, cases, oracle)
             return
-        from study_audio_cross import environment
-
         env = environment()
         report = {
             "study": "five-stem-frozen-reference-v1",
@@ -327,16 +334,10 @@ if __name__ == "__main__":
     parser.add_argument("--upstream-root", type=Path, required=True)
     parser.add_argument("--weights", type=Path, required=True)
     parser.add_argument("--reference", type=Path)
-    parser.add_argument("--intra-threads", type=int, choices=(1, 2))
     parser.add_argument("--output", type=Path)
     options = parser.parse_args()
-    if options.action == "fingerprint":
-        if options.reference or options.output or not options.intra_threads:
-            parser.error("fingerprint requires --intra-threads and takes no PCM or output path")
-    elif (
-        not options.reference
-        or options.intra_threads
-        or ((options.action == "freeze") != (options.output is None))
-    ):
-        parser.error("freeze needs --reference, comparisons also require --output")
+    if (options.action == "fingerprint") != (options.reference is None):
+        parser.error("--reference is required except in fingerprint mode")
+    if (options.action in ("cpu", "cuda")) != (options.output is not None):
+        parser.error("only cpu and cuda comparisons require --output")
     run(options)

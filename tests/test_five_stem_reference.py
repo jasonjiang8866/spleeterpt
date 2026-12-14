@@ -52,6 +52,10 @@ def test_frozen_pcm_requires_full_and_individual_hashes(study, tmp_path):
     assert path.stat().st_mode & 0o077 == 0
     with pytest.raises(FileExistsError):
         study.freeze(path, spec, {"x": None}, oracle)
+    assert study.fingerprint(spec, data)["matched"]
+    assert not study.fingerprint(spec, bytes(len(data)))["matched"]
+    with pytest.raises(ValueError, match="byte count"):
+        study.fingerprint(spec, data[:-1])
     unpacked = study.unpack(data, spec)["x"]
     for stem, array in unpacked.items():
         assert not array.flags.writeable
@@ -158,3 +162,34 @@ def test_capture_isa_does_not_leak_into_local_replay(study, tmp_path, monkeypatc
     monkeypatch.setenv("TF_ENABLE_ONEDNN_OPTS", "1")
     with pytest.raises(ValueError, match="TF_ENABLE_ONEDNN_OPTS"):
         study.run(args)
+
+
+def test_independent_intel_replays_use_one_reference_and_consistent_mask_counts(study):
+    spec, hashes = study.checked_manifest()
+    root = study.ROOT / "docs/results/frozen-reference-20261215"
+    reports = [
+        json.loads((root / name).read_text()) for name in ("intel-cpu.json", "intel-6973p-c.json")
+    ]
+    assert len({r["environment"]["cpu_model"] for r in reports}) == 2
+    for report in reports:
+        assert report["device"] == "cpu" and report["gpu"] is None
+        assert not report["release_eligible"] and not report["working_tree_modified"]
+        assert report["source"] == spec["source"]
+        assert report["tf_checkpoint_files"] == hashes
+        assert report["manifest_sha256"] == study.digest(study.MANIFEST)
+        assert report["frozen_sha256"] == spec["sha256"]
+        assert report["thresholds"] == {"atol": study.ATOL, "rtol": study.RTOL}
+        cal = report["calibration"]
+        assert set(cal) == set(spec["case_order"])
+        for name, case in cal.items():
+            assert case["input_pcm_sha256"] == spec["cases"][name]["input_pcm_sha256"]
+            assert case["local_sha256"] == reports[0]["calibration"][name]["local_sha256"]
+            assert set(case["modes"]) == set(study.CPU_MODES)
+            for rows in case["modes"].values():
+                assert set(rows) == set(study.STEMS)
+                for row in rows.values():
+                    for side in ("frozen", "local"):
+                        n = row[side]["strict_failed_samples"]
+                        assert n == row["failed_both"] + row[f"failed_{side}_only"]
+                        assert (n == 0) == (row[side]["max_tolerance_ratio"] <= 1)
+        assert report["summary"] == study.summarize(cal, spec, "cpu")
