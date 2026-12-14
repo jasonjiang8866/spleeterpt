@@ -1,0 +1,41 @@
+{
+  "source_commit": "562280d3086414d9ddad66f98969355e2f44dfd7",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "gpu_capability": [
+    8,
+    9
+  ],
+  "image": "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853",
+  "cost_per_hour_usd": 0.89,
+  "controller_seconds": 399.05998158454895,
+  "estimated_compute_usd": 0.09865649544729127,
+  "cleanup_confirmed": true,
+  "local_and_actions_recovery_match": true,
+  "bundle_sha256": "971cc0f53e0c7f6f4817bb640214428762c6109ec249622db45fe362aa65bb49",
+  "artifact_id": 16597029090,
+  "artifact_sha256": "3b870241280634d4352adfe665cf19e624fa79211d63ad9ba147f3e2360e5455",
+  "summary_sha256": "df09014c2ba4f16f185d9324ac7d0c2b8973d0bbe3d2af21ac25a9cd9ce547ef",
+  "cli_summary_sha256": "bb4e73f19257bdec3c04d28ac05dcca90b52a83622aee9a1bb2970d2a3de6529",
+  "original_cli_sha256": "0623eb4dedbc8a64516e1ba76970a7d88d5bc6d841f42b129649d7699e6c4fbe",
+  "cli_passed": {
+    "full": 19,
+    "bounded": 19
+  },
+  "cli_acceptance": "rejected",
+  "cuda_trios_opened": false,
+  "release_eligible": false,
+  "paid_run": 48930258694,
+  "preflight_run": 48930187713,
+  "capacity_run": 48930190004,
+  "worker_status_run": 48930608851,
+  "postflight_run": 48930955283,
+  "project_pods_before": 0,
+  "project_pods_after": 0,
+  "same_global_volume": true,
+  "matched_hashes_vs_blackwell": {
+    "input_pcm_hashes": 5,
+    "reference_pcm_hashes": 5,
+    "output_pcm_hashes": 10
+  },
+  "full_bounded_pcm_matches": 20
+}
