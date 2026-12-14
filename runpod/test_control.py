@@ -152,6 +152,39 @@ class ControlTests(unittest.TestCase):
                 control.cleanup(api)
             self.assertEqual(api.deleted, [])
 
+    def test_unmounted_cleanup_and_reaper_require_explicit_empty_containers(self):
+        for expired in (False, True):
+            for fields in [
+                {},
+                *[{"mounts": m} for m in (None, False, 0, "", "[]", ["vol"], {"x": False})],
+            ]:
+                api = FakeAPI()
+                row = pod()
+                del row["mounts"]
+                api.items = [{**row, **fields}]
+                with self.subTest(fields=fields, expired=expired), self.assertRaises(RuntimeError):
+                    control.cleanup(api, expired=expired)
+                self.assertEqual(api.deleted, [])
+            for mounts in ([], {}):
+                api = FakeAPI()
+                api.items = [dict(pod(), mounts=mounts)]
+                control.cleanup(api, expired=expired)
+                self.assertEqual(api.deleted, ["/pods/pod456"])
+
+    def test_duplicate_id_or_name_never_selects_the_first_record(self):
+        for other in (dict(pod(), id="second"), dict(pod(), name="private", mounts=["vol"])):
+            api = FakeAPI()
+            api.items = [pod(), other]
+            with self.assertRaises(RuntimeError):
+                control.cleanup(api)
+            self.assertEqual(api.deleted, [])
+
+    def test_foreign_run_with_invalid_storage_does_not_block_owned_cleanup(self):
+        api = FakeAPI()
+        api.items = [dict(pod("999"), mounts=["data"]), pod()]
+        control.cleanup(api)
+        self.assertEqual(api.deleted, ["/pods/pod456"])
+
     def test_create_lost_response_is_not_retried_and_is_cleaned(self):
         api = FakeAPI()
         api.lose_response = True

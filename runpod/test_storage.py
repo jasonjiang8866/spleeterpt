@@ -117,6 +117,18 @@ class StorageTests(unittest.TestCase):
             ):
                 ensure_volume(api, create=True)
 
+    def test_empty_or_partially_recognized_storage_cannot_bypass_the_volume_guard(self):
+        row = pod()
+        row["env"].update(SPT_VOLUME_ID="vol123", SPT_VOLUME_NAME=NAME, SPT_TASK="persistent-train")
+        declared = {"network": [{"volumeId": "vol123", "path": "/data"}]}
+        for mounts in ({}, [], {**declared, "other": None}, {**declared, "global": []}):
+            api = FakeAPI()
+            api.items = [dict(row, mounts=mounts)]
+            with self.subTest(mounts=mounts), patch.dict("os.environ", ENV):
+                with self.assertRaises(RuntimeError):
+                    control.cleanup(api)
+                self.assertEqual(api.deleted, [])
+
     def test_only_declared_network_mount_survives_compute_cleanup(self):
         p = pod()
         p["mounts"] = {"network": [{"volumeId": "vol123", "path": "/data"}]}

@@ -14,7 +14,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from benchmark_preflight import ReadOnly
-from control import API, NoRedirect, Runpod, identity, owned, request
+from control import (
+    API,
+    NoRedirect,
+    Runpod,
+    identity,
+    managed_identity,
+    request,
+    require_safe_mounts,
+)
 from gpu_profile import ADA, MIG24
 from worker import PROGRESS
 
@@ -166,8 +174,11 @@ def observe(api, repo, repo_id):
     inventory = ReadOnly(api)
     rows = []
     for pod in inventory.pods():
-        if not owned(pod, repo, repo_id):
+        if not managed_identity(pod, repo, repo_id):
             continue
+        # Read-only status can use a partial inventory. Cleanup requires explicit mounts.
+        if "mounts" in pod:
+            require_safe_mounts(pod)
         env = pod.get("env", {})
         if env.get("SPT_BENCHMARK_PROFILE") != "five-stem":
             continue
