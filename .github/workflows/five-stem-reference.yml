@@ -38,6 +38,17 @@ jobs:
           git clone -q https://github.com/deezer/spleeter.git "$RUNNER_TEMP/upstream"
           git -C "$RUNNER_TEMP/upstream" checkout -q --detach c8854001ac8acad34a9bc2bd15f28475541828b1
           uv run --no-sync python scripts/prepare_five_stem.py --work "$RUNNER_TEMP/weights"
+      - name: Fingerprint reference settings without scoring or saving audio
+        env:
+          ONEDNN_MAX_CPU_ISA: AVX2
+        run: |
+          for opts in 0 1; do
+            for threads in 2 1; do
+              TF_ENABLE_ONEDNN_OPTS="$opts" uv run --no-sync python scripts/compare_five_stem_reference.py \
+                fingerprint --intra-threads "$threads" --upstream-root "$RUNNER_TEMP/upstream" \
+                --weights "$RUNNER_TEMP/weights"
+            done
+          done
       - name: Verify all 25 reference hashes before scoring
         env:
           ONEDNN_MAX_CPU_ISA: AVX2
