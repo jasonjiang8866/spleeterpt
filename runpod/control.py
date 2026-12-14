@@ -10,6 +10,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 from gpu_profile import MIG24, profile
@@ -142,17 +143,24 @@ def identity():
     return repo, repo_id
 
 
-def owned(pod, repo, repo_id):
+def managed_identity(pod, repo, repo_id):
     match = re.fullmatch(rf"spt-{re.escape(repo_id)}-(\d+)-(\d+)-(\d+)", pod.get("name", ""))
     if not match or pod.get("env", {}).get("SPT_MANAGED_BY") != repo:
         return None
-    if any((pod.get("mounts") or {}).values()):
-        from storage import safe_mounts
+    return match
 
-        if not safe_mounts(pod):
-            raise RuntimeError(
-                "Refusing to delete managed Pod with unrecognized persistent storage"
-            )
+
+def require_safe_mounts(pod):
+    from storage import safe_mounts
+
+    if not safe_mounts(pod):
+        raise RuntimeError("Refusing to delete managed Pod with unverified storage")
+
+
+def owned(pod, repo, repo_id):
+    match = managed_identity(pod, repo, repo_id)
+    if match:
+        require_safe_mounts(pod)
     return match
 
 
@@ -160,8 +168,11 @@ def cleanup(api, *, expired=False):
     repo, repo_id = identity()
     failures = []
     removed = 0
-    for pod in api.pods():
-        match = owned(pod, repo, repo_id)
+    pods = api.pods()
+    ids = Counter(p.get("id") for p in pods)
+    names = Counter(p.get("name") for p in pods)
+    for pod in pods:
+        match = managed_identity(pod, repo, repo_id)
         if not match:
             continue
         run, attempt, expiry = match.groups()
@@ -177,6 +188,9 @@ def cleanup(api, *, expired=False):
                 pod_id = pod["id"]
                 if not re.fullmatch(r"[a-zA-Z0-9]+", pod_id):
                     raise RuntimeError("Invalid Pod id")
+                if ids[pod_id] != 1 or names[pod["name"]] != 1:
+                    raise RuntimeError("Ambiguous Pod inventory")
+                require_safe_mounts(pod)
                 api.call("/pods/" + pod_id, "DELETE")
                 removed += 1
             except RuntimeError:

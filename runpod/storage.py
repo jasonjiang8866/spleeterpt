@@ -69,27 +69,57 @@ def ensure_volume(api, *, create=False):
 
 
 def safe_mounts(pod):
-    """Only the explicitly declared network mount may survive deleting this Pod."""
-    mounts = {k: v for k, v in (pod.get("mounts") or {}).items() if v}
+    """Require explicit empty storage or the complete, declared mount set."""
+    mounts = pod.get("mounts")
     env = pod.get("env", {})
+    if not isinstance(env, dict):
+        return False
+    task = env.get("SPT_TASK")
+    if mounts in ({}, []):
+        volume_keys = {
+            "SPT_VOLUME_ID",
+            "SPT_VOLUME_NAME",
+            "SPT_GLOBAL_VOLUME_ID",
+            "SPT_GLOBAL_VOLUME_NAME",
+        }
+        return not volume_keys.intersection(env) and task in (
+            None,
+            "smoke",
+            "quality",
+            "training",
+            "recovery-export",
+            "recovery-resume",
+        )
+    if not isinstance(mounts, dict):
+        return False
     vid = env.get("SPT_VOLUME_ID", "")
-    if env.get("SPT_GLOBAL_VOLUME_ID"):
+    if "SPT_GLOBAL_VOLUME_ID" in env or "SPT_GLOBAL_VOLUME_NAME" in env:
         from global_storage import NAME as GLOBAL_NAME
         from global_storage import SOURCE_ID, valid_id
 
-        gid = env["SPT_GLOBAL_VOLUME_ID"]
+        gid = env.get("SPT_GLOBAL_VOLUME_ID")
         if env.get("SPT_GLOBAL_VOLUME_NAME") != GLOBAL_NAME or not valid_id(gid):
             return False
         expected = {"global": [{"volumeId": gid, "path": "/global"}]}
-        if env.get("SPT_TASK") in {"global-export", "global-training-export"}:
+        if task in ("global-export", "global-training-export"):
             if vid != SOURCE_ID or env.get("SPT_VOLUME_NAME") != NAME:
                 return False
             expected["network"] = [{"volumeId": SOURCE_ID, "path": "/data"}]
-        elif env.get("SPT_TASK") not in {"bn", "frozen", "benchmark"} or vid != gid:
+        elif task not in ("bn", "frozen", "benchmark") or vid != gid:
             return False
         return mounts == expected
+    network_tasks = (
+        None,
+        "persistent-prepare",
+        "persistent-train",
+        "persistent-resume",
+        "finetune",
+        "bn",
+    )
     return (
-        env.get("SPT_VOLUME_NAME") == NAME
+        task in network_tasks
+        and env.get("SPT_VOLUME_NAME") == NAME
+        and isinstance(vid, str)
         and bool(re.fullmatch(r"[a-zA-Z0-9]+", vid))
         and mounts == {"network": [{"volumeId": vid, "path": "/data"}]}
     )
