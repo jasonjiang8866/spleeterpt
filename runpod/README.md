@@ -13,6 +13,28 @@ have passed on RunPod. For real train-pool music acceptance, see
 artifacts and verifies continuation on a replacement Pod. That page also covers
 checksum-verified complete MUSDB18 training-pool preparation.
 
+## Account budget preflight
+
+This applies to the benchmark, paired replay and convergence checks.
+The controller reads [balanceAmount](https://docs.runpod.io/api-reference-v2/billing/get-the-account-balance)
+and [daily billing records](https://docs.runpod.io/api-reference-v2/billing/get-aggregated-billing-history)
+with `billing:read`. It reads [spendRate.current](https://docs.runpod.io/api-reference-v2/account/get-account-limits)
+with `account:read`. This USD/hour rate includes storage. A numeric zero is valid.
+A missing current rate, a limit alone, a failed read or an inconsistent billing
+response blocks allocation. There is no legacy fallback.
+
+The balance must cover the reserve. The US$500 monthly check adds the absolute
+daily charges since UTC month start, current spend for one hour
+and the reserve. Billing can lag. All project limits still apply.
+
+After review, the manual [account check](../.github/workflows/runpod-budget-check.yml)
+on `main` checks the repository secret without renting compute. Select
+`compare_legacy` while GraphQL is available to compare both APIs with the same
+key. The check prints only status and exact matches for balance, hourly rate
+and conservative monthly charges. Separate reads can straddle a billing update.
+Investigate differences before paid use. One matching snapshot cannot establish
+equivalence across all resource types.
+
 ## 1. Environment and persistent storage
 
 Use Linux, Python 3.10–3.12, working CUDA, and [uv 0.13.4](../README.md#install).
