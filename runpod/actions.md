@@ -3,8 +3,8 @@
 ## One-time setup
 
 1. Add the RunPod key as repository Actions Secret `RUNPOD_API_KEY`. The key must
-   allow Pod management (GraphQL Read/Write in the current key UI); AI endpoint
-   permissions are not needed. `preflight` verifies the REST v2 management API with
+   allow the Pod operations needed by the chosen workflow. Budgeted benchmarks
+   also need `account:read` and `billing:read`. `preflight` verifies the REST v2 management API with
    an authenticated **read-only** list request. It does not prove write access.
 2. Merge the RunPod Actions PR into `main`. The authentication workflow also runs
    on pushes to its setup branch, `codex/runpod-actions`, so this initial check can

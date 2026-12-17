@@ -156,7 +156,7 @@ upgrade, second Pod or over-budget continuation. If the one-song timing projects
 an overrun, stop with the partial evidence and revise the budget explicitly.
 
 `runpod/benchmark_preflight.py` performs GET-only resource observations;
-the workflow also runs a read-only GraphQL account query. Neither can create
+the workflow also runs read-only REST v2 account checks. Neither can create
 compute or storage. The inventory deliberately reports
 `ready_for_paid_run=false`: API inventory, mounted-byte verification, credit,
 CPU/GPU compatibility and a complete benchmark worker are distinct checks.
@@ -215,7 +215,7 @@ Dispatch **RunPod Spleeter-4 vs HTDemucs benchmark** on `main`, selecting the pa
 benchmark checkbox. The default is false. Do not rerun a paid job automatically.
 The controller requires a uniquely named existing Global Volume, an available
 MIG region, no existing project Pod, at least $1 account credit and room below
-the $500 monthly budget. The [account query](https://graphql-spec.runpod.io/)
+the $500 monthly budget. The [account check](../runpod/README.md#account-budget-preflight)
 uses current UTC-month daily charges (absolute amounts, conservatively including
 refunds) plus one hour of current spending; billing lag remains possible. Only
 pass/fail and thresholds leave the runner, not balances or raw billing history.
