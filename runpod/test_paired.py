@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -29,31 +30,79 @@ class PairTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Wrong frozen PCM"):
                 paired_pcm.verify_reference(ref)
 
+    def _launch_until_delivery(self, api, root, target, *, both):
+        # The workflow also runs this suite with the operator's pair inputs in os.environ.
+        env = {
+            **ENV,
+            "SPT_BENCHMARK_PROFILE": "paired",
+            "SPT_PAIR_BOTH": "true" if both else "false",
+            "SPT_RECIPIENT": "public",
+        }
+        with (
+            patch.dict(os.environ, env, clear=True),
+            patch.object(paired_control, "prepare", return_value=(target, root / "frozen.pcm")),
+            patch.object(benchmark_control, "ensure_global", return_value={"id": "volume"}),
+            patch.object(benchmark_control, "check", return_value={}),
+            patch.object(benchmark_control, "mig_regions", return_value=["US-PA-1"]),
+            patch.object(benchmark_control, "resolve_image", return_value="img"),
+            patch.object(benchmark_control, "request", return_value={"status": "running"}),
+            patch("transfer.probe_transfer"),
+            patch("transfer.upload_reference", side_effect=RuntimeError("transfer failed")),
+            redirect_stdout(io.StringIO()),
+        ):
+            benchmark_control.launch(api)
+
+    @patch.dict(os.environ, {"SPT_PAIR_BOTH": "true"})
     def test_fixed_device_no_fallback_and_cleanup_on_failed_delivery(self):
         for target, gpu, cap in [("4090", ADA, 0.9), ("blackwell", MIG24, 0.69)]:
             api = Fake(gpu=gpu, rate=cap)
             with (
+                self.subTest(target=target),
                 tempfile.TemporaryDirectory() as tmp,
-                patch.dict(os.environ, {**ENV, "SPT_BENCHMARK_PROFILE": "paired"}),
-                patch.object(
-                    paired_control, "prepare", return_value=(target, Path(tmp) / "frozen.pcm")
-                ),
-                patch.object(benchmark_control, "ensure_global", return_value={"id": "volume"}),
-                patch.object(benchmark_control, "check", return_value={}),
-                patch.object(benchmark_control, "mig_regions", return_value=["US-PA-1"]),
-                patch.object(benchmark_control, "resolve_image", return_value="img"),
-                patch.object(benchmark_control, "request", return_value={"status": "running"}),
-                patch.dict(os.environ, {"SPT_RECIPIENT": "public"}),
-                patch("transfer.probe_transfer"),
-                redirect_stdout(io.StringIO()),
-                patch("transfer.upload_reference", side_effect=RuntimeError("transfer failed")),
                 self.assertRaisesRegex(RuntimeError, "transfer failed"),
             ):
-                benchmark_control.launch(api)
+                self._launch_until_delivery(api, Path(tmp), target, both=False)
+            self.assertEqual(os.environ["SPT_PAIR_BOTH"], "true")
             self.assertEqual([c[1] for c in api.calls], ["POST", "GET", "DELETE"])
             self.assertEqual(api.calls[0][2]["gpu"]["id"], gpu)
             self.assertEqual(api.calls[0][2]["gpu"]["minCudaVersion"], "12.8")
             self.assertNotIn("RUNPOD_API_KEY", api.calls[0][2]["env"])
+            self.assertEqual(api.items, [])
+
+    def test_blackwell_in_pair_requires_matching_4090_cleanup_before_create(self):
+        first = {
+            "cleanup_confirmed": True,
+            "image": "img",
+            "commit": ENV["GITHUB_SHA"],
+            "gpu_id": ADA,
+            "global_volume_id": "volume",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            receipt = root / "paired-4090/provision.json"
+            receipt.parent.mkdir()
+            for change in (
+                None,
+                {"cleanup_confirmed": False},
+                {"image": "different"},
+                {"commit": "b" * 40},
+                {"gpu_id": MIG24},
+                {"global_volume_id": "other"},
+            ):
+                api = Fake()
+                with self.subTest(change=change):
+                    if change is not None:
+                        receipt.write_text(json.dumps(first | change))
+                    error = FileNotFoundError if change is None else RuntimeError
+                    with self.assertRaises(error):
+                        self._launch_until_delivery(api, root, "blackwell", both=True)
+                    self.assertEqual(api.calls, [])
+
+            receipt.write_text(json.dumps(first))
+            api = Fake()
+            with self.assertRaisesRegex(RuntimeError, "transfer failed"):
+                self._launch_until_delivery(api, root, "blackwell", both=True)
+            self.assertEqual([c[1] for c in api.calls], ["POST", "GET", "DELETE"])
             self.assertEqual(api.items, [])
 
     def test_reject_reruns_unconfirmed_and_mixed_profiles_before_create(self):
@@ -76,6 +125,7 @@ class PairTests(unittest.TestCase):
                         "GITHUB_EVENT_NAME": "workflow_dispatch",
                         **changes,
                     },
+                    clear=True,
                 ),
                 self.assertRaises((RuntimeError, ValueError)),
             ):
