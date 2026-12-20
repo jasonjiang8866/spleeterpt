@@ -15,14 +15,13 @@ temporary compute → verified artifacts / Global Volume → compute deletion**.
 | GitHub execution | Manual `workflow_dispatch` on `main` | A supported dispatcher, or an already authenticated GitHub CLI with workflow access |
 | RunPod credentials | Actions repository Secret `RUNPOD_API_KEY` | The Secret name only; its value remains on the runner |
 | Provider operations | [control.py](control.py), [benchmark_control.py](benchmark_control.py) | Reuse the existing REST v2 controller; do not recreate raw provisioning calls |
-| Account budget | [benchmark_budget.py](benchmark_budget.py) | GraphQL read of balance/monthly charges; inspect the current checks and user-approved experiment budget |
+| Account budget | [benchmark_budget.py](benchmark_budget.py) | REST v2 balance, current hourly rate and UTC monthly charges. Check the approved experiment budget. |
 | Persistent inputs | [global_storage.py](global_storage.py), [global_inputs.py](global_inputs.py) | Discover the configured Global Volume; verify the mounted completion marker and hashes |
 | Worker and evidence | [worker.py](worker.py), task-specific result validators | Exact source commit, image digest, configuration, artifact hashes and acceptance outcome |
 | Cleanup | Controller `finally`, workflow `always()`, [expired-Pod workflow](../.github/workflows/runpod-cleanup.yml) | Verify deletion of this project's owned compute; preserve persistent data |
 
 The controller uses `https://api.runpod.io/v2` for resource management and
-`https://api.runpod.io/graphql` for the budget query. These endpoints are used
-inside Actions. The worker receives a temporary result-endpoint token, not the
+[budget checks](README.md#account-budget-preflight) inside Actions. The worker receives a temporary result-endpoint token, not the
 account API key. Never serialize raw Pod environments: they contain that token.
 
 The repository Secret does **not** automatically authenticate a new conversation's
