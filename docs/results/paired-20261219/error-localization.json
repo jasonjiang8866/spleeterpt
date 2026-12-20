@@ -1,0 +1,360 @@
+{
+  "study": "fft64-drum-bass-locations-v1",
+  "experiment": "50434612841-1",
+  "source_commit": "599c391fad000ead21d935b9f0cd505663ba248d",
+  "frozen_sha256": "d4c50ed8848fac3846e29e80b35ac31ac276a2c6a0acfab85c4bce5ab98a4c9f",
+  "release_eligible": false,
+  "holdout_opened": false,
+  "sample_rate": 44100,
+  "hop": 1024,
+  "repeat_offset": 479832,
+  "first_possible_suffix_effect": {
+    "analysis_frame": 469,
+    "synthesis_frame": 254,
+    "sample": 256001
+  },
+  "prefix": {
+    "frozen_reference": {
+      "drums": {
+        "unequal": 0,
+        "max_abs": 0.0,
+        "changed_frozen_verdicts": 0
+      },
+      "bass": {
+        "unequal": 0,
+        "max_abs": 0.0,
+        "changed_frozen_verdicts": 0
+      }
+    },
+    "4090_local": {
+      "drums": {
+        "unequal": 0,
+        "max_abs": 0.0,
+        "changed_frozen_verdicts": 0
+      },
+      "bass": {
+        "unequal": 0,
+        "max_abs": 0.0,
+        "changed_frozen_verdicts": 0
+      }
+    },
+    "4090_full": {
+      "drums": {
+        "unequal": 89698,
+        "max_abs": 1.1920928955078125e-06,
+        "changed_frozen_verdicts": 0
+      },
+      "bass": {
+        "unequal": 87870,
+        "max_abs": 1.3336539268493652e-06,
+        "changed_frozen_verdicts": 0
+      }
+    },
+    "4090_bounded": {
+      "drums": {
+        "unequal": 89698,
+        "max_abs": 1.1920928955078125e-06,
+        "changed_frozen_verdicts": 0
+      },
+      "bass": {
+        "unequal": 87870,
+        "max_abs": 1.3336539268493652e-06,
+        "changed_frozen_verdicts": 0
+      }
+    },
+    "blackwell_local": {
+      "drums": {
+        "unequal": 0,
+        "max_abs": 0.0,
+        "changed_frozen_verdicts": 0
+      },
+      "bass": {
+        "unequal": 0,
+        "max_abs": 0.0,
+        "changed_frozen_verdicts": 0
+      }
+    },
+    "blackwell_full": {
+      "drums": {
+        "unequal": 466070,
+        "max_abs": 5.7220458984375e-06,
+        "changed_frozen_verdicts": 0
+      },
+      "bass": {
+        "unequal": 463036,
+        "max_abs": 5.841255187988281e-06,
+        "changed_frozen_verdicts": 0
+      }
+    },
+    "blackwell_bounded": {
+      "drums": {
+        "unequal": 466070,
+        "max_abs": 5.7220458984375e-06,
+        "changed_frozen_verdicts": 0
+      },
+      "bass": {
+        "unequal": 463036,
+        "max_abs": 5.841255187988281e-06,
+        "changed_frozen_verdicts": 0
+      }
+    }
+  },
+  "cases": {
+    "music_original": {
+      "frozen_4090": {
+        "full": {
+          "drums_lr": [
+            2066,
+            1997
+          ],
+          "bass_lr": [
+            2173,
+            1435
+          ],
+          "both": 1309,
+          "either_lr": [
+            3409,
+            2953
+          ],
+          "in_overlap": 0,
+          "opposite": 6362,
+          "same": 0,
+          "same_with_piano_opposite": 0,
+          "same_span": [],
+          "both_pass": 953302,
+          "both_pass_opposite": 663529,
+          "both_pass_zero_product": 7814
+        },
+        "bounded": {
+          "drums_lr": [
+            2066,
+            1997
+          ],
+          "bass_lr": [
+            2173,
+            1435
+          ],
+          "both": 1309,
+          "either_lr": [
+            3409,
+            2953
+          ],
+          "in_overlap": 0,
+          "opposite": 6362,
+          "same": 0,
+          "same_with_piano_opposite": 0,
+          "same_span": [],
+          "both_pass": 953302,
+          "both_pass_opposite": 663529,
+          "both_pass_zero_product": 7814
+        }
+      },
+      "frozen_mode_disagreements": 0,
+      "stable_4090_only": {
+        "drums_lr": [
+          1869,
+          1880
+        ],
+        "bass_lr": [
+          1624,
+          1431
+        ],
+        "both": 1140,
+        "either_lr": [
+          2822,
+          2842
+        ]
+      },
+      "peak_start": 322560
+    },
+    "music_multiwindow": {
+      "frozen_4090": {
+        "full": {
+          "drums_lr": [
+            2333,
+            1817
+          ],
+          "bass_lr": [
+            4257,
+            1664
+          ],
+          "both": 1140,
+          "either_lr": [
+            5795,
+            3136
+          ],
+          "in_overlap": 0,
+          "opposite": 8783,
+          "same": 148,
+          "same_with_piano_opposite": 148,
+          "same_span": [
+            769593,
+            770210
+          ],
+          "both_pass": 2088495,
+          "both_pass_opposite": 1444755,
+          "both_pass_zero_product": 14344
+        },
+        "bounded": {
+          "drums_lr": [
+            2333,
+            1817
+          ],
+          "bass_lr": [
+            4257,
+            1664
+          ],
+          "both": 1140,
+          "either_lr": [
+            5795,
+            3136
+          ],
+          "in_overlap": 0,
+          "opposite": 8783,
+          "same": 148,
+          "same_with_piano_opposite": 148,
+          "same_span": [
+            769593,
+            770210
+          ],
+          "both_pass": 2088495,
+          "both_pass_opposite": 1444717,
+          "both_pass_zero_product": 14350
+        }
+      },
+      "frozen_mode_disagreements": 0,
+      "stable_4090_only": {
+        "drums_lr": [
+          2068,
+          1488
+        ],
+        "bass_lr": [
+          3402,
+          952
+        ],
+        "both": 775,
+        "either_lr": [
+          4812,
+          2323
+        ]
+      },
+      "peak_start": 201728
+    }
+  },
+  "regions": [
+    {
+      "selected_on": "music_original",
+      "range": [
+        322560,
+        324608
+      ],
+      "synthesis_frames_inclusive": [
+        316,
+        320
+      ],
+      "original": {
+        "drums_lr": [
+          281,
+          531
+        ],
+        "bass_lr": [
+          462,
+          844
+        ],
+        "both": 543,
+        "either_lr": [
+          604,
+          971
+        ]
+      },
+      "repeated": {
+        "drums_lr": [
+          0,
+          1
+        ],
+        "bass_lr": [
+          0,
+          0
+        ],
+        "both": 0,
+        "either_lr": [
+          0,
+          1
+        ]
+      },
+      "second_copy": {
+        "drums_lr": [
+          0,
+          0
+        ],
+        "bass_lr": [
+          0,
+          0
+        ],
+        "both": 0,
+        "either_lr": [
+          0,
+          0
+        ]
+      },
+      "identical_stem_masks": false
+    },
+    {
+      "selected_on": "music_multiwindow",
+      "range": [
+        201728,
+        203776
+      ],
+      "synthesis_frames_inclusive": [
+        198,
+        202
+      ],
+      "original": {
+        "drums_lr": [
+          826,
+          0
+        ],
+        "bass_lr": [
+          787,
+          0
+        ],
+        "both": 469,
+        "either_lr": [
+          1144,
+          0
+        ]
+      },
+      "repeated": {
+        "drums_lr": [
+          826,
+          0
+        ],
+        "bass_lr": [
+          787,
+          0
+        ],
+        "both": 469,
+        "either_lr": [
+          1144,
+          0
+        ]
+      },
+      "second_copy": {
+        "drums_lr": [
+          0,
+          0
+        ],
+        "bass_lr": [
+          0,
+          0
+        ],
+        "both": 0,
+        "either_lr": [
+          0,
+          0
+        ]
+      },
+      "identical_stem_masks": true
+    }
+  ]
+}
