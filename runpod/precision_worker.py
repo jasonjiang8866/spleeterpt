@@ -1,0 +1,169 @@
+"""One private CUDA calibration replay. Only the measurement report leaves the Pod."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+from control import NoRedirect
+from global_inputs import PREFIX, checked_path, encoded, manifest
+from global_storage import valid_id
+from gpu_profile import ADA, MIG24
+from paired_pcm import ROOT, SIZE, verify_reference
+from paired_pcm import manifest as frozen_manifest
+from precision_transfer import SNAPSHOT, descriptor
+
+WORKSPACE = Path("/workspace")
+TARGETS = {ADA: "4090", MIG24: "blackwell"}
+GRAPH_FILES = {"model/__init__.py", "utils/tensor.py", "utils/__init__.py", "resources/5stems.json"}
+
+
+def remaining(deadline):
+    seconds = deadline - time.time()
+    if seconds <= 0:
+        raise TimeoutError("Precision worker deadline exceeded")
+    return seconds
+
+
+def environment():
+    env = os.environ
+    if (
+        env["SPT_TASK"] != "benchmark"
+        or env["SPT_BENCHMARK_PROFILE"] != "paired"
+        or env["SPT_PRECISION_PAIR"] != "true"
+        or env["TF_ENABLE_ONEDNN_OPTS"] != "0"
+        or env["CUBLAS_WORKSPACE_CONFIG"] != ":4096:8"
+        or env["SPT_GPU_ID"] not in TARGETS
+        or not re.fullmatch(r"[0-9a-f]{40}", env["SPT_COMMIT"])
+        or not re.fullmatch(r"[0-9]+-[0-9]+", env["SPT_EXPERIMENT"])
+        or not valid_id(env["RUNPOD_POD_ID"])
+        or not valid_id(env["SPT_GLOBAL_VOLUME_ID"])
+        or "SPT_RESULT_TOKEN" in env
+        or "RUNPOD_API_KEY" in env
+    ):
+        raise ValueError("Unexpected CUDA study environment")
+    expiry = int(env["SPT_EXPIRY"])
+    if remaining(expiry) > 3600:
+        raise ValueError("Unexpected lease duration")
+    remaining(expiry - 240)
+    return TARGETS[env["SPT_GPU_ID"]], expiry - 240
+
+
+def snapshot_hash():
+    # Only read the receipt and provenance, never audio or holdout data on the mount.
+    if not os.path.ismount("/global"):
+        raise ValueError("Missing existing Global Volume")
+    root = Path("/global") / PREFIX
+    snapshot = manifest(checked_path(root, "musdb18/provenance.json").read_text())
+    raw = checked_path(root, "snapshot.json").read_bytes()
+    if raw != encoded(snapshot) or hashlib.sha256(raw).hexdigest() != SNAPSHOT:
+        raise ValueError("Unverified Global Volume snapshot")
+    return SNAPSHOT
+
+
+def private_inputs(work, deadline):
+    slot = WORKSPACE / "restore.tar"  # Atomic upload slot, never an archive.
+    until = min(time.time() + 240, deadline)
+    while not slot.is_file():
+        time.sleep(min(1, remaining(until)))
+    remaining(until)
+    spec = descriptor()
+    if slot.is_symlink() or slot.stat().st_size != spec["bytes"]:
+        raise ValueError("Invalid calibration transfer")
+    raw = slot.read_bytes()
+    slot.unlink()
+    if (
+        len(raw) != spec["bytes"]
+        or hashlib.sha256(raw).hexdigest() != spec["sha256"]
+        or hashlib.sha256(raw[SIZE:]).hexdigest() != frozen_manifest()["source"]["audio_sha256"]
+    ):
+        raise ValueError("Calibration transfer digest mismatch")
+    frozen, audio = work / "frozen.pcm", work / "audio_example.mp3"
+    frozen.write_bytes(memoryview(raw)[:SIZE])
+    verify_reference(frozen)
+    audio.write_bytes(raw[SIZE:])
+    return frozen, audio
+
+
+def graph_sources(upstream, deadline):
+    pins = json.loads((ROOT / "scripts/frame_tf_sources.json").read_text())
+    commit = frozen_manifest()["source"]["upstream_commit"]
+    if pins["commit"] != commit or set(pins["sha256"]) != GRAPH_FILES:
+        raise ValueError("Unexpected upstream source inventory")
+    client = urllib.request.build_opener(NoRedirect)
+    for name, expected in pins["sha256"].items():
+        url = f"https://raw.githubusercontent.com/deezer/spleeter/{commit}/spleeter/{name}"
+        with client.open(url, timeout=min(30, remaining(deadline))) as response:
+            raw = response.read(2 * 1024**2)
+        if hashlib.sha256(raw).hexdigest() != expected:
+            raise ValueError("Upstream graph digest mismatch")
+        path = upstream / "spleeter" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(raw)
+
+
+def run(output):
+    os.umask(0o077)
+    target, deadline = environment()
+    snapshot = snapshot_hash()
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from compare_cuda_precision import validate
+    from study_cuda_precision import hardware
+
+    runtime, driver = hardware("cuda", target)
+
+    def command(*args):
+        subprocess.run([sys.executable, *args], cwd=ROOT, check=True, timeout=remaining(deadline))
+
+    with tempfile.TemporaryDirectory(dir=WORKSPACE) as tmp:
+        work = Path(tmp)
+        frozen, audio = private_inputs(work, deadline)
+        weights, upstream, path = work / "weights", work / "upstream", work / "report.json"
+        command("-m", "pytest", "-q", "tests/test_cuda_precision_policy.py")
+        graph_sources(upstream, deadline)
+        command("scripts/prepare_five_stem.py", "--work", weights)
+        command(
+            "scripts/study_cuda_precision.py",
+            weights,
+            upstream,
+            frozen,
+            "--audio",
+            audio,
+            "--output",
+            path,
+            "--device",
+            "cuda",
+            "--target",
+            target,
+        )
+        report = json.loads(path.read_text())
+        validate(report, os.environ["SPT_GPU_ID"])
+        if (
+            report["source_commit"] != os.environ["SPT_COMMIT"]
+            or report["runtime"] != runtime
+            or report["driver"] != driver
+        ):
+            raise ValueError("Precision measurement provenance changed")
+        report.update(
+            experiment=os.environ["SPT_EXPERIMENT"],
+            pod_id=os.environ["RUNPOD_POD_ID"],
+            global_volume_id=os.environ["SPT_GLOBAL_VOLUME_ID"],
+            snapshot_sha256=snapshot,
+            transfer=descriptor(),
+        )
+        path.write_text(json.dumps(report, allow_nan=False))
+        remaining(deadline)
+        os.link(path, output)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    run(parser.parse_args().output)
