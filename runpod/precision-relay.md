@@ -1,5 +1,7 @@
 # Private calibration via the existing Global Volume
 
+[4090 startup incident and local replay (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html)
+
 The [CUDA precision pair](../.github/workflows/runpod-cuda-precision.yml)
 can accept one upload from the operator. The 4090 writes an encrypted object
 after validating its own measurement. The Blackwell MIG reads it on a separate
@@ -38,8 +40,12 @@ workflow inputs, chat or logs. Preparation does not call the provider.
 2. Verify the Actions run ID and full commit SHA on that run. Get the 4090
    Pod ID from the authenticated live job log only. Wait for
    `Ready for the private calibration upload`. Do not trust an endpoint
-   supplied by a third party. The controller allows ten minutes from launch,
+   supplied by a third party. The worker must complete environment setup,
+   snapshot checks, CUDA device validation, policy tests and model preparation
+   before the upload opens. The controller allows ten minutes from launch,
    and the worker waits at most seven minutes once it requests the bundle.
+   The earlier deadline wins. The Blackwell key transfer has the same setup
+   gate and a four-minute worker wait.
 3. Use the verified values as shell variables and send once.
 
 ```bash
@@ -53,6 +59,13 @@ after the attempt. If transfer fails, stop and verify cleanup. Never re-run
 a paid job to recover this handoff.
 
 ## Evidence and recovery
+
+Check the last `Precision stage` printed by the controller. A failure before
+`await-input` is a startup failure. The service rejects uploads during setup
+or after failure. The sender shows the HTTP status, acknowledged byte count
+and a fixed conflict category when available. No raw worker output is
+copied into the job log. Missing receipts or an unknown stage do not prove
+the Global Volume is clear.
 
 The receiver checks the ciphertext receipt and authenticates the decrypted
 bundle against the frozen calibration. It removes the matched object once and

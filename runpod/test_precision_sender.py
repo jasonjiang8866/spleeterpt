@@ -160,6 +160,32 @@ class SenderTests(unittest.TestCase):
             sender.main(self.args)
         self.upload.assert_called_once()
 
+    def test_http_conflict_only_discloses_safe_fields(self):
+        self.response.status = 409
+        for value, safe in (
+            ("worker-stopped", "worker-stopped"),
+            ("wrong-offset", "wrong-offset"),
+            (self.ticket.read_text(), "unknown"),
+            (None, "unknown"),
+        ):
+            with self.subTest(safe=safe):
+                self.response.status = 200
+
+                def reject(*args, value=value, **kwargs):
+                    self.response.status = 409
+                    self.response.getheader.return_value = value
+                    raise sender.transfer.UploadRejected(self.response, 8388608)
+
+                self.upload.side_effect = reject
+                with self.assertRaises(SystemExit) as err:
+                    sender.main(self.args)
+                self.assertEqual(
+                    str(err.exception),
+                    f"Restore upload HTTP 409, 8388608 bytes acknowledged, {safe}",
+                )
+                self.upload.assert_called_once()
+                self.upload.reset_mock()
+
     def test_upload_failure_is_redacted_and_never_retried(self):
         self.upload.side_effect = RuntimeError(HOST + self.ticket.read_text())
         output = io.StringIO()

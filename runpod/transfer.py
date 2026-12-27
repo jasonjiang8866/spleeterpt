@@ -10,6 +10,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from precision_status import CONFLICTS
 from recovery_result import validate_bundle
 
 PROBE_BYTES = b"spleeterpt-transfer-probe" * 512
@@ -67,6 +68,18 @@ def upload_reference(url, token, path):
     _upload(url, token, path, descriptor())
 
 
+class UploadRejected(RuntimeError):
+    """Record only bounded counters and known rejection labels, never HTTP bodies."""
+
+    def __init__(self, response, offset):
+        code = response.status
+        if type(code) is not int or not 100 <= code <= 599:
+            code = 0
+        label = response.getheader("X-Precision-Conflict")
+        reason = label if code == 409 and label in CONFLICTS else "unknown"
+        super().__init__(f"Restore upload HTTP {code}, {offset} bytes acknowledged, {reason}")
+
+
 def _upload(url, token, path, descriptor, *, connect=http.client.HTTPSConnection):
     parsed = urllib.parse.urlsplit(url)
     if (
@@ -92,7 +105,7 @@ def _upload(url, token, path, descriptor, *, connect=http.client.HTTPSConnection
                 connection.endheaders(chunk)
                 response = connection.getresponse()
                 if response.status != 201:
-                    raise RuntimeError(f"Restore upload HTTP {response.status}")
+                    raise UploadRejected(response, offset)
                 reply = json.loads(response.read(1024))
                 offset += len(chunk)
                 if reply.get("received") != offset:

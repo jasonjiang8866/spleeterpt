@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import precision_status as status
 import worker
 from gpu_profile import ADA, MIG24
 
@@ -42,7 +43,7 @@ class RelayServiceTests(unittest.TestCase):
             patch.dict(os.environ, ENV, clear=True),
             patch.object(worker, "RESTORE_FILE", self.slot),
             patch.object(worker, "TOKEN", CONTROL),
-            patch.object(worker, "RESULT", {"status": "running"}),
+            patch.object(worker, "RESULT", {"status": "running", "precision_boot": "start-study"}),
             patch.object(worker, "progress", return_value=None),
             patch(
                 "precision_transfer.descriptor",
@@ -51,6 +52,8 @@ class RelayServiceTests(unittest.TestCase):
         ):
             ctx.start()
             self.addCleanup(ctx.stop)
+        self.root = self.slot.parent
+        status.mark(self.root, status.READY)
         self.server = worker.ThreadingHTTPServer(("127.0.0.1", 0), worker.Handler)
         thread = threading.Thread(target=self.server.serve_forever, args=(0.02,), daemon=True)
         thread.start()
@@ -64,6 +67,7 @@ class RelayServiceTests(unittest.TestCase):
         try:
             client.request("GET" if data is None else "PUT", path, data, headers)
             response = client.getresponse()
+            self.conflict = response.getheader("X-Precision-Conflict")
             content = response.read()
             self.assertEqual(response.status, status)
             for secret in (TICKET.encode(), CONTROL.encode(), IDENTITY, PAYLOAD):
@@ -72,6 +76,56 @@ class RelayServiceTests(unittest.TestCase):
                 return json.loads(content)
         finally:
             client.close()
+
+    def test_no_private_traffic_until_subprocess_waits_for_input(self):
+        for phase in status.BOOT[:-1]:
+            with patch.dict(worker.RESULT, precision_boot=phase):
+                self.request("/ready-upload", 409)
+                self.request("/restore", 409, TICKET, PAYLOAD)
+                self.assertEqual(self.conflict, "not-ready")
+                self.assertEqual(self.request("/result", 200, CONTROL)["precision_stage"], phase)
+        (self.root / "precision.stage").unlink()
+        self.request("/ready-upload", 409)
+        for phase in status.STUDY:
+            if phase == status.READY:
+                continue
+            status.mark(self.root, phase)
+            self.request("/ready-upload", 409)
+            self.request("/restore", 409, TICKET, PAYLOAD)
+            with patch.dict(os.environ, SPT_GPU_ID=MIG24, SPT_RELAY_IDENTITY_SHA256=sha(IDENTITY)):
+                self.request("/restore", 409, CONTROL, IDENTITY)
+                self.assertEqual(self.conflict, "not-ready")
+        (self.root / "precision.stage").write_text(TICKET)
+        self.assertEqual(self.request("/result", 200, CONTROL)["precision_stage"], "unknown")
+        self.request("/ready-upload", 409)
+        self.assertFalse(self.slot.exists())
+
+    def test_failed_bootstrap_reports_only_bounded_labels(self):
+        (self.root / "precision.stage").unlink()
+
+        def spawn(cmd, **kw):
+            failed = "torch==2.8.0" in cmd
+            if failed:
+                self.request("/ready-upload", 409)
+                self.request("/restore", 409, TICKET, PAYLOAD)
+                self.assertEqual(self.conflict, "not-ready")
+                print("No space left on device", TICKET, CONTROL, file=kw["stdout"])
+            return Mock(wait=lambda **kwargs: 1 if failed else 0)
+
+        with (
+            patch.dict(os.environ, SPT_EXPIRY="3000000000"),
+            patch.object(worker, "Path", side_effect=lambda n: self.root / Path(n).name),
+            patch.object(worker.subprocess, "Popen", side_effect=spawn),
+        ):
+            worker.run()
+        self.request("/restore", 409, TICKET, PAYLOAD)
+        self.assertEqual(self.conflict, "worker-stopped")
+        result = self.request("/result", 200, CONTROL)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["precision_stage"], "install-torch")
+        self.assertEqual(result["precision_signal"], "disk-full")
+        self.assertNotIn("log_tail", result)
+        self.assertFalse(self.slot.exists())
 
     def test_scoped_receiver_and_one_time_receipt(self):
         self.assertEqual(
@@ -89,6 +143,7 @@ class RelayServiceTests(unittest.TestCase):
         for bad in (None, CONTROL, "bogus", "f" * 64, ENV["SPT_RELAY_COMMITMENT"]):
             self.request("/restore", 401, bad, PAYLOAD)
         self.request("/restore?offset=1", 409, TICKET, PAYLOAD)
+        self.assertEqual(self.conflict, "wrong-offset")
         first = self.request("/restore?offset=0", 201, TICKET, PAYLOAD[:9])
         self.assertEqual(first, {"received": 9})
         self.request("/ready-upload", 409)
@@ -98,6 +153,7 @@ class RelayServiceTests(unittest.TestCase):
         self.assertEqual(self.slot.read_bytes(), PAYLOAD)
         self.slot.unlink()
         self.request("/restore", 409, TICKET, PAYLOAD)
+        self.assertEqual(self.conflict, "slot-closed")
         self.request("/ready-upload", 409)
         self.assertTrue(self.request("/result", 200, CONTROL)["precision_uploaded"])
         worker.RESULT = {"status": "passed", "report": {}}
@@ -105,7 +161,7 @@ class RelayServiceTests(unittest.TestCase):
 
     def test_corrupt_upload_has_no_receipt(self):
         self.request("/restore", 400, TICKET, b"!" * len(PAYLOAD))
-        self.assertEqual(list(self.slot.parent.iterdir()), [])
+        self.assertEqual(list(self.root.iterdir()), [self.root / "precision.stage"])
         self.assertNotIn("precision_uploaded", self.request("/result", 200, CONTROL))
 
     def test_consumer_requires_controller_and_pinned_identity(self):
@@ -113,6 +169,7 @@ class RelayServiceTests(unittest.TestCase):
             self.request("/ready-upload", 401)
             self.request("/restore", 401, TICKET, IDENTITY)
             self.request("/restore", 409, CONTROL, IDENTITY + b"x")
+            self.assertEqual(self.conflict, "bad-length")
             self.request("/restore", 400, CONTROL, b"y" * 74)
             self.assertFalse(self.slot.exists())
             self.request("/restore", 201, CONTROL, IDENTITY)
@@ -142,6 +199,7 @@ class RelayServiceTests(unittest.TestCase):
         self.assertFalse(self.slot.exists())
 
     def test_dependency_is_relay_only(self):
+        (self.root / "precision.stage").unlink()
         for relay in (True, False):
             env = {**ENV, "SPT_EXPIRY": "3000000000"}
             if not relay:

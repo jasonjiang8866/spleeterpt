@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import precision_status as status
 import precision_worker as worker
 
 
@@ -151,6 +152,46 @@ class PrecisionWorkerTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 worker.graph_sources(self.root, 100)
             fetch.assert_not_called()
+
+    def test_relay_only_becomes_ready_after_setup(self):
+        boot = {"precision_boot": "start-study"}
+        stages = []
+
+        def observe(*args, **kwargs):
+            stages.append(status.current(self.root, boot))
+
+        def hardware(*args):
+            observe()
+            return {}, "driver"
+
+        def private_inputs(work, deadline):
+            observe()
+            raise TimeoutError("stop before the first private byte")
+
+        with (
+            patch.dict(os.environ, SPT_RELAY_COMMITMENT="e" * 64),
+            patch.dict(
+                sys.modules,
+                {"study_cuda_precision": Mock(hardware=hardware), "compare_cuda_precision": Mock()},
+            ),
+            patch.object(sys, "path", sys.path.copy()),
+            patch.object(worker, "snapshot_hash", side_effect=observe),
+            patch.object(worker, "graph_sources", side_effect=observe),
+            patch.object(worker.subprocess, "run", side_effect=observe),
+            patch.object(worker, "private_inputs", side_effect=private_inputs),
+        ):
+            with self.assertRaises(TimeoutError):
+                worker.run(self.root / "result")
+            self.assertEqual(
+                stages, ["snapshot", "cuda", "policy-tests", "graph", "weights", "await-input"]
+            )
+            with (
+                patch.object(worker, "graph_sources", side_effect=RuntimeError),
+                self.assertRaises(RuntimeError),
+            ):
+                worker.run(self.root / "result")
+            self.assertEqual(status.current(self.root, boot), "graph")
+            self.assertEqual(stages.count("await-input"), 1)
 
     def test_private_cleanup_and_bound_report(self):
         hardware = Mock(return_value=({}, "driver"))

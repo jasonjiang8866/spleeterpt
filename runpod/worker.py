@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from gpu_profile import ADA, MIG24
+from precision_status import BOOT, CONFLICTS, READY, classify, current
 
 RESULT = {"status": "running"}
 TOKEN = os.environ.get("SPT_RESULT_TOKEN", "")
@@ -89,6 +90,7 @@ class Handler(BaseHTTPRequestHandler):
             if (
                 not TOKEN
                 or RESULT.get("status") != "running"
+                or current(RESTORE_FILE.parent, RESULT) != READY
                 or upload_complete().exists()
                 or RESTORE_FILE.exists()
                 or RESTORE_FILE.with_suffix(".part").exists()
@@ -159,6 +161,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         result = dict(RESULT)
+        if relay:
+            result["precision_stage"] = current(RESTORE_FILE.parent, result)
+            result.pop("precision_boot", None)
         if relay == ADA and upload_complete().is_file():
             result["precision_uploaded"] = True
         if result.get("status") == "running":
@@ -169,6 +174,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         self.wfile.write(data)
+
+    def conflict(self, reason):
+        if reason not in CONFLICTS:
+            raise ValueError("Unknown transfer rejection")
+        self.send_response(409)
+        self.send_header("X-Precision-Conflict", reason)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_PUT(self):
         from recovery_result import MAX_BUNDLE
@@ -190,14 +203,16 @@ class Handler(BaseHTTPRequestHandler):
         with RESTORE_LOCK:
             temporary = RESTORE_FILE.with_suffix(".part")
             try:
+                if relay and RESULT.get("status") != "running":
+                    return self.conflict("worker-stopped")
+                if relay and current(RESTORE_FILE.parent, RESULT) != READY:
+                    return self.conflict("not-ready")
                 if relay and (
-                    RESULT.get("status") != "running"
-                    or upload_complete().exists()
+                    upload_complete().exists()
                     or temporary.is_symlink()
                     or RESTORE_FILE.is_symlink()
                 ):
-                    self.send_error(409)
-                    return
+                    return self.conflict("slot-closed")
                 if relay == MIG24:
                     spec = {"bytes": 74, "sha256": os.environ["SPT_RELAY_IDENTITY_SHA256"]}
                 elif paired:
@@ -219,6 +234,10 @@ class Handler(BaseHTTPRequestHandler):
                     or offset + size > spec["bytes"]
                     or RESTORE_FILE.exists()
                 ):
+                    if relay:
+                        if RESTORE_FILE.exists():
+                            return self.conflict("slot-closed")
+                        return self.conflict("wrong-offset" if offset != existing else "bad-length")
                     self.send_error(409)
                     return
                 self.connection.settimeout(120)
@@ -263,6 +282,7 @@ def run():
     env = {k: v for k, v in os.environ.items() if k != "SPT_RESULT_TOKEN"}
     env["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
     expiry = int(os.environ["SPT_EXPIRY"])
+    boot = "starting"
     try:
         task = os.environ.get("SPT_TASK", "smoke")
         commands = [
@@ -528,12 +548,20 @@ def run():
         if task not in {"global-export", "global-training-export"}:
             # Bootstrap only; all dependency resolution/installation below uses uv.
             commands.insert(0, ["python", "-m", "pip", "install", "uv==0.13.4"])
+        relay = relay_role()
+        if relay and (
+            len(commands) != len(BOOT) or (RESTORE_FILE.parent / "precision.stage").exists()
+        ):
+            raise RuntimeError("Invalid precision bootstrap state")
         with log.open("w") as stream:
             for index, cmd in enumerate(commands):
-                RESULT = {
+                status = {
                     "status": "running",
                     "phase": f"{task}: command {index + 1}/{len(commands)}",
                 }
+                if relay:
+                    boot = status["precision_boot"] = BOOT[index]
+                RESULT = status
                 process = subprocess.Popen(
                     cmd, stdout=stream, stderr=subprocess.STDOUT, env=env, start_new_session=True
                 )
@@ -550,6 +578,10 @@ def run():
         result = {"status": "failed", "error": type(error).__name__}
         if report.exists():
             result["report"] = json.loads(report.read_text())
+    if env.get("SPT_RELAY_COMMITMENT"):
+        result["precision_boot"] = boot
+        if result["status"] == "failed" and boot in BOOT[:-1]:
+            result["precision_signal"] = classify(log)
     if env.get("SPT_BENCHMARK_PROFILE") != "paired":
         result["log_tail"] = log.read_text(errors="replace")[-100_000:] if log.exists() else ""
     RESULT = result
