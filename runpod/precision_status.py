@@ -8,6 +8,10 @@ READY = "await-input"
 STUDY = (
     "environment",
     "snapshot",
+    "snapshot-provenance",
+    "snapshot-manifest",
+    "snapshot-receipt",
+    "snapshot-digest",
     "imports",
     "cuda",
     "policy-tests",

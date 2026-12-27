@@ -1,12 +1,30 @@
 # Private calibration via the existing Global Volume
 
-[Both 4090 attempts, cleanup and local replay (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html)
+[Three 4090 attempts, cleanup and local replay (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html)
 
 The [CUDA precision pair](../.github/workflows/runpod-cuda-precision.yml)
 can accept one upload from the operator. The 4090 writes an encrypted object
 after validating its own measurement. The Blackwell MIG reads it on a separate
 mount after the first Pod has been deleted. No additional Pod is provisioned.
 Leaving `upload_commitment` empty keeps the signed private storage path.
+
+## Verify the validation snapshot
+
+Both the Pod and the runner require the 50-file validation snapshot from
+[CUDA calibration](../docs/results/cuda-precision-20261124/provenance.json)
+and the [separator benchmark](../docs/results/separator-benchmark-41277234620.json).
+The [500-file training snapshot](../docs/results/convergence-preflight-41290451685.json)
+has a different digest. The offline workflow tests check both pins against
+archived receipts before contacting the provider.
+
+The third attempt stopped at `snapshot`. The incorrect pin would reject the
+historical validation receipt, but that run did not identify the first failing
+check. With the relay, `snapshot` now checks the mount. The subsequent stages
+`snapshot-provenance`, `snapshot-manifest`, `snapshot-receipt` and
+`snapshot-digest` distinguish reading the metadata, reconstructing the
+validation manifest, comparing the exact receipt bytes and checking SHA-256.
+The worker reads only `musdb18/provenance.json` and `snapshot.json` below
+`/global/step90-validation-v1` for this check. Any failure keeps upload closed.
 
 ## Before dispatch
 

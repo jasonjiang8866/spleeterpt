@@ -1,6 +1,7 @@
 """The paid path must reject missing or invalid inputs before compute."""
 
 import io
+import json
 import os
 import sys
 import tempfile
@@ -9,7 +10,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+import global_inputs
 import precision_transfer as tx
+import precision_worker
 
 ENV = {
     "GITHUB_EVENT_NAME": "workflow_dispatch",
@@ -23,7 +26,29 @@ ENV = {
 }
 
 
+def archived(path):
+    return json.loads((tx.ROOT / "docs/results" / path).read_text())
+
+
 class TransferTests(unittest.TestCase):
+    def test_both_ends_pin_validation_and_exclude_training_before_dispatch(self):
+        # Independent receipts, never a value taken from the code under test.
+        self.assertEqual(precision_worker.PREFIX, "step90-validation-v1")
+        self.assertEqual(precision_worker.PREFIX, global_inputs.PREFIX)
+        calibration = archived("cuda-precision-20261124/provenance.json")["source_audio"]
+        self.assertIs(calibration["test_pool_used"], False)
+        expected = calibration["snapshot_sha256"]
+        for path in ("separator-benchmark-41277234620.json", "vocal-benchmark-41281557441.json"):
+            evidence = archived(path)["storage"]
+            self.assertEqual(evidence["verified_audio_files"], 50)
+            self.assertIs(evidence["test_pool_used"], False)
+            self.assertEqual(evidence["snapshot_sha256"], expected)
+        training = archived("convergence-pilot-41290811204.json")["storage"]
+        self.assertEqual(training["verified_audio_files"], 500)
+        self.assertNotEqual(expected, training["snapshot_sha256"])
+        self.assertEqual(tx.VALIDATION_SNAPSHOT_SHA256, expected)
+        self.assertEqual(precision_worker.VALIDATION_SNAPSHOT_SHA256, expected)
+
     def test_pins_and_no_fallback(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -92,7 +117,9 @@ class TransferTests(unittest.TestCase):
             "global_volume_id": "v",
             "pod_id": "p",
             "experiment": "r",
-            "snapshot_sha256": tx.SNAPSHOT,
+            "snapshot_sha256": archived("cuda-precision-20261124/provenance.json")["source_audio"][
+                "snapshot_sha256"
+            ],
             "transfer": tx.descriptor(),
         }
         with (
@@ -108,6 +135,14 @@ class TransferTests(unittest.TestCase):
                         meta,
                         "r",
                     )
+            training = archived("convergence-pilot-41290811204.json")["storage"]["snapshot_sha256"]
+            with self.assertRaisesRegex(ValueError, "Unmatched"):
+                tx.retrieve(
+                    {"status": "passed", "report": report | {"snapshot_sha256": training}},
+                    root,
+                    meta,
+                    "r",
+                )
             verifier.assert_not_called()
             valid = {"status": "passed", "report": report}
             verifier.side_effect = ValueError

@@ -72,23 +72,64 @@ class PrecisionWorkerTest(unittest.TestCase):
     def test_snapshot(self):
         root = self.root / worker.PREFIX
         (root / "musdb18").mkdir(parents=True)
-        (root / "musdb18/provenance.json").write_text("provenance")
+        source = root / "musdb18/provenance.json"
+        source.write_text("provenance")
         receipt = root / "snapshot.json"
-        receipt.write_bytes(b"{}")
+        spec = {"kind": worker.PREFIX, "verified_audio_files": 50}
+        raw = worker.encoded(spec)
+        receipt.write_bytes(raw)
         with (
+            patch.object(worker, "GLOBAL", self.root),
             patch.object(worker.os.path, "ismount", return_value=True) as mounted,
-            patch.object(worker, "PREFIX", str(root)),
-            patch.object(worker, "manifest", return_value={}) as manifest,
-            patch.object(worker, "SNAPSHOT", sha(b"{}")),
+            patch.object(worker, "manifest", return_value=spec) as manifest,
+            patch.object(worker, "VALIDATION_SNAPSHOT_SHA256", sha(raw)),
         ):
-            self.assertEqual(worker.snapshot_hash(), sha(b"{}"))
-            manifest.assert_called_once_with("provenance")
-            receipt.write_bytes(b"{} ")
-            with self.assertRaises(ValueError):
+            self.assertEqual(worker.snapshot_hash(), sha(raw))
+            manifest.assert_called_once_with("provenance", training=False)
+            mounted.assert_called_once_with(self.root)
+            receipt.write_bytes(raw + b" ")
+            with self.assertRaisesRegex(ValueError, "reconstructed"):
                 worker.snapshot_hash()
+            receipt.write_bytes(raw)
             mounted.return_value = False
             with self.assertRaises(ValueError):
                 worker.snapshot_hash()
+
+    def test_snapshot_failures_never_open_the_upload(self):
+        root = self.root / worker.PREFIX
+        (root / "musdb18").mkdir(parents=True)
+        source = root / "musdb18/provenance.json"
+        receipt = root / "snapshot.json"
+        spec = {"kind": worker.PREFIX, "verified_audio_files": 50}
+        boot = {"precision_boot": "start-study"}
+
+        def rejected(stage):
+            with self.assertRaises((ValueError, OSError)):
+                worker.run(self.root / "result")
+            self.assertEqual(status.current(self.root, boot), stage)
+
+        with (
+            patch.dict(os.environ, SPT_RELAY_COMMITMENT="e" * 64),
+            patch.object(worker, "GLOBAL", self.root),
+            patch.object(worker.os.path, "ismount", return_value=False) as mounted,
+            patch.object(worker, "manifest", return_value=spec) as manifest,
+            patch.object(worker, "private_inputs") as private,
+            patch.object(worker.subprocess, "run") as execute,
+        ):
+            rejected("snapshot")
+            mounted.return_value = True
+            rejected("snapshot-provenance")
+            source.write_text("metadata")
+            for wrong in ({"kind": "musdb18-training-v1"}, {"verified_audio_files": 500}):
+                manifest.return_value = spec | wrong
+                rejected("snapshot-manifest")
+            manifest.return_value = spec
+            rejected("snapshot-receipt")
+            receipt.write_bytes(worker.encoded(spec))
+            # Internally consistent but unpinned metadata must still fail.
+            rejected("snapshot-digest")
+            private.assert_not_called()
+            execute.assert_not_called()
 
     def test_wait_capped_by_upload_and_lease(self):
         for deadline, limit in ((1000, 250), (100, 100)):
@@ -213,7 +254,7 @@ class PrecisionWorkerTest(unittest.TestCase):
         with (
             patch.dict(sys.modules, modules),
             patch.object(sys, "path", sys.path.copy()),
-            patch.object(worker, "snapshot_hash", return_value=worker.SNAPSHOT),
+            patch.object(worker, "snapshot_hash", return_value=worker.VALIDATION_SNAPSHOT_SHA256),
             patch.object(
                 worker,
                 "private_inputs",
@@ -233,7 +274,7 @@ class PrecisionWorkerTest(unittest.TestCase):
                     experiment="12-1",
                     pod_id="pod",
                     global_volume_id="global",
-                    snapshot_sha256=worker.SNAPSHOT,
+                    snapshot_sha256=worker.VALIDATION_SNAPSHOT_SHA256,
                     transfer=worker.descriptor(),
                 ),
             )

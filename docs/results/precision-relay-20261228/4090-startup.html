@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>两次 4090 实机启动复盘 · SpleeterPT 五轨研究</title>
+<title>三次 4090 实机启动复盘 · SpleeterPT 五轨研究</title>
 <style>
 :root{--paper:#f7f7f3;--panel:#fff;--navy:#142b35;--muted:#50656b;--line:#d9e1df;--teal:#006d5f;--red:#ac431f;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
@@ -66,7 +66,19 @@ a{overflow-wrap:anywhere}
 .good .counts i{background:#fff;border:2px solid var(--teal)}
 .strip+.strip{margin-top:12px}.strip b{white-space:nowrap}
 
+.run3 .rail{background:linear-gradient(90deg,var(--teal) 0 60%,#da6839 60% 77%,#96aaa8 77%)}
+.bindings .gridline{display:flex;align-items:center;gap:7px;margin:6px 0 2px}
+.gridline i{background:var(--teal);border-radius:3px;width:12px;height:12px}
+.gridline.training i{background:white;border:2px solid var(--red)}
+.bindings td:last-child{color:inherit}.bindings td{vertical-align:middle}
+.bindings code{font-size:14px;letter-spacing:-.02em}
+.bindings .sub{margin:9px 0}
+.bindings .where{padding:16px 18px;background:#eaf6f2;border-radius:10px;margin-top:17px}
 @media(max-width:730px){
+.run3 .rail{background:linear-gradient(var(--teal) 0 50%,#da6839 50% 75%,#96aaa8 75%)}
+.bindings th:first-child{width:46%}.bindings code{font-size:11px}.bindings .gridline{gap:3px}
+.gridline i{width:8px;height:10px}.bindings td{padding-right:5px}
+
 .run2 .rail{background:linear-gradient(var(--teal) 0 50%,#da6839 50% 75%,#96aaa8 75% 100%)}
 .compare{padding:14px}.strip{font-size:14px;gap:6px}.counts{gap:3px}.counts i{width:12px;height:19px}
 nav{flex-basis:100%}.hero code{font-size:.91em}
@@ -83,17 +95,47 @@ main{padding:21px 14px}.hero,section,.columns section{padding:23px 20px}.columns
 <main>
 <header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>SPLEETERPT</b></div><small>5-STEM / CUDA &nbsp; · &nbsp; 2026-12-28 &nbsp; SGT</small></header>
 <div class="hero">
-<div class="row"><small>RUN 02 &nbsp; / &nbsp; 502dc9b</small><span class="tag">输入未发送</span></div>
-<h1>4090 在环境检查时停止</h1>
-<p>第二次实测完成依赖安装，随后在 <code>environment</code> 退出。上传入口保持关闭，工作流在写入加密对象前结束。两次均已确认删除 4090 实例，Blackwell MIG 未启动，尚无 CUDA 评分。</p>
+<div class="row"><small>RUN 03 &nbsp; / &nbsp; ed2c689</small><span class="tag">输入未发送</span></div>
+<h1>4090 通过环境检查，停在快照校验</h1>
+<p>第三次运行在 <code>snapshot</code> 退出。上传入口保持关闭，Blackwell MIG 未启动。排查发现，程序读取验证集目录，却使用训练集摘要做校验。修复已通过本地回归，仍需实机核验挂载内容。</p>
 <dl class="grid">
-<div><dt>两次计算费估算</dt><dd class="count">US$0.06758</dd></div>
+<div><dt>三次计算费估算</dt><dd class="count">US$0.08465</dd></div>
 <div><dt>完成校准的设备</dt><dd class="count">0 / 2</dd></div>
-<div><dt>独立复查</dt><dd>0 个 Pod</dd></div>
+<div><dt>清理后独立复查</dt><dd>0 个 Pod</dd></div>
 </dl>
 </div>
+<section class="run3">
+<div class="row"><h2>第三次实测</h2><small>12 月 28 日 · 新加坡时间</small></div>
+<div class="trace" aria-label="第三次运行事件顺序，间距不代表时长">
+<div class="rail"></div>
+<article class="point" style="--x:0%"><time>01:49:44</time><b>4090 已创建</b></article>
+<article class="point" style="--x:26%"><time>01:50:00</time><b>安装 PyTorch</b></article>
+<article class="point" style="--x:50%"><time>01:50:39</time><b>安装实验依赖</b></article>
+<article class="point" style="--x:77%;--c:#bf5425"><time>01:50:50</time><b>快照检查失败</b></article>
+<article class="point" style="--x:100%"><time>01:51:29</time><b>复查完成</b></article>
+</div>
+<p class="note"><b>实机记录</b>　01:50:51 控制器确认删除实例。本次没有写入加密对象。日志只记录了快照阶段，无法判断挂载、文件读取或摘要比对中哪一步最先失败。</p>
+<p class="sub">本次按 US$0.89/小时估算计算费 US$0.01707。三次累计估算未包含存储、传输和请求费，实际费用以账单为准。</p>
+</section>
+<section class="bindings">
+<div class="row"><h2>验证目录误用了训练摘要</h2><small>历史记录 · 13 份</small></div>
+<p>GPU 端从 <code>step90-validation-v1</code> 重建 10 首曲目的清单。旧版 GPU 和 GitHub 两端却都要求 100 首曲目的训练快照摘要。即使挂载的是完好的历史验证快照，也会被拒绝。</p>
+<table aria-label="独立检查回执中的快照摘要字段">
+<thead><tr><th>快照与记录数</th><th>旧摘要检查</th><th>修正后</th></tr></thead>
+<tbody>
+<tr><td><strong>验证集 · 50 文件</strong><div class="gridline" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="sub">10 份记录</span></td><td><b class="warning">拒绝</b></td><td><b class="k">接受</b></td></tr>
+<tr><td><strong>训练集 · 500 文件</strong><div class="gridline training" aria-hidden="true"><i></i><i></i><i></i></div><span class="sub">3 份记录</span></td><td><b class="warning">接受</b></td><td><b class="k">拒绝</b></td></tr>
+</tbody></table>
+<p class="sub">每格代表一份历史记录。表格只比较回执的摘要字段。完整流程还会检查快照目录、清单字节、设备身份和测量结果。</p>
+<p class="where"><b class="k">如何防止复发</b>　租卡前先用已归档的验证和训练回执检查两端。实机依次检查挂载、来源文件、清单、回执原始字节和摘要。任一步失败都会阻止上传，只报告固定的阶段名称。</p>
+<details><summary>复核来源与本地测试</summary>
+<p>验证集摘要 <code>308c47f1005e…</code> 见 <a href="https://github.com/jasonjiang8866/spleeterpt/blob/ed2c6895c842a6fe978315c809db7849b55fb2f2/docs/results/cuda-precision-20261124/provenance.json">五轨精度记录</a>和<a href="https://github.com/jasonjiang8866/spleeterpt/blob/ed2c6895c842a6fe978315c809db7849b55fb2f2/docs/results/separator-benchmark-41277234620.json">分离基准记录</a>。训练集摘要 <code>172c50e5310b…</code> 见<a href="https://github.com/jasonjiang8866/spleeterpt/blob/ed2c6895c842a6fe978315c809db7849b55fb2f2/docs/results/convergence-preflight-41290451685.json">训练预检记录</a>。两端的摘要回归测试从归档读取期望值。</p>
+<p>Python 3.11 和 3.12 各通过 198 项离线测试。精度相关测试通过 67 项，3 项需要 CUDA 的测试跳过。本地回环传输分为 8 块，两种配置都通过 25 项参考校验，还原的输入逐字节一致。</p>
+<p>模拟挂载和 GPU 身份，用测试元数据重建清单。两种配置均在转换 350 个权重张量后到达等待输入阶段。这项演练没有访问远程卷，也没有产生 GPU 评分。</p>
+</details>
+</section>
 <section class="run2">
-<div class="row"><h2>第二次实测</h2><small>12 月 28 日 · 新加坡时间</small></div>
+<div class="row"><h2>第二次实测</h2><small>RUN 02 &nbsp; / &nbsp; 502dc9b &nbsp; · &nbsp; environment</small></div>
 <div class="trace" aria-label="第二次运行的关键时间点">
 <div class="rail"></div>
 <article class="point" style="--x:0%"><time>01:19:52</time><b>4090 已创建</b></article>
@@ -177,6 +219,9 @@ main{padding:21px 14px}.hero,section,.columns section{padding:23px 20px}.columns
 <a href="https://github.com/jasonjiang8866/spleeterpt/pull/90">就绪检查 PR</a>
 <a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52144000607">第二次任务</a>
 <a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52144557327">第二次清理</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/pull/91">环境隔离 PR</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52147655210">第三次任务</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52147914952">第三次清理</a>
 <a href="https://docs.runpod.io/pods/templates/environment-variables">RunPod 变量说明</a>
 </nav>
 <span>校准阶段 · 暂不发布</span>
