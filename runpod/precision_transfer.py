@@ -116,6 +116,13 @@ def prepare():
         or os.environ.get("SPT_ALLOW_4090_FALLBACK", "false") != "false"
     ):
         raise ValueError("Explicit paired first-attempt manual dispatch on main required")
+    if os.getenv("SPT_RELAY_COMMITMENT"):
+        from precision_relay import digest, identity_path
+
+        digest(os.environ["SPT_RELAY_COMMITMENT"])
+        if location().exists() or os.getenv("SPT_PRECISION_INPUT_URL"):
+            raise ValueError("Cannot mix input transport modes")
+        return target, identity_path()
     verify(location())
     return target, location()
 

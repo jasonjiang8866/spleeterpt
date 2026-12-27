@@ -12,12 +12,22 @@ from pathlib import Path
 from compare_five_stem_reference import MODES, ROOT, STEMS, checked_manifest
 from five_stem_precision import POLICIES
 from parity_metrics import ATOL, RTOL
+from study_frame_logits import CORE, GUARDS, SUPPORT
 
 sys.path.insert(0, str(ROOT / "runpod"))
 from gpu_profile import ADA, MIG24, validate_runtime
 
 REFS = ("frozen", "local")
 CANDIDATE = "d6_piano_drums"
+METRICS = ("failed", "fixed", "new", "peak")
+WINDOWS = {
+    "core": CORE,
+    "support": SUPPORT,
+    "comparison": GUARDS["comparison"],
+    "piano": GUARDS["piano"],
+}
+# The difference of two finite float32 samples is bounded by 2**129.
+MAX_PEAK = 2**129 / ATOL
 
 
 def _digest(value, length=64):
@@ -29,6 +39,70 @@ def _coverage(obj, keys):
         raise ValueError("Missing or unexpected calibration entries")
 
 
+def _consistent(score, baseline, size, identical):
+    before = baseline["failed"]
+    failed, fixed, new, peak = (score[k] for k in METRICS)
+    return (
+        all(type(v) is int and 0 <= v <= size for v in (before, failed, fixed, new))
+        and type(peak) in (int, float)
+        and 0 <= peak <= MAX_PEAK
+        and math.isfinite(peak)
+        and (peak > 1) == bool(failed)
+        and fixed <= before
+        and new <= size - before
+        and failed == before - fixed + new
+        and (not identical or (not fixed and not new and peak == baseline["peak"]))
+    )
+
+
+def _partition(score, size):
+    """Counts for fail/fail, fail/pass, pass/fail, pass/pass versus FFT64."""
+    failed, fixed, new = score["failed"], score["fixed"], score["new"]
+    return failed - new, fixed, new, size - failed - fixed
+
+
+def _check_subsets(whole, size, parts):
+    """Each disjoint subregion must fit within its parent's peak and transition counts."""
+    totals = _partition(whole, size)
+    counts = [_partition(row, n) for row, n in parts]
+    peak = max(row["peak"] for row, _ in parts)
+    failures = sum(row["failed"] for row, _ in parts)
+    if (
+        peak > whole["peak"]
+        or (failures > 0 and failures == whole["failed"] and peak != whole["peak"])
+        or any(sum(values) > total for total, *values in zip(totals, *counts))
+    ):
+        raise ValueError("Contradictory CUDA window scores")
+
+
+def _original_windows(case, policy, mode, ref):
+    """Only retain fixed aggregate counters for the original mix, never locations or PCM."""
+    sizes = {name: 2 * (b - a) for name, (a, b) in WINDOWS.items() if b <= case["samples"]}
+    results = {}
+    for stem in STEMS:
+        row = case["policies"][policy][mode][stem]
+        base = case["policies"]["fft64"][mode][stem]
+        windows = row[ref]["windows"]
+        _coverage(windows, sizes)
+        scores = results[stem] = {}
+        for name, size in sizes.items():
+            score = windows[name]
+            baseline = base[ref]["windows"][name]
+            if not _consistent(score, baseline, size, row["hash"] == base["hash"]):
+                raise ValueError(
+                    f"Inconsistent CUDA window for {stem}/{policy}/{mode}/{ref}/{name}"
+                )
+            scores[name] = {key: score[key] for key in METRICS}
+        # Core is contained in support. The two guards are disjoint from support.
+        _check_subsets(scores["support"], sizes["support"], [(scores["core"], sizes["core"])])
+        _check_subsets(
+            row[ref],
+            2 * case["samples"],
+            [(scores[name], n) for name, n in sizes.items() if name != "core"],
+        )
+    return results
+
+
 def _summarize(cases, policy, mode, ref):
     scores = {}
     for name, case in cases.items():
@@ -36,20 +110,9 @@ def _summarize(cases, policy, mode, ref):
         for stem in STEMS:
             row = case["policies"][policy][mode][stem]
             base = case["policies"]["fft64"][mode][stem]
-            before = base[ref]["failed"]
             score = scores[name, stem] = row[ref]
-            failed, fixed, new, peak = (score[k] for k in ("failed", "fixed", "new", "peak"))
-            if (
-                not _digest(row["hash"])
-                or any(type(v) is not int or not 0 <= v <= size for v in (failed, fixed, new))
-                or type(peak) not in (int, float)
-                or not math.isfinite(peak)
-                or peak < 0
-                or (peak > 1) != bool(failed)
-                or fixed > before
-                or new > size - before
-                or failed != before - fixed + new
-                or (row["hash"] == base["hash"] and (fixed or new or peak != base[ref]["peak"]))
+            if not _digest(row["hash"]) or not _consistent(
+                score, base[ref], size, row["hash"] == base["hash"]
             ):
                 raise ValueError(f"Inconsistent CUDA score for {name}/{stem}/{policy}/{mode}/{ref}")
     worst = max(scores, key=lambda key: scores[key]["peak"])
@@ -117,8 +180,10 @@ def validate(report, expected_gpu):
                 for stems in modes.values():
                     _coverage(stems, STEMS)
         results = {p: {m: {} for m in MODES} for p in POLICIES}
+        windows = {p: {m: {} for m in MODES} for p in POLICIES}
         for p, m, ref in product(POLICIES, MODES, REFS):
             results[p][m][ref] = _summarize(cases, p, m, ref)
+            windows[p][m][ref] = _original_windows(cases["music_original"], p, m, ref)
     except (KeyError, AttributeError, TypeError, OverflowError) as exc:
         raise ValueError("Malformed CUDA calibration report") from exc
     return {
@@ -132,6 +197,7 @@ def validate(report, expected_gpu):
             for p in POLICIES
         },
         "policies": results,
+        "original_windows": windows,
         "candidate_passed": all(
             results[CANDIDATE][m][r]["passed"] == 25 for m, r in product(MODES, REFS)
         ),

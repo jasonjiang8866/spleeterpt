@@ -68,14 +68,23 @@ def report(audit, gpu):
                 for s in audit.STEMS:
                     old = 2 if (name, s) == ("music_original", "drums") else 0
                     failed = old if p == "fft64" else 0
+                    score = {
+                        "failed": failed,
+                        "peak": 1.4 if failed else 0.7,
+                        "fixed": old - failed,
+                        "new": 0,
+                    }
+                    guard = {"failed": 0, "peak": 0.2, "fixed": 0, "new": 0}
                     stems[s] = {
                         "hash": digest((p, m, s)),
                         **{
                             ref: {
-                                "failed": failed,
-                                "peak": 1.4 if failed else 0.7,
-                                "fixed": old - failed,
-                                "new": 0,
+                                **score,
+                                "windows": {
+                                    k: dict(score if k in ("core", "support") else guard)
+                                    for k, (_, stop) in audit.WINDOWS.items()
+                                    if stop <= c["samples"]
+                                },
                             }
                             for ref in audit.REFS
                         },
@@ -107,6 +116,111 @@ def test_recompute_and_compare(audit):
     b["source_commit"] = "c" * 40
     with pytest.raises(ValueError, match="commits"):
         audit.compare(a, b)
+
+
+def test_original_mix_windows_only_retain_numeric_aggregates(audit):
+    a, b = report(audit, audit.ADA), report(audit, audit.MIG24)
+    path = b["cases"]["music_original"]["policies"]["all_tail"]["bounded"]["bass"]
+    score = path["local"]
+    score.update(failed=1, new=1, peak=1.2, worst=[1, 202000], left_ratios={"202000": 1.2})
+    score["windows"]["support"].update(
+        failed=1, new=1, peak=1.2, failed_l=0, rms=0.3, hash=path["hash"], pcm="private"
+    )
+    result = audit.compare(a, b)
+    for device, raw in (("4090", a), ("blackwell", b)):
+        windows = result["devices"][device]["original_windows"]
+        assert set(windows) == set(audit.POLICIES)
+        for policy, modes in windows.items():
+            assert set(modes) == {"full", "bounded"}
+            for mode, refs in modes.items():
+                assert set(refs) == {"local", "frozen"}
+                for ref, tracks in refs.items():
+                    assert set(tracks) == set(audit.STEMS)
+                    for stem, regions in tracks.items():
+                        assert set(regions) == {"core", "support", "comparison"}
+                        src = raw["cases"]["music_original"]["policies"][policy][mode][stem][ref]
+                        for name, metrics in regions.items():
+                            assert metrics == {
+                                k: src["windows"][name][k]
+                                for k in ("failed", "fixed", "new", "peak")
+                            }
+                            assert all(type(x) in (float, int) for x in metrics.values())
+    assert "private" not in json.dumps(result)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("failed", True),
+        ("failed", -1),
+        ("fixed", 2.0),
+        ("fixed", 1),
+        ("new", "0"),
+        ("new", 1),
+        ("new", 2**40),
+        ("peak", False),
+        ("peak", float("inf")),
+        ("peak", float("nan")),
+        ("peak", 1.1),
+        ("peak", -0.1),
+        ("peak", [0.7]),
+    ],
+)
+def test_reject_invalid_window_metrics(audit, field, value):
+    r = report(audit, audit.ADA)
+    arms = r["cases"]["music_original"]["policies"]
+    row = arms[audit.CANDIDATE]["bounded"]["drums"]["local"]
+    row["windows"]["core"][field] = value
+    with pytest.raises(ValueError):
+        audit.validate(r, audit.ADA)
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        "missing",
+        "unknown",
+        "piano",
+        "oversized",
+        "overlap",
+        "sum",
+        "peak",
+        "low_peak",
+        "changes",
+        "same_hash",
+    ],
+)
+def test_reject_inconsistent_window_coverage_or_counts(audit, error):
+    r = report(audit, audit.ADA)
+    arms = r["cases"]["music_original"]["policies"]
+    score = arms["fft64"]["full"]["drums"]["frozen"]
+    regions = score["windows"]
+    if error == "missing":
+        del regions["comparison"]
+    elif error in ("unknown", "piano"):
+        regions[error] = regions["core"].copy()
+    elif error == "oversized":
+        for row in (score, regions["support"], regions["core"]):
+            row.update(failed=2 * (audit.CORE[1] - audit.CORE[0]) + 1)
+    elif error == "overlap":
+        regions["support"].update(failed=1)
+    elif error == "sum":
+        regions["comparison"].update(failed=1, peak=1.1)
+    elif error == "peak":
+        regions["core"]["peak"] = 1.5
+    elif error == "low_peak":
+        regions["core"]["peak"] = 1.3
+    elif error == "changes":
+        candidate = arms[audit.CANDIDATE]["full"]["drums"]["frozen"]
+        candidate.update(failed=1, peak=1.1, fixed=1)
+        for window in ("core", "support"):
+            candidate["windows"][window].update(failed=1, peak=1.1, fixed=2, new=1)
+    else:
+        bass = arms[audit.CANDIDATE]["full"]["bass"]
+        bass["hash"] = arms["fft64"]["full"]["bass"]["hash"]
+        bass["frozen"]["windows"]["core"]["peak"] = 0.6
+    with pytest.raises(ValueError):
+        audit.validate(r, audit.ADA)
 
 
 @pytest.mark.parametrize(

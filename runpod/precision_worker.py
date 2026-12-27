@@ -21,6 +21,7 @@ from paired_pcm import manifest as frozen_manifest
 from precision_transfer import SNAPSHOT, descriptor
 
 WORKSPACE = Path("/workspace")
+GLOBAL = Path("/global")
 TARGETS = {ADA: "4090", MIG24: "blackwell"}
 GRAPH_FILES = {"model/__init__.py", "utils/tensor.py", "utils/__init__.py", "resources/5stems.json"}
 
@@ -70,15 +71,29 @@ def snapshot_hash():
 
 def private_inputs(work, deadline):
     slot = WORKSPACE / "restore.tar"  # Atomic upload slot, never an archive.
-    until = min(time.time() + 240, deadline)
+    commitment = os.getenv("SPT_RELAY_COMMITMENT")
+    receiver = commitment and os.environ["SPT_GPU_ID"] == MIG24
+    until = min(time.time() + (420 if commitment and not receiver else 240), deadline)
     while not slot.is_file():
         time.sleep(min(1, remaining(until)))
     remaining(until)
     spec = descriptor()
-    if slot.is_symlink() or slot.stat().st_size != spec["bytes"]:
+    if slot.is_symlink() or slot.stat().st_size != (74 if receiver else spec["bytes"]):
         raise ValueError("Invalid calibration transfer")
     raw = slot.read_bytes()
     slot.unlink()
+    if receiver:
+        from precision_volume import consume
+
+        if hashlib.sha256(raw).hexdigest() != os.environ["SPT_RELAY_IDENTITY_SHA256"]:
+            raise ValueError("Unexpected ephemeral receiver")
+        raw = consume(
+            GLOBAL,
+            os.environ["SPT_EXPERIMENT"],
+            commitment,
+            raw.decode("ascii"),
+            os.environ["SPT_RELAY_CIPHERTEXT_SHA256"],
+        )
     if (
         len(raw) != spec["bytes"]
         or hashlib.sha256(raw).hexdigest() != spec["sha256"]
@@ -107,6 +122,40 @@ def graph_sources(upstream, deadline):
         path = upstream / "spleeter" / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(raw)
+
+
+def finish(report, path, output, target, frozen, audio, deadline):
+    from precision_volume import cleanup, publish
+
+    commitment = os.getenv("SPT_RELAY_COMMITMENT")
+    experiment = report["experiment"]
+    published = None
+    if commitment:
+        remaining(deadline - 60)
+        if target == "4090":
+            # Publish only after the measurement has passed independent checks.
+            checksum = published = publish(
+                GLOBAL,
+                experiment,
+                commitment,
+                os.environ["SPT_RELAY_RECIPIENT"],
+                frozen.read_bytes() + audio.read_bytes(),
+            )
+        else:
+            checksum = os.environ["SPT_RELAY_CIPHERTEXT_SHA256"]
+        report["relay"] = {
+            "state": "written" if published else "consumed",
+            "commitment": commitment,
+            "ciphertext_sha256": checksum,
+        }
+    try:
+        path.write_text(json.dumps(report, allow_nan=False))
+        remaining(deadline)
+        os.link(path, output)
+    except BaseException:
+        if published:
+            cleanup(GLOBAL, experiment, commitment, published)
+        raise
 
 
 def run(output):
@@ -158,9 +207,7 @@ def run(output):
             snapshot_sha256=snapshot,
             transfer=descriptor(),
         )
-        path.write_text(json.dumps(report, allow_nan=False))
-        remaining(deadline)
-        os.link(path, output)
+        finish(report, path, output, target, frozen, audio, deadline)
 
 
 if __name__ == "__main__":
