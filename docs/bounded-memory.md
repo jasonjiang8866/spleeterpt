@@ -21,7 +21,7 @@ FP32/complex64 payloads, excluding allocators, model weights and convolution wor
 | Mixture complex STFT | `8*C*T*B` | At most `8*C*W*B` |
 | Stem complex spectra | `8*K*C*T*B` | At most `8*K*C*W*B` |
 | iRFFT frames and windowed copy | Each `4*K*C*T*N` | Each at most `4*K*C*W*N` |
-| Folded audio and returned CPU stems | Grows with `K*C*L` | One block plus `K*C*(N-H)` carry |
+| Folded audio and returned CPU stems | Grows with `K*C*L` | One block plus `4*K*C*(N-H)` bytes for `tail` or `4*K*C*3*N` for `frames` |
 | Files on disk | Grows with duration | Still grows with duration |
 
 The tensor iterator excludes caller-owned input storage. Keeping its yielded
@@ -49,18 +49,40 @@ backpressure; sequential jobs can reuse one loaded model.
    Run the unmodified model and `ratio_masks`, then discard padded output frames.
    High-frequency `zeros`/`average` extension and complex mixture phase are unchanged.
 4. For this block only, iRFFT, multiply by the same Hann window and overlap-add
-   with `F.fold`. Add the previous block's unfinished `N-H` samples to its beginning.
-   Emit the first `A*H` samples, retaining a cloned tail of `N-H` samples.
+   with `F.fold`. Use the selected overlap-add policy for the first `N-H`
+   samples, then emit the first `A*H` samples. Only a non-final block needs
+   to retain state.
 5. Intersect emitted positions with padded coordinates `[N,N+L)`, multiply by
    the existing **2/3 gain**, and send float32 stereo chunks to CPU/the file writer.
    Do **not** replace this with `torch.istft` or per-block window normalization.
    The final carried tail lies outside the original crop and is discarded.
 
-The accumulation groups at block boundaries differ from one global `fold`;
-float32 roundoff is expected, not bit-identical output. The model context does
-not change. For official geometry, reads are at most 527,360 samples/channel,
-emitted blocks at most 524,288, and carry is 3,072 samples/channel/stem. This is
-roughly a 12-second network window, not a realtime low-latency design.
+## Overlap-add policies
+
+For official geometry, reads are at most 527,360 samples/channel and emitted
+blocks at most 524,288. The network sees the same roughly 12-second window in
+both modes. This option works independently of the FFT batch policy.
+
+* **`tail` (default)** adds the previous block's unfinished `N-H` samples to
+  the new block. Summing each side separately can change FP32 rounding.
+* **`frames`** keeps the last three windowed iRFFT frames. Since `N=4H`, only
+  frames starting at `-3H`, `-2H` and `-H` extend past the join. Fold these
+  alongside the first three new frames (or fewer on a short final block).
+  Replace the first `3H` samples with slice `[3H,6H)` of that small fold.
+  This reproduces the joint accumulation on the CPU cases below without a
+  second full block, extra model calls or extra FFTs. Full-file bitwise parity
+  also depends on the upstream frames and backend's addition order.
+
+For five stereo stems at FP32, the state held **between** blocks grows from
+120 KiB to 480 KiB. The temporary concatenation contains at most six columns
+(960 KiB) and its fold at most nine hops (360 KiB). These payloads exclude
+allocator effects, the current block, model and operator workspaces. They do
+not measure peak memory. The GPU benchmarks below used the default `tail`.
+
+[Open the synthetic CPU study](results/frame-history-20261228/overlap-add.html)
+locally or run `uv run --no-sync python scripts/benchmark_frame_history.py`.
+The script compares seeded, Hann-windowed FP32 noise against one CPU fold and
+checks retained tensor storage separately. It uses no audio or weights.
 
 ## Usage
 
@@ -70,7 +92,10 @@ uv run --no-sync spleeterpt separate input-44100.wav --model 4stems \
   --bounded-memory --output outputs/job-001 --device cpu
 ```
 
-CUDA: sync with `--no-default-groups --group cu128` and select `--device cuda`.
+Add `--overlap-add frames` to this command to opt in. In Python, pass
+`overlap_add="frames"` to either function below.
+
+For CUDA, sync with `--no-default-groups --group cu128` and select `--device cuda`.
 Local checkpoints, including advanced 5-stem experiments, work via `--checkpoint`.
 Never change a checkpoint's segment geometry to save memory: that changes model context.
 

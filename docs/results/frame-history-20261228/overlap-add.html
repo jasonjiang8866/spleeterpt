@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>三帧历史与分块合成 · SpleeterPT</title>
+<style>
+:root{--ink:#122e35;--soft:#46616a;--bg:#f5f4ee;--paper:#fffefa;--teal:#056858;--orange:#a4421b;--line:#d9ded7;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.74 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1050px;padding:26px 38px 38px;margin:auto}
+header,footer,.pair,.stats,.row,nav{display:flex;align-items:center;gap:16px;justify-content:space-between}
+header,footer{font:600 12px/1.6 var(--mono);letter-spacing:.06em;color:var(--soft)}
+header{margin:0 0 22px}
+header strong{font-size:16px;color:var(--ink);letter-spacing:0}
+header i{display:inline-block;background:var(--teal);width:5px;height:17px;vertical-align:middle;box-shadow:8px -4px #309684,16px 3px #e58450;margin-right:24px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(31px,4.5vw,52px);font-weight:790;letter-spacing:-.038em;line-height:1.28;margin:10px 0 15px}
+h2{font-size:25px;line-height:1.35;letter-spacing:-.025em;margin:5px 0 12px}
+h3{font-size:17px;margin-bottom:6px}
+p{color:var(--soft)}
+p+p{margin-top:12px}
+code,pre,.num,td,.tag,small{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.93em}
+.hero{padding:34px 38px 27px;background:#102f37;color:#f5f5eb;border-radius:20px}
+.hero p{color:#d3e1de;max-width:780px;font-size:16px}
+.hero .tag,.stats b{color:#8ae2c9}
+.tag,small{font-size:12px;font-weight:700;line-height:1.6;letter-spacing:.08em;color:var(--teal)}
+.stats{margin-top:25px;align-items:stretch;border-top:1px solid #3b5559;padding-top:21px}
+.stats div{flex:1;font-size:14px;color:#dae5e2;line-height:1.45}
+.stats b{display:block;font:600 33px/1.2 var(--mono);letter-spacing:-.04em;margin-bottom:5px}
+.stats div:first-child b{color:#ffb78a}
+section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 30px;margin-top:18px}
+.pair{align-items:flex-start;gap:30px}
+.pair>*{flex:1;min-width:0}
+.pair>figure{flex:1.1}
+.tag{display:block}
+.row{gap:8px}
+.note,figcaption{font-size:14px;color:var(--soft);margin-top:12px}
+.good{color:var(--teal);font-weight:700}
+.warn{color:var(--orange);font-weight:700}
+.table{margin:15px 0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid #e2e5df;line-height:1.5}
+th{font-weight:620;font-size:14px;background:#eef1eb}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}
+tr:nth-child(even) td{background:#faf9f3}
+summary{color:var(--teal);cursor:pointer;font-weight:700;font-size:15px}
+summary:focus-visible,nav a:focus-visible{outline:3px solid #f4a373;outline-offset:3px}
+details p{margin-top:10px;font-size:15px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;background:#edf2ec;border-radius:9px;padding:13px 15px;margin:12px 0;font-size:14px}
+footer{margin-top:20px}
+.mark{margin-top:14px;background:#eef5ef;border-left:4px solid #248576;border-radius:0 10px 10px 0;color:#19524e;padding:13px 15px;font-size:15px}
+.chart{padding:15px 18px;background:#f2f3ed;border-radius:12px}
+.rail{height:10px;background:#dce5df;border-radius:4px;overflow:hidden;margin:5px 0 13px}
+.rail>i{display:block;height:100%;background:#147461}
+.rail .amber{background:#ce7042}
+.toggle{position:absolute;height:1px;width:1px;opacity:0}
+nav{gap:4px;background:#e1e9e4;padding:4px;border-radius:11px;margin-bottom:12px}
+nav label{flex:1;cursor:pointer;text-align:center;font-weight:650;color:var(--soft);font-size:14px;border-radius:8px;padding:6px 2px}
+#tail:checked~nav [for=tail],#frames:checked~nav [for=frames]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #002d3918}
+#tail:focus-visible~nav [for=tail],#frames:focus-visible~nav [for=frames]{outline:3px solid #da7e47}
+#tail:checked~.new,#frames:checked~.old{display:none}
+.grid{position:relative;padding:6px 0;background:linear-gradient(90deg,transparent 33.32%,#d8e6de 33.32%,#d8e6de 66.66%,transparent 66.66%)}
+.grid i{display:block;line-height:20px;font:600 12px/20px var(--mono);padding-left:8px;border-radius:4px;background:#08705e;width:44.444%;color:white;margin:3px 0}
+.grid i.past{background:#ad4f23}
+.axis{display:flex;text-align:center;font:12px/1.6 var(--mono);margin-top:6px}
+.axis span{flex:1}
+@media(max-width:730px){
+ main{padding:18px 12px}
+ header,footer{font-size:10px;gap:8px;letter-spacing:0}
+ header{margin-bottom:14px}
+ header strong{font-size:14px}
+ .hero,section{border-radius:15px;padding:21px 17px}
+ .hero p,body{font-size:15px}
+ .stats{gap:10px;flex-wrap:wrap}
+ .stats div{font-size:12px;min-width:70px}
+ .stats b{font-size:clamp(17px,4.9vw,25px)}
+ .pair{display:block}
+ .pair>*+*{margin-top:18px}
+ .chart{padding:12px 10px}
+ th,td{padding:8px 4px;font-size:12px}
+ h2{font-size:22px}
+ .tag,small{font-size:11px}
+ pre{font-size:12px}
+ .note,figcaption{font-size:13px}
+}
+@media print{body{background:white}section,.hero{break-inside:avoid}main{padding:0}.hero,nav,.grid,.rail{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><strong><i></i>SpleeterPT</strong><span>CPU STUDY / 2026.12.28</span></header>
+<div class="hero">
+<span class="tag">OVERLAP-ADD　 /　 合成噪声实验</span>
+<h1>保留三帧，消除接缝处的舍入差异</h1>
+<p>给两种分块算法相同的加窗噪声，逐位对照一次性折叠的结果。在这 7 组 CPU 测试中，三帧历史让全部 52,787,200 个 FP32 数值与对照一致。</p>
+<div class="stats">
+<div><b>54,734</b>默认模式的差异数</div>
+<div><b>0</b>三帧模式的差异数</div>
+<div><b>+360 KiB</b>五轨立体声的额外常驻缓存</div>
+</div>
+</div>
+<section class="pair">
+<div>
+<span class="tag">01　/　计算顺序</span>
+<h2>为什么三帧就够了？</h2>
+<p>一个合成帧覆盖 4 个步长，相邻两帧错开 1 个步长。跨过分块边界的旧帧恰好有 3 个。更早的帧已经结束。</p>
+<p>默认算法先分别求和，再把两边的结果相加。FP32 每次加法都可能舍入，改变括号位置就可能改变低位。</p>
+<p class="mark">保留原始的加窗帧，在交界处另做一次最多 6 帧的折叠，只替换新块开头的 3,072 个样本。无需重跑网络或 FFT。</p>
+</div>
+<figure class="chart">
+<input type="radio" class="toggle" name="policy" id="tail">
+<input type="radio" class="toggle" name="policy" id="frames" checked>
+<nav aria-label="选择拼接方式"><label for="tail">默认尾波形</label><label for="frames">三帧历史</label></nav>
+<div class="grid" role="img" aria-label="三帧旧数据与三帧新数据各自覆盖四个步长，中央三个步长为交接区">
+<i class="past">−3</i><i class="past" style="margin-left:11.111%">−2</i><i class="past" style="margin-left:22.222%">−1</i>
+<i style="margin-left:33.333%">0</i><i style="margin-left:44.444%">+1</i><i style="margin-left:55.555%">+2</i>
+</div>
+<div class="axis"><span>−3H → 0</span><span>0 → 3H</span><span>3H → 6H</span></div>
+<figcaption class="new"><b class="good">共同折叠</b>　橙色旧帧与绿色新帧一起累加，只取浅色背景中的交接区。若新块只有 1 或 2 帧，就只用实际帧。</figcaption>
+<figcaption class="old"><b class="warn">分别累加</b>　橙色三帧先合并为尾波形，再加入绿色新帧的折叠结果。交接区相同，浮点加法顺序可能不同。</figcaption>
+</figure>
+</section>
+<section>
+<span class="tag">02　/　逐位比较</span>
+<h2>单块没有差异，跨块才出现差异</h2>
+<p>每块 512 帧。两种算法只在接缝处给出不同结果。表中统计的是二进制位型有差异的标量个数，每个声道分别计数。偏差的可听程度和模型质量需要其他测试。</p>
+<div class="table">
+<table aria-label="每种帧数的 CPU 单次折叠对照">
+<thead><tr><th>输入帧数</th><th>对照标量数</th><th>尾波形差异</th><th>三帧差异</th></tr></thead>
+<tbody>
+<tr><td>512</td><td>5,242,880</td><td class="warn">0</td><td class="good">0</td></tr>
+<tr><td>513</td><td>5,253,120</td><td class="warn">4,282</td><td class="good">0</td></tr>
+<tr><td>514</td><td>5,263,360</td><td class="warn">7,668</td><td class="good">0</td></tr>
+<tr><td>515</td><td>5,273,600</td><td class="warn">7,767</td><td class="good">0</td></tr>
+<tr><td>540</td><td>5,529,600</td><td class="warn">7,783</td><td class="good">0</td></tr>
+<tr><td>1,024</td><td>10,485,760</td><td class="warn">7,614</td><td class="good">0</td></tr>
+<tr><td>1,537</td><td>15,738,880</td><td class="warn">19,620</td><td class="good">0</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">PyTorch 2.8.0 CPU · 2 线程 · 随机种子 20261228 · 5 轨 × 2 声道 · 每帧 4,096 点 · 步长 H = 1,024。在裁剪和增益之前，每块含 A 帧，比较其前 A × H 个输出位置。汇总值包含所有测试用例。</p>
+</section>
+<section class="pair">
+<div>
+<span class="tag">03　/　内存边界</span>
+<h2>处理 51 块，保留量仍为 480 KiB</h2>
+<p>重复输入同一块噪声，逐块释放输出。分别处理 2、6 和 51 块，直接读取跨块张量的底层存储大小。最后一块不保留历史。</p>
+</div>
+<figure class="chart">
+<div class="row"><b>默认尾波形</b><code>120 KiB</code></div><div class="rail"><i class="amber" style="width:25%"></i></div>
+<div class="row"><b>三帧历史</b><code>480 KiB</code></div><div class="rail"><i style="width:100%"></i></div>
+<figcaption>临时拼接张量至多 960 KiB，小规模折叠结果至多 360 KiB。图中只计跨块保留量，整机内存和显存峰值未测。</figcaption>
+</figure>
+</section>
+<section>
+<span class="tag">04　/　复现</span>
+<h2>把拼接误差与模型误差分开看</h2>
+<p>这里直接生成加窗 FP32 噪声，不加载音频或模型。固定输入可以单独检验累加顺序。实际分离还会受到 FFT、网络计算和设备后端的影响，CUDA 与五轨发布验收仍需另做。</p>
+<pre>uv run --no-sync python scripts/benchmark_frame_history.py</pre>
+<details><summary>如何在文件推理中启用</summary>
+<p>在已经配置好的环境中，给分块命令加上第二个选项。省略它会继续使用默认尾波形。</p>
+<pre>--bounded-memory --overlap-add frames</pre>
+<p>调用 Python 的 <code>separate_file</code> 或 <code>separate_iter</code> 时传入 <code>overlap_add="frames"</code>。</p>
+</details>
+</section>
+<footer><span>SPLEETERPT / SYNTHESIS</span><span>SYNTHETIC ONLY</span></footer>
+</main>
+</body>
+</html>
