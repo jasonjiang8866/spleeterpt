@@ -1,0 +1,105 @@
+name: Private five-stem CUDA precision pair
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_paid:
+        description: 'One 4090 <= $0.90/h then one Blackwell MIG 24 GB <= $0.69/h. 60 min each, $3 total including transfer and cleanup. No retries.'
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  pair:
+    if: >-
+      github.repository == 'jasonjiang8866/spleeterpt' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == '1' && inputs.confirm_paid
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    concurrency:
+      group: runpod-spleeterpt-smoke
+      cancel-in-progress: false
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+        with:
+          version: '0.13.4'
+          enable-cache: false
+      - name: Test lifecycle and calibration checks without secrets
+        run: |
+          python -m unittest discover -s runpod -p 'test_*.py'
+          uv sync --locked --group dev
+          .venv/bin/python -m pytest -q tests/test_cuda_precision_policy.py tests/test_compare_cuda_precision.py tests/test_study_cuda_precision.py
+      - name: Verify private inputs before any provider call
+        env:
+          SPT_PRECISION_INPUT_URL: ${{ secrets.SPT_PRECISION_INPUT_URL }}
+        run: python runpod/precision_transfer.py stage
+      - name: Check both quotes, existing volume and pair budget
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          SPT_TARGETS: pair
+        run: python runpod/paired_control.py
+      - name: Measure 4090 once and confirm deletion
+        id: lease4090
+        env:
+          SPT_PRECISION_PAIR: 'true'
+          SPT_BENCHMARK_PROFILE: paired
+          SPT_PAIRED_TARGET: '4090'
+          SPT_PAIR_BOTH: 'true'
+          SPT_CONFIRM_BENCHMARK: ${{ inputs.confirm_paid }}
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          umask 077
+          .venv/bin/python runpod/benchmark_control.py
+      - name: Final ownership-scoped cleanup for 4090
+        if: always() && steps.lease4090.outcome != 'skipped' && steps.lease4090.outcome != ''
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python runpod/control.py cleanup
+      - name: Measure blackwell once and confirm deletion
+        id: leaseblackwell
+        env:
+          SPT_PRECISION_PAIR: 'true'
+          SPT_BENCHMARK_PROFILE: paired
+          SPT_PAIRED_TARGET: 'blackwell'
+          SPT_PAIR_BOTH: 'true'
+          SPT_CONFIRM_BENCHMARK: ${{ inputs.confirm_paid }}
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          umask 077
+          .venv/bin/python runpod/benchmark_control.py
+      - name: Final ownership-scoped cleanup for blackwell
+        if: always() && steps.leaseblackwell.outcome != 'skipped' && steps.leaseblackwell.outcome != ''
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python runpod/control.py cleanup
+      - name: Revalidate both reports and write aggregate fields only
+        run: |
+          umask 077
+          .venv/bin/python scripts/compare_cuda_precision.py \
+            "$RUNNER_TEMP/paired-4090/measurement.json" \
+            "$RUNNER_TEMP/paired-blackwell/measurement.json" \
+            --output "$RUNNER_TEMP/cuda-summary.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cuda-precision-${{ github.run_id }}
+          path: ${{ runner.temp }}/cuda-summary.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Remove private inputs and receipts even on failure
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/precision.bundle"
+          rm -f "$RUNNER_TEMP"/paired-{4090,blackwell}/{measurement,provision}.json
