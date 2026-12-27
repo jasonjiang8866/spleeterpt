@@ -55,7 +55,7 @@ class RelayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             transfer.prepare()
 
-    def run_device(self, api, *, bad=False, fail_at=None):
+    def run_device(self, api, *, bad=False, fail_at=None, signal="untrusted-secret"):
         first = api.gpu == ADA
         target = "4090" if first else "blackwell"
         result = {
@@ -74,7 +74,7 @@ class RelayTests(unittest.TestCase):
                 {
                     "status": "failed",
                     "precision_stage": fail_at,
-                    "precision_signal": "untrusted-secret",
+                    "precision_signal": signal,
                     "log_tail": "untrusted-secret",
                 }
             )
@@ -116,6 +116,7 @@ class RelayTests(unittest.TestCase):
         for field in ("measurement_verified", "relay_transfer_confirmed", "cleanup_confirmed"):
             self.assertIs(meta[field], True)
         payload = api.calls[0][2]["env"]
+        self.assertNotIn("RUNPOD_API_KEY", payload)
         self.assertNotIn(
             self.key.read_text(), log.getvalue() + json.dumps(payload) + path.read_text()
         )
@@ -150,6 +151,22 @@ class RelayTests(unittest.TestCase):
         self.assertNotIn("Ready for the private", result)
         self.assertNotIn("warning", result)
         self.assertIn("before the encrypted object", result)
+
+    def test_environment_rejection_has_bounded_signal_and_confirms_cleanup(self):
+        first = Fake(gpu=ADA)
+        with self.assertRaisesRegex(RuntimeError, "worker stopped"):
+            self.run_device(first, fail_at="check-environment", signal="env-pod")
+        self.probe.assert_not_called()
+        self.upload.assert_not_called()
+        self.assertEqual([x[1] for x in first.calls], ["POST", "GET", "DELETE"])
+        self.assertFalse(first.items)
+        with redirect_stdout(self.log):
+            relay.summarize()
+        text = self.log.getvalue()
+        self.assertIn("failed at check-environment (signal env-pod)", text)
+        self.assertIn("deletion confirmed True", text)
+        self.assertNotIn("untrusted-secret", text)
+        self.assertNotIn("Ready for the private", text)
 
     def test_blackwell_boot_failure_preserves_pending_cleanup_warning(self):
         self.run_device(Fake(gpu=ADA))

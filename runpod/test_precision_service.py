@@ -6,11 +6,13 @@ import json
 import os
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 import precision_status as status
+import precision_worker
 import worker
 from gpu_profile import ADA, MIG24
 
@@ -31,6 +33,8 @@ ENV = {
     "SPT_EXPERIMENT": "678-1",
     "SPT_COMMIT": "e" * 40,
     "SPT_GPU_ID": ADA,
+    "RUNPOD_POD_ID": "synthetic-pod",
+    "SPT_GLOBAL_VOLUME_ID": "synthetic-volume",
 }
 
 
@@ -78,7 +82,7 @@ class RelayServiceTests(unittest.TestCase):
             client.close()
 
     def test_no_private_traffic_until_subprocess_waits_for_input(self):
-        for phase in status.BOOT[:-1]:
+        for phase in (status.PREFLIGHT, *status.BOOT[:-1]):
             with patch.dict(worker.RESULT, precision_boot=phase):
                 self.request("/ready-upload", 409)
                 self.request("/restore", 409, TICKET, PAYLOAD)
@@ -113,7 +117,7 @@ class RelayServiceTests(unittest.TestCase):
             return Mock(wait=lambda **kwargs: 1 if failed else 0)
 
         with (
-            patch.dict(os.environ, SPT_EXPIRY="3000000000"),
+            patch.dict(os.environ, SPT_EXPIRY=str(int(time.time()) + 3500)),
             patch.object(worker, "Path", side_effect=lambda n: self.root / Path(n).name),
             patch.object(worker.subprocess, "Popen", side_effect=spawn),
         ):
@@ -198,10 +202,87 @@ class RelayServiceTests(unittest.TestCase):
             self.request("/restore", 409, TICKET, PAYLOAD)
         self.assertFalse(self.slot.exists())
 
+    def test_platform_key_is_stripped_at_every_command_on_both_roles(self):
+        (self.root / "precision.stage").unlink()
+        for gpu, target in ((ADA, "4090"), (MIG24, "blackwell")):
+            env = {
+                **ENV,
+                "SPT_GPU_ID": gpu,
+                "SPT_EXPIRY": str(int(time.time()) + 3500),
+                "SPT_RESULT_TOKEN": CONTROL,
+                "RUNPOD_API_KEY": "synthetic-pod-only",
+            }
+            if gpu == MIG24:
+                env["SPT_RELAY_IDENTITY_SHA256"] = sha(IDENTITY)
+            (self.root / "report.json").write_text("{}")
+            with (
+                self.subTest(target=target),
+                patch.dict(os.environ, env, clear=True),
+                patch.object(worker, "Path", side_effect=lambda n: self.root / Path(n).name),
+                patch.object(
+                    worker.subprocess, "Popen", return_value=Mock(wait=lambda **_: 0)
+                ) as spawn,
+            ):
+                worker.run()
+                self.assertEqual(spawn.call_count, len(status.BOOT))
+                for call in spawn.call_args_list:
+                    child = call.kwargs["env"]
+                    self.assertNotIn("RUNPOD_API_KEY", child)
+                    self.assertNotIn("SPT_RESULT_TOKEN", child)
+                    self.assertEqual(child["RUNPOD_POD_ID"], env["RUNPOD_POD_ID"])
+                    self.assertEqual(precision_worker.environment(child)[0], target)
+                self.assertIn("runpod/precision_worker.py", spawn.call_args.args[0])
+                result = self.request("/result", 200, CONTROL)
+                self.assertEqual(result["status"], "passed")
+                self.assertNotIn("synthetic-pod-only", json.dumps(result))
+                self.assertNotIn("log_tail", result)
+
+    def test_invalid_preflight_never_starts_installers_or_accepts_uploads(self):
+        (self.root / "precision.stage").unlink()
+        (self.root / "report.json").write_text('{"stale":"never relay"}')
+        for field, bad, signal in (
+            ("RUNPOD_POD_ID", "private/bad-id", "env-pod"),
+            ("SPT_GLOBAL_VOLUME_ID", "private/bad-volume", "env-volume"),
+            ("SPT_EXPIRY", "private-invalid", "env-lease"),
+            ("SPT_EXPIRY", str(int(time.time()) + 120), "env-timeout"),
+        ):
+            env = {**ENV, "SPT_EXPIRY": str(int(time.time()) + 3500), field: bad}
+            with (
+                self.subTest(signal=signal),
+                patch.dict(os.environ, env, clear=True),
+                patch.object(worker, "Path", side_effect=lambda n: self.root / Path(n).name),
+                patch.object(worker.subprocess, "Popen") as spawn,
+            ):
+                worker.run()
+                spawn.assert_not_called()
+                result = self.request("/result", 200, CONTROL)
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual(result["precision_stage"], status.PREFLIGHT)
+                self.assertEqual(result["precision_signal"], signal)
+                self.assertNotIn(bad, json.dumps(result))
+                self.assertNotIn("log_tail", result)
+                self.assertNotIn("report", result)
+                self.request("/ready-upload", 409)
+                self.request("/restore", 409, TICKET, PAYLOAD)
+                self.assertFalse(self.slot.exists())
+
+    def test_preflight_does_not_forward_arbitrary_errors(self):
+        (self.root / "precision.stage").unlink()
+        with (
+            patch.object(worker, "Path", side_effect=lambda n: self.root / Path(n).name),
+            patch.object(precision_worker, "environment", side_effect=ValueError(TICKET)),
+            patch.object(worker.subprocess, "Popen") as spawn,
+        ):
+            worker.run()
+            spawn.assert_not_called()
+            result = self.request("/result", 200, CONTROL)
+            self.assertEqual(result["precision_signal"], "unknown")
+            self.assertEqual(result["precision_stage"], status.PREFLIGHT)
+
     def test_dependency_is_relay_only(self):
         (self.root / "precision.stage").unlink()
         for relay in (True, False):
-            env = {**ENV, "SPT_EXPIRY": "3000000000"}
+            env = {**ENV, "SPT_EXPIRY": str(int(time.time()) + 3500)}
             if not relay:
                 del env["SPT_RELAY_COMMITMENT"]
             root = self.slot.parent

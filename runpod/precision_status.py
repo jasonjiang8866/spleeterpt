@@ -2,6 +2,7 @@
 
 # The service owns the boot stages. Only the actual study subprocess may signal
 # readiness, after it has checked its environment, mount, CUDA runtime and fixtures.
+PREFLIGHT = "check-environment"
 BOOT = ("install-uv", "create-venv", "install-torch", "install-study", "check-deps", "start-study")
 READY = "await-input"
 STUDY = (
@@ -18,7 +19,7 @@ STUDY = (
     "verify-report",
     "publish",
 )
-STAGES = frozenset((*BOOT, *STUDY, "starting", "unknown"))
+STAGES = frozenset((*BOOT, *STUDY, PREFLIGHT, "starting", "unknown"))
 CONFLICTS = frozenset(("worker-stopped", "not-ready", "slot-closed", "bad-length", "wrong-offset"))
 
 
@@ -40,7 +41,7 @@ def mark(root, value):
 def current(root, result):
     boot = stage(result.get("precision_boot", "starting"))
     if boot != "start-study":
-        return boot if boot in BOOT or boot == "starting" else "unknown"
+        return boot if boot in BOOT or boot in {"starting", PREFLIGHT} else "unknown"
     try:
         with (root / "precision.stage").open("rb") as f:
             value = f.read(40).decode("ascii")
@@ -75,5 +76,22 @@ def classify(log):
     return "unknown"
 
 
+FAILURE_SIGNALS = frozenset(
+    {
+        *SIGNALS,
+        "env-credentials",
+        "env-profile",
+        "env-numerics",
+        "env-gpu",
+        "env-revision",
+        "env-experiment",
+        "env-pod",
+        "env-volume",
+        "env-lease",
+        "env-timeout",
+    }
+)
+
+
 def failure(value):
-    return value if isinstance(value, str) and value in SIGNALS else "unknown"
+    return value if isinstance(value, str) and value in FAILURE_SIGNALS else "unknown"

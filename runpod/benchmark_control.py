@@ -207,7 +207,10 @@ def launch(api):
         "ports": ["8888/http"],
         "entrypoint": ["/bin/bash", "-lc"],
         "cmd": [
-            "set -eu; mkdir -p /workspace; cd /workspace; git clone https://github.com/"
+            "set -eu; "
+            # RunPod adds a Pod-scoped key independently of the controller payload.
+            + ("unset RUNPOD_API_KEY; " if precision_pair else "")
+            + "mkdir -p /workspace; cd /workspace; git clone https://github.com/"
             + repo
             + ".git source; cd source; git checkout --detach "
             + sha

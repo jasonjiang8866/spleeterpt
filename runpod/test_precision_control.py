@@ -89,6 +89,8 @@ class PrecisionControllerTests(unittest.TestCase):
         self.assertIs(meta["cleanup_confirmed"], True)
         self.assertIs(meta["reference_delivered"], True)
         if precision:
+            command = payload["cmd"][0]
+            self.assertLess(command.index("unset RUNPOD_API_KEY;"), command.index("git clone"))
             self.assertEqual(payload["env"]["SPT_PRECISION_PAIR"], "true")
             self.assertIs(meta["measurement_verified"], True)
             self.assertNotIn("private_export_verified", meta)
@@ -105,6 +107,7 @@ class PrecisionControllerTests(unittest.TestCase):
             self.assertEqual(trace.retrieve.call_args.args[:2], (outcome, receipt))
             self.assertEqual(trace.retrieve.call_args.args[3], "456-1")
         else:
+            self.assertNotIn("unset RUNPOD_API_KEY;", payload["cmd"][0])
             self.assertNotIn("SPT_PRECISION_PAIR", payload["env"])
             self.assertIs(meta["private_export_verified"], True)
             self.assertNotIn("measurement_verified", meta)
@@ -183,6 +186,7 @@ class PrecisionWorkerTests(unittest.TestCase):
                 "SPT_PRECISION_PAIR": switch,
                 "SPT_EXPIRY": "3000000000",
                 "SPT_RESULT_TOKEN": "example",
+                "RUNPOD_API_KEY": "synthetic-pod-key",
             }
             with (
                 self.subTest(switch=switch),
@@ -200,6 +204,7 @@ class PrecisionWorkerTests(unittest.TestCase):
                 self.assertIn("runpod/" + script + ".py", process.call_args.args[0])
                 self.assertTrue(any(".[verify]" in c.args[0] for c in process.call_args_list))
                 for c in process.call_args_list:
+                    self.assertNotIn("RUNPOD_API_KEY", c.kwargs["env"])
                     self.assertNotIn("SPT_RESULT_TOKEN", c.kwargs["env"])
                     self.assertEqual(c.kwargs["env"]["TF_ENABLE_ONEDNN_OPTS"], "0")
 
