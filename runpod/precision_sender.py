@@ -143,6 +143,8 @@ def main(argv=None):
                 experiment=args.experiment,
                 commit=args.commit,
             )
+    except transfer.UploadRejected as error:
+        raise SystemExit(str(error)) from None
     except Exception as error:  # noqa: BLE001 -- never echo paths, endpoints or credentials
         raise SystemExit(f"Private {args.action} failed ({type(error).__name__})") from None
 

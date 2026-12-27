@@ -55,7 +55,7 @@ class RelayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             transfer.prepare()
 
-    def run_device(self, api, *, bad=False):
+    def run_device(self, api, *, bad=False, fail_at=None):
         first = api.gpu == ADA
         target = "4090" if first else "blackwell"
         result = {
@@ -68,11 +68,22 @@ class RelayTests(unittest.TestCase):
                 }
             },
         }
-        replies = [{"status": "running"}]
+        replies = [{"status": "running", "precision_stage": "install-torch"}]
+        if fail_at:
+            replies.append(
+                {
+                    "status": "failed",
+                    "precision_stage": fail_at,
+                    "precision_signal": "untrusted-secret",
+                    "log_tail": "untrusted-secret",
+                }
+            )
+        replies.append({"status": "running", "precision_stage": "await-input"})
         if first:
             replies.append({"status": "running", "precision_uploaded": True})
         replies.append(result)
         log = io.StringIO()
+        self.log = log
         with (
             patch.dict(os.environ, SPT_PAIRED_TARGET=target),
             patch.object(controller, "ensure_global", return_value={"id": "volume"}),
@@ -87,10 +98,17 @@ class RelayTests(unittest.TestCase):
             patch("precision_transfer.retrieve") as verify,
             redirect_stdout(log),
         ):
+            self.probe = probe
+            self.upload = upload
             controller.launch(api)
         self.assertEqual(api.items, [])
         self.assertEqual([c[1] for c in api.calls], ["POST", "GET", "DELETE"])
         probe.assert_called_once()
+        if first:
+            self.assertLess(
+                log.getvalue().index("Precision stage: await-input"),
+                log.getvalue().index("Ready for the private calibration upload"),
+            )
         verify.assert_called_once()
         legacy.assert_not_called()
         path = self.root / ("paired-" + target) / "provision.json"
@@ -115,6 +133,36 @@ class RelayTests(unittest.TestCase):
             self.assertNotIn("SPT_RELAY_RECIPIENT", payload)
             self.assertEqual(payload["SPT_RELAY_CIPHERTEXT_SHA256"], "c" * 64)
         return path
+
+    def test_no_handoff_before_preparation_and_no_false_cleanup_claim(self):
+        first = Fake(gpu=ADA)
+        with self.assertRaisesRegex(RuntimeError, "worker stopped"):
+            self.run_device(first, fail_at="cuda")
+        self.probe.assert_not_called()
+        self.upload.assert_not_called()
+        self.assertEqual([x[1] for x in first.calls], ["POST", "GET", "DELETE"])
+        self.assertFalse(first.items)
+        with redirect_stdout(self.log):
+            relay.summarize()
+        result = self.log.getvalue()
+        self.assertIn("failed at cuda", result)
+        self.assertNotIn("untrusted-secret", result)
+        self.assertNotIn("Ready for the private", result)
+        self.assertNotIn("warning", result)
+        self.assertIn("before the encrypted object", result)
+
+    def test_blackwell_boot_failure_preserves_pending_cleanup_warning(self):
+        self.run_device(Fake(gpu=ADA))
+        second = Fake(gpu=MIG24)
+        with self.assertRaisesRegex(RuntimeError, "worker stopped"):
+            self.run_device(second, fail_at="untrusted-secret")
+        self.probe.assert_not_called()
+        self.upload.assert_not_called()
+        with redirect_stdout(self.log):
+            relay.summarize()
+        self.assertIn("warning", self.log.getvalue())
+        self.assertNotIn("untrusted-secret", self.log.getvalue())
+        self.assertIn("failed at unknown", self.log.getvalue())
 
     def test_pair_is_bound_to_one_verified_receipt(self):
         receipt = self.run_device(Fake(gpu=ADA))

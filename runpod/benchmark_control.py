@@ -141,6 +141,7 @@ def launch(api):
     experiment = run + "-" + attempt
     if relay:
         import precision_relay
+        import precision_status
 
         relay_env, relay_meta = precision_relay.provision(target, reference, experiment)
     output.mkdir(mode=0o700, exist_ok=not paired)
@@ -291,23 +292,38 @@ def launch(api):
             except RuntimeError:
                 time.sleep(15)
                 continue
-            if relay and not delivered and result.get("status") in {"running", "passed"}:
+            if relay:
+                phase = precision_status.stage(result.get("precision_stage"))
+                if phase != last_phase:
+                    last_phase = meta["last_precision_stage"] = phase
+                    print("Precision stage:", phase, flush=True)
+                    save()
+                if result.get("status") == "failed":
+                    signal_name = precision_status.failure(result.get("precision_signal"))
+                    meta.update(relay_failed_at=phase, relay_failure_signal=signal_name)
+                    print(f"Precision worker failed at {phase} (signal {signal_name})", flush=True)
+                    raise RuntimeError("Precision worker stopped")
+                if result.get("status") not in {"running", "passed"}:
+                    raise RuntimeError("Unexpected precision worker state")
+            if relay and not delivered:
+                uploaded = target == "4090" and result.get("precision_uploaded") is True
+                if not uploaded:
+                    if result.get("status") != "running":
+                        raise RuntimeError("Worker stopped before a verified transfer")
+                    if phase != precision_status.READY:
+                        time.sleep(5)
+                        continue
                 if not relay_probe:
                     from transfer import probe_transfer
 
                     probe_transfer(url.removesuffix("result") + "checkpoint", token)
                     relay_probe = True
-                    if target == "4090":
+                    if target == "4090" and not uploaded:
                         print("Ready for the private calibration upload", flush=True)
-                if target == "4090":
-                    if result.get("precision_uploaded") is not True:
-                        if result.get("status") != "running":
-                            raise RuntimeError("No verified relay input")
-                        time.sleep(5)
-                        continue
-                else:
-                    if result.get("status") != "running":
-                        raise RuntimeError("Receiver exited before key exchange")
+                if target == "4090" and not uploaded:
+                    time.sleep(5)
+                    continue
+                if target == "blackwell":
                     precision_relay.send_identity(
                         url.removesuffix("result") + "restore",
                         token,
@@ -411,7 +427,8 @@ def launch(api):
 
             phase = result.get("phase")
             if (
-                isinstance(phase, str)
+                not relay
+                and isinstance(phase, str)
                 and phase != last_phase
                 and re.fullmatch(r"benchmark: command \d+/\d+", phase)
             ):

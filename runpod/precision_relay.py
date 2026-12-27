@@ -10,6 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from paired_pcm import ROOT
+from precision_status import stage
 
 COMMITMENT = "SPT_RELAY_COMMITMENT"
 
@@ -154,6 +155,14 @@ def summarize():
         elif first and meta.get("relay_state") == "consumed":
             consumed = digest(meta["relay_ciphertext_sha256"]) == first["relay_ciphertext_sha256"]
     if first and not consumed:
+        failure = stage(first.get("relay_failed_at"))
+        if (
+            failure not in {"publish", "unknown"}
+            and not first.get("relay_state")
+            and not first.get("relay_ciphertext_sha256")
+        ):
+            print("4090 stopped before the encrypted object publication stage.")
+            return
         checksum = first.get("relay_ciphertext_sha256")
         print(
             f"::warning::Unconfirmed object cleanup for spt-precision-{experiment}-{commitment}.age"

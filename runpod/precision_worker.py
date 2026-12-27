@@ -18,6 +18,7 @@ from global_storage import valid_id
 from gpu_profile import ADA, MIG24
 from paired_pcm import ROOT, SIZE, verify_reference
 from paired_pcm import manifest as frozen_manifest
+from precision_status import READY, mark
 from precision_transfer import SNAPSHOT, descriptor
 
 WORKSPACE = Path("/workspace")
@@ -80,6 +81,8 @@ def private_inputs(work, deadline):
     spec = descriptor()
     if slot.is_symlink() or slot.stat().st_size != (74 if receiver else spec["bytes"]):
         raise ValueError("Invalid calibration transfer")
+    if commitment:
+        mark(WORKSPACE, "verify-input")
     raw = slot.read_bytes()
     slot.unlink()
     if receiver:
@@ -160,12 +163,21 @@ def finish(report, path, output, target, frozen, audio, deadline):
 
 def run(output):
     os.umask(0o077)
+
+    def step(name):
+        if os.getenv("SPT_RELAY_COMMITMENT"):
+            mark(WORKSPACE, name)
+
+    step("environment")
     target, deadline = environment()
+    step("snapshot")
     snapshot = snapshot_hash()
+    step("imports")
     sys.path.insert(0, str(ROOT / "scripts"))
     from compare_cuda_precision import validate
     from study_cuda_precision import hardware
 
+    step("cuda")
     runtime, driver = hardware("cuda", target)
 
     def command(*args):
@@ -173,11 +185,17 @@ def run(output):
 
     with tempfile.TemporaryDirectory(dir=WORKSPACE) as tmp:
         work = Path(tmp)
-        frozen, audio = private_inputs(work, deadline)
         weights, upstream, path = work / "weights", work / "upstream", work / "report.json"
+        step("policy-tests")
         command("-m", "pytest", "-q", "tests/test_cuda_precision_policy.py")
+        step("graph")
         graph_sources(upstream, deadline)
+        step("weights")
         command("scripts/prepare_five_stem.py", "--work", weights)
+        # Delay the first private byte (or the receiver key) until setup succeeds.
+        step(READY)
+        frozen, audio = private_inputs(work, deadline)
+        step("measure")
         command(
             "scripts/study_cuda_precision.py",
             weights,
@@ -192,6 +210,7 @@ def run(output):
             "--target",
             target,
         )
+        step("verify-report")
         report = json.loads(path.read_text())
         validate(report, os.environ["SPT_GPU_ID"])
         if (
@@ -207,6 +226,7 @@ def run(output):
             snapshot_sha256=snapshot,
             transfer=descriptor(),
         )
+        step("publish")
         finish(report, path, output, target, frozen, audio, deadline)
 
 
