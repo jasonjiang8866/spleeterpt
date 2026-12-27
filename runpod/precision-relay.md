@@ -1,6 +1,6 @@
 # Private calibration via the existing Global Volume
 
-[4090 startup incident and local replay (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html)
+[Both 4090 attempts, cleanup and local replay (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html)
 
 The [CUDA precision pair](../.github/workflows/runpod-cuda-precision.yml)
 can accept one upload from the operator. The 4090 writes an encrypted object
@@ -16,6 +16,13 @@ The sender uses the system trust store, checks TLS and supports an HTTP CONNECT
 proxy configured through `HTTPS_PROXY`. Do not dispatch if uploads are blocked.
 Make sure live GitHub Actions logs are available. No provider credential is
 needed on the sender.
+
+RunPod [automatically supplies a Pod-scoped key](https://docs.runpod.io/pods/templates/environment-variables)
+under the same environment variable name as the runner's account credential.
+The controller never sends the account key. The precision launcher unsets the
+Pod variable before cloning. The HTTP worker also excludes it and the result
+token from all child environments. Keep the study's independent rejection of
+either credential.
 
 From the checkout, verify the private bundle and prepare a fresh ticket.
 
@@ -35,8 +42,9 @@ workflow inputs, chat or logs. Preparation does not call the provider.
    and paid confirmation. The workflow allows one attempt on each device,
    no fallback, up to 60 minutes each. The approved rates are at most
    $0.90/hour for the 4090 and $0.69/hour for Blackwell MIG 24 GB.
-   This leaves at least $1.41 within $3 for transfer, storage and cleanup.
-   The check is a planning allowance. Provider billing can lag.
+   The pair alone can use $1.59 of $3. Count earlier attempts against any
+   cumulative limit before allowing for transfer, storage and cleanup.
+   Provider billing can lag. The workflow does not meter earlier attempts.
 2. Verify the Actions run ID and full commit SHA on that run. Get the 4090
    Pod ID from the authenticated live job log only. Wait for
    `Ready for the private calibration upload`. Do not trust an endpoint
@@ -62,7 +70,11 @@ a paid job to recover this handoff.
 
 Check the last `Precision stage` printed by the controller. A failure before
 `await-input` is a startup failure. The service rejects uploads during setup
-or after failure. The sender shows the HTTP status, acknowledged byte count
+or after failure. For the relay, `check-environment` validates the child
+configuration before installing dependencies. A fixed `env-*` label identifies
+the rejected check. The study then repeats the check at `environment`. Do not
+dump the Pod environment or relax the credential guard to diagnose a failure.
+The sender shows the HTTP status, acknowledged byte count
 and a fixed conflict category when available. No raw worker output is
 copied into the job log. Missing receipts or an unknown stage do not prove
 the Global Volume is clear.

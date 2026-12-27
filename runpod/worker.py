@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from gpu_profile import ADA, MIG24
-from precision_status import BOOT, CONFLICTS, READY, classify, current
+from precision_status import BOOT, CONFLICTS, PREFLIGHT, READY, classify, current, failure
 
 RESULT = {"status": "running"}
 TOKEN = os.environ.get("SPT_RESULT_TOKEN", "")
@@ -278,10 +278,9 @@ def run():
     global RESULT
     log = Path("/workspace/smoke.log")
     report = Path("/workspace/report.json")
-    # Never pass the response token into training or dependency installation.
-    env = {k: v for k, v in os.environ.items() if k != "SPT_RESULT_TOKEN"}
+    # Installers and studies need neither the result token nor RunPod's Pod key.
+    env = {k: v for k, v in os.environ.items() if k not in {"SPT_RESULT_TOKEN", "RUNPOD_API_KEY"}}
     env["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
-    expiry = int(os.environ["SPT_EXPIRY"])
     boot = "starting"
     try:
         task = os.environ.get("SPT_TASK", "smoke")
@@ -553,6 +552,14 @@ def run():
             len(commands) != len(BOOT) or (RESTORE_FILE.parent / "precision.stage").exists()
         ):
             raise RuntimeError("Invalid precision bootstrap state")
+        if relay:
+            # No dependencies required. Fail before spending time installing Torch.
+            from precision_worker import environment
+
+            boot = PREFLIGHT
+            environment(env)
+            boot = "starting"
+        expiry = int(env["SPT_EXPIRY"])
         with log.open("w") as stream:
             for index, cmd in enumerate(commands):
                 status = {
@@ -576,7 +583,12 @@ def run():
         result = {"status": "passed", "report": json.loads(report.read_text())}
     except Exception as error:  # noqa: BLE001 -- always publish a sanitized failure result
         result = {"status": "failed", "error": type(error).__name__}
-        if report.exists():
+        if boot == PREFLIGHT:
+            code = error.args[0] if error.args else None
+            result["precision_signal"] = (
+                "env-timeout" if isinstance(error, TimeoutError) else failure(code)
+            )
+        elif report.exists():
             result["report"] = json.loads(report.read_text())
     if env.get("SPT_RELAY_COMMITMENT"):
         result["precision_boot"] = boot

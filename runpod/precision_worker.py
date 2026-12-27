@@ -34,26 +34,35 @@ def remaining(deadline):
     return seconds
 
 
-def environment():
-    env = os.environ
+def environment(env=None):
+    """Check the same contract before setup and again inside the study process."""
+    if env is None:
+        env = os.environ
+    if "SPT_RESULT_TOKEN" in env or "RUNPOD_API_KEY" in env:
+        raise ValueError("env-credentials")
     if (
-        env["SPT_TASK"] != "benchmark"
-        or env["SPT_BENCHMARK_PROFILE"] != "paired"
-        or env["SPT_PRECISION_PAIR"] != "true"
-        or env["TF_ENABLE_ONEDNN_OPTS"] != "0"
-        or env["CUBLAS_WORKSPACE_CONFIG"] != ":4096:8"
-        or env["SPT_GPU_ID"] not in TARGETS
-        or not re.fullmatch(r"[0-9a-f]{40}", env["SPT_COMMIT"])
-        or not re.fullmatch(r"[0-9]+-[0-9]+", env["SPT_EXPERIMENT"])
-        or not valid_id(env["RUNPOD_POD_ID"])
-        or not valid_id(env["SPT_GLOBAL_VOLUME_ID"])
-        or "SPT_RESULT_TOKEN" in env
-        or "RUNPOD_API_KEY" in env
+        env.get("SPT_TASK") != "benchmark"
+        or env.get("SPT_BENCHMARK_PROFILE") != "paired"
+        or env.get("SPT_PRECISION_PAIR") != "true"
     ):
-        raise ValueError("Unexpected CUDA study environment")
+        raise ValueError("env-profile")
+    if env.get("TF_ENABLE_ONEDNN_OPTS") != "0" or env.get("CUBLAS_WORKSPACE_CONFIG") != ":4096:8":
+        raise ValueError("env-numerics")
+    if env.get("SPT_GPU_ID") not in TARGETS:
+        raise ValueError("env-gpu")
+    if not re.fullmatch(r"[0-9a-f]{40}", env.get("SPT_COMMIT", "")):
+        raise ValueError("env-revision")
+    if not re.fullmatch(r"[0-9]+-[0-9]+", env.get("SPT_EXPERIMENT", "")):
+        raise ValueError("env-experiment")
+    if not valid_id(env.get("RUNPOD_POD_ID")):
+        raise ValueError("env-pod")
+    if not valid_id(env.get("SPT_GLOBAL_VOLUME_ID")):
+        raise ValueError("env-volume")
+    if not re.fullmatch(r"[0-9]{1,12}", env.get("SPT_EXPIRY", "")):
+        raise ValueError("env-lease")
     expiry = int(env["SPT_EXPIRY"])
     if remaining(expiry) > 3600:
-        raise ValueError("Unexpected lease duration")
+        raise ValueError("env-lease")
     remaining(expiry - 240)
     return TARGETS[env["SPT_GPU_ID"]], expiry - 240
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>4090 首传中断复盘 · SpleeterPT 五轨研究</title>
+<title>两次 4090 实机启动复盘 · SpleeterPT 五轨研究</title>
 <style>
 :root{--paper:#f7f7f3;--panel:#fff;--navy:#142b35;--muted:#50656b;--line:#d9e1df;--teal:#006d5f;--red:#ac431f;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
@@ -47,14 +47,30 @@ p,li{overflow-wrap:anywhere}p:last-child{margin-bottom:0}
 h3{font-size:17px;margin:9px 0 6px}
 ul{padding:0 0 0 1.15em;margin-bottom:0}li{margin:.4em 0}li::marker{color:var(--teal)}
 .k{color:var(--teal)}.warning{color:var(--red)}
-.row h2,.grid dd,nav a{white-space:nowrap}nav{flex:1 1 300px}h2 small{display:block;margin-bottom:9px}
+.row h2,.grid dd,nav a{white-space:nowrap}nav{flex:1 1 640px}h2 small{display:block;margin-bottom:9px}
 table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:16px;text-align:left;font-size:15px}
 th,td{padding:11px 10px 11px 0;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--muted)}th:first-child{width:36%}td:last-child{color:var(--teal);font-weight:650}
 details{margin-top:18px}summary{cursor:pointer;font-weight:630;color:var(--teal)}
 details p,.sub{color:var(--muted);font-size:14px}
 footer{font-size:13px;color:var(--muted);padding:24px 2px}nav{justify-content:flex-start}
+a{overflow-wrap:anywhere}
+.hero code{color:#ffcbaf;font-size:.94em}
+.run2 .rail{background:linear-gradient(90deg,var(--teal) 0 53%,#da6839 53% 80%,#96aaa8 80% 100%)}
+.provenance{font-size:14px;color:var(--muted);margin:15px 0 0}
+.compare{margin-top:18px;background:#f1f6f4;border-radius:14px;padding:18px 20px}
+.compare h3{margin:0 0 14px}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.counts{display:flex;gap:5px;align-items:center}
+.counts i{width:17px;height:21px;border-radius:4px;background:var(--red)}
+.good .counts i{background:#fff;border:2px solid var(--teal)}
+.strip+.strip{margin-top:12px}.strip b{white-space:nowrap}
+
 @media(max-width:730px){
+.run2 .rail{background:linear-gradient(var(--teal) 0 50%,#da6839 50% 75%,#96aaa8 75% 100%)}
+.compare{padding:14px}.strip{font-size:14px;gap:6px}.counts{gap:3px}.counts i{width:12px;height:19px}
+nav{flex-basis:100%}.hero code{font-size:.91em}
+
 main{padding:21px 14px}.hero,section,.columns section{padding:23px 20px}.columns{display:block}.grid{gap:14px;grid-template-columns:1fr;margin-top:20px;padding-top:16px}.grid div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0}dd{margin:0}dt,small,.tag{font-size:12px}
 .trace{height:auto;display:grid;gap:19px;margin:24px 0}.rail{width:3px;left:7px;top:12px;bottom:10px;height:auto;background:linear-gradient(var(--teal) 33%,#da6839 33% 65%,#96aaa8 65%)}
 .point,.point:first-of-type,.point:last-of-type{position:relative;display:flex;align-items:center;gap:15px;left:0;transform:none;text-align:left;padding-left:30px}
@@ -67,17 +83,60 @@ main{padding:21px 14px}.hero,section,.columns section{padding:23px 20px}.columns
 <main>
 <header><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>SPLEETERPT</b></div><small>5-STEM / CUDA &nbsp; · &nbsp; 2026-12-28 &nbsp; SGT</small></header>
 <div class="hero">
-<div class="row"><small>RUN 01 &nbsp; / &nbsp; 3c6cfb0</small><span class="tag">HTTP 409</span></div>
-<h1>首传中断，<wbr>未取得 <span style="white-space:nowrap">CUDA 评分</span></h1>
-<p>RTX 4090 已创建，工作流未收到完整输入的校验回执。控制器删除了实例，Blackwell MIG 未启动。本次没有可用的五轨误差数据，发布条件不变。</p>
+<div class="row"><small>RUN 02 &nbsp; / &nbsp; 502dc9b</small><span class="tag">输入未发送</span></div>
+<h1>4090 在环境检查时停止</h1>
+<p>第二次实测完成依赖安装，随后在 <code>environment</code> 退出。上传入口保持关闭，工作流在写入加密对象前结束。两次均已确认删除 4090 实例，Blackwell MIG 未启动，尚无 CUDA 评分。</p>
 <dl class="grid">
-<div><dt>4090 计算费估算</dt><dd class="count">US$0.01859</dd></div>
-<div><dt>双卡测量完成数</dt><dd class="count">0 / 2</dd></div>
+<div><dt>两次计算费估算</dt><dd class="count">US$0.06758</dd></div>
+<div><dt>完成校准的设备</dt><dd class="count">0 / 2</dd></div>
 <div><dt>独立复查</dt><dd>0 个 Pod</dd></div>
 </dl>
 </div>
+<section class="run2">
+<div class="row"><h2>第二次实测</h2><small>12 月 28 日 · 新加坡时间</small></div>
+<div class="trace" aria-label="第二次运行的关键时间点">
+<div class="rail"></div>
+<article class="point" style="--x:0%"><time>01:19:52</time><b>4090 已创建</b></article>
+<article class="point" style="--x:29%"><time>01:21:02</time><b>安装 PyTorch</b></article>
+<article class="point" style="--x:53%"><time>01:22:02</time><b>安装实验依赖</b></article>
+<article class="point" style="--x:80%;--c:#bf5425"><time>01:23:07</time><b>环境检查失败</b></article>
+<article class="point" style="--x:100%"><time>01:23:55</time><b>复查完成</b></article>
+</div>
+<p class="note"><b>已确认</b>　01:23:08 控制器删除了实例。工作流仅报告了失败阶段，没有记录触发失败的具体条件。此次未发生私密上传，也没有发布密文对象。</p>
+<p class="sub">本次计算费估算 US$0.04899，首次 US$0.01859。两次费率均为 US$0.89/小时。合计仅为计算费估算，未计存储、传输及请求费。</p>
+</section>
+<div class="columns">
 <section>
-<div class="row"><h2>实机记录</h2><small>新加坡时间 · UTC+8</small></div>
+<h2><small>01 &nbsp; / &nbsp; 可复现的原因</small>工作进程继承了凭据</h2>
+<p>RunPod 自动提供仅限本 Pod 的 API 密钥。它和 GitHub Actions 里的账户密钥使用同一变量名。控制器没有下发账户密钥，旧启动程序会将 Pod 自带变量传给子进程。</p>
+<p class="sub">实验程序会拒绝继承凭据的环境。使用占位值可以复现同阶段失败，实机日志无法单独确认这个条件。</p>
+</section>
+<section>
+<h2><small>02 &nbsp; / &nbsp; 本地修复</small>先隔离，再检查</h2>
+<p>启动命令在拉取代码前清除 Pod 凭据。服务再次过滤传给子进程的环境，保留实验程序的拒绝检查。</p>
+<div class="compare">
+<h3>继承模拟凭据的子进程</h3>
+<div class="strip"><span>修复前</span><span aria-hidden="true" class="counts"><i></i><i></i><i></i><i></i><i></i><i></i></span><b class="warning count">6 / 6</b></div>
+<div class="strip good"><span>修复后</span><span aria-hidden="true" class="counts"><i></i><i></i><i></i><i></i><i></i><i></i></span><b class="k count">0 / 6</b></div>
+</div>
+</section>
+</div>
+<section>
+<div class="row"><h2>本地对照</h2><small>Python 3.11 · 模拟平台注入</small></div>
+<table><thead><tr><th>子进程环境</th><th>原实现</th><th>隔离凭据后</th></tr></thead><tbody>
+<tr><td>4090 · 无注入</td><td>通过</td><td>通过</td></tr>
+<tr><td>4090 · 注入占位值</td><td class="warning">环境检查失败</td><td>通过</td></tr>
+<tr><td>MIG 24 GB · 无注入</td><td>通过</td><td>通过</td></tr>
+<tr><td>MIG 24 GB · 注入占位值</td><td class="warning">环境检查失败</td><td>通过</td></tr>
+</tbody></table>
+<p class="provenance">两种配置均使用本地模拟的控制器和占位值，实际调用子进程的环境检查。此表不代表 GPU 运算或精度验收结果。</p>
+<details><summary>展开查看回归测试和失败保护</summary>
+<p>在 Python 3.11 和 3.12 下，各通过 196 项离线检查。精度测试通过 67 项，3 项需要 CUDA 的测试跳过。缺失或无效的 Pod 标识、卷标识及租期会在安装依赖前触发停止。控制器只接收固定的分类标签。</p>
+<p>另一次本地演练用模拟的 CUDA 设备和挂载检查替代实机，实际校验 4 个计算图文件并重新转换 350 个权重张量。两种配置均到达等待输入阶段，演练在读取私密数据前主动停止。</p>
+</details>
+</section>
+<section>
+<div class="row"><h2>首次实测</h2><small>RUN 01 &nbsp; / &nbsp; 3c6cfb0 &nbsp; · &nbsp; HTTP 409</small></div>
 <div class="trace">
 <div class="rail"></div>
 <article class="point" style="--x:0%"><time>00:18:41</time><b>4090 已创建</b></article>
@@ -86,21 +145,21 @@ main{padding:21px 14px}.hero,section,.columns section{padding:23px 20px}.columns
 <article class="point" style="--x:100%"><time>00:20:53</time><b>复查完成</b></article>
 </div>
 <p class="note"><b>证据边界</b>　发送端收到 HTTP 409，控制器只保留了 RuntimeError。无法确定哪条启动命令失败、最后确认了多少字节，也没有证据表明密文对象已写入共享卷。已确认实例删除，共享卷上的对象清理未获回执。</p>
-<p class="sub">4090 报价为 US$0.89/小时。计算费按控制器计时估算，未计存储、请求和传输费用。原任务没有自动重试。</p>
+
 </section>
 <div class="columns">
 <section>
 <h2><small>01 &nbsp; / &nbsp; 本地复现</small>上传入口开放过早</h2>
 <p>在回环网络模拟 PyTorch 安装时，旧服务已经宣告就绪。让安装进程退出后，同一次测试的上传请求返回 409。</p>
-<p class="sub">这条路径可以解释现象。实机启动阶段尚待取证，不能据此认定是安装失败。</p>
+<p class="sub">这条路径可以解释第一次的现象。第二次的记录无法倒推出第一次的具体失败原因。</p>
 </section>
 <section>
 <h2><small>02 &nbsp; / &nbsp; 修复策略</small>通过检查后才接收私密输入</h2>
-<ul><li>核对挂载快照、CUDA 设备和精度测试。</li><li>校验参考图代码与模型权重，随后开放上传。</li><li>失败时仅返回预定义阶段、冲突类型及已确认字节数，不公开原始日志。</li></ul>
+<ul><li>核对挂载快照、CUDA 设备和精度测试。</li><li>校验参考图代码与模型权重，随后开放上传。</li><li>第二次在前置检查失败时保持入口关闭，避免传输私密数据。</li></ul>
 </section>
 </div>
 <section>
-<div class="row"><h2>回归验证</h2><small>仅本地 · 未再次租卡</small></div>
+<div class="row"><h2>传输检查</h2><small>本地回环网络 · 临时目录</small></div>
 <table><thead><tr><th>检查项目</th><th>原实现</th><th>修复后</th></tr></thead><tbody>
 <tr><td>安装阶段请求就绪状态</td><td class="warning">200 · 提前放行</td><td>409 · 拒绝提前上传</td></tr>
 <tr><td>安装失败后发送数据</td><td>409 · 原因不详</td><td>409 · 标记进程已停止</td></tr>
@@ -112,9 +171,13 @@ main{padding:21px 14px}.hero,section,.columns section{padding:23px 20px}.columns
 </section>
 <footer>
 <nav aria-label="GitHub 证据">
-<a href="https://github.com/jasonjiang8866/spleeterpt/pull/89">原接入 PR</a>
-<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52136425172">实机任务</a>
-<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52136759351">清理后复查</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/pull/89">接入 PR</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52136425172">首次任务</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52136759351">首次清理</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/pull/90">就绪检查 PR</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52144000607">第二次任务</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52144557327">第二次清理</a>
+<a href="https://docs.runpod.io/pods/templates/environment-variables">RunPod 变量说明</a>
 </nav>
 <span>校准阶段 · 暂不发布</span>
 </footer>
