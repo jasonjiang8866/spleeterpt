@@ -1,0 +1,9 @@
+{
+  "commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "sha256": {
+    "model/__init__.py": "44d823e94f05445af3476007c3655a276ee24165f6e7f33f7aa4544527188228",
+    "utils/tensor.py": "6d11938c2ea22f6baec83d8c9a3105fdfacdbe9ecac3208762da4c4e292c2920",
+    "utils/__init__.py": "d30071b4a2e59ebaf37395a665933d02ba5f635c481980c135ed5e948dfecbc5",
+    "resources/5stems.json": "eb25ce216c1d164a297cf13a55d87dbba1b4ca2f08d8973e8fb9c29327d8c1d9"
+  }
+}

@@ -1,0 +1,4888 @@
+{
+  "study": "verified-calibration-cpu-guards-v1",
+  "exploratory": true,
+  "windows_half_open": {
+    "core": [
+      201728,
+      203776
+    ],
+    "comparison": [
+      322560,
+      324608
+    ],
+    "piano": [
+      769593,
+      770210
+    ]
+  },
+  "left_samples_zero_based": [
+    533639,
+    769895
+  ],
+  "verified_mp3_sha256": "4b431d535d235bd81b62f816f08c3f1afb6679d2706d84b3b75903b7df909507",
+  "converted_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "frozen_sha256": "d4c50ed8848fac3846e29e80b35ac31ac276a2c6a0acfab85c4bce5ab98a4c9f",
+  "atol": 1e-05,
+  "rtol": 0.0001,
+  "release_eligible": false,
+  "holdout_opened": false,
+  "profiles": {
+    "avx2": {
+      "versions": {
+        "torch": "2.8.0+cpu",
+        "numpy": "2.0.2"
+      },
+      "cases": {
+        "music_original": {
+          "input": "d1e2014cd40bfe921ba339a115cdf2baa35ff0a7622b72bd12e127e194268091",
+          "samples": 479832,
+          "frozen": {
+            "vocals": "6aca983417649dab2cdd47ceb8d3cdcdf34613dbfabacae8836522c51f9ee2fa",
+            "piano": "dd64a661c65f7d8d493bb4feb78878273dec551c8b7768a112d204b7548c83f5",
+            "drums": "1c000db96cac37523613e3846de6c2f14ca8d465936158458d537efbde4c7edf",
+            "bass": "b863e41ab186d4fb36a7c8f8721e72b068df600b3c95329a44f0688ee3d6ed34",
+            "other": "60b73b935ce9b41e47a13c58576a57e50db5e2c470ef94afce6d3bffc5eb70b2"
+          },
+          "policies": {
+            "native": {
+              "hashes": {
+                "vocals": "e6dc3213c1a67bb3bd975a289d4f5229beb4fded8bcfdd8e972a5545cd99aaf6",
+                "piano": "dc349e306ab333a4c0c2327d6125ef1f486c44f973173db3a4d673bf91538f21",
+                "drums": "95180d5803415be37881906aad97b64f9980c1c55618a59f1019f34842eeff5d",
+                "bass": "4bc06ea9f8ad5867dc72ee08f1ea39da63ac5da8b62ee2029c0d3f8a41460fce",
+                "other": "9faec883296393849a353cfcf1af8859758a1e280147fa9b543996195402d32b"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5631883515390519,
+                    "rms": 0.026225157109096925
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.27038003637675395,
+                    "rms": 0.06641438154217853
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.05468956297539749,
+                    "rms": 0.009888397174175662
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9994133632060916,
+                    "rms": 0.06495430061493192
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.26657874473406135,
+                    "rms": 0.07731031876153188
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.10665933459486251,
+                    "rms": 0.029408185626589086
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 678,
+                    "failed_l": 429,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.5895435388015557,
+                    "rms": 0.11445873313313369
+                  },
+                  "core": {
+                    "failed": 331,
+                    "failed_l": 331,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.5039724398917873,
+                    "rms": 0.5455311786772706
+                  },
+                  "comparison": {
+                    "failed": 183,
+                    "failed_l": 14,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.4545741326926536,
+                    "rms": 0.49480976535892696
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 492,
+                    "failed_l": 15,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.3751433151259655,
+                    "rms": 0.1340203968565176
+                  },
+                  "core": {
+                    "failed": 15,
+                    "failed_l": 15,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.0027682515032978,
+                    "rms": 0.48036094637520915
+                  },
+                  "comparison": {
+                    "failed": 124,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.0679931452815394,
+                    "rms": 0.6037111062540652
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.28494408120789533,
+                    "rms": 0.02899900283839907
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.02801691457028835,
+                    "rms": 0.007825882983792231
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.035433885537745576,
+                    "rms": 0.01245331374410514
+                  }
+                }
+              }
+            },
+            "all_tail": {
+              "hashes": {
+                "vocals": "183239275a2ec0297ae505cfcf2e9b1a4c663fc0641c0f59d1bfc7e31f172bae",
+                "piano": "4f1cf692021d521a7dbd5028c5c327fca715814f0dc6facc58b772ef7114baa4",
+                "drums": "bcfd7da7fc2d7fcdc45b13c56c6b104bdc671b72eea6496d65a9befa95b72c01",
+                "bass": "642f10e0a5de1c8b18ddc61e6dc37688b7cce98eb3665b03aa65b7b506f64f79",
+                "other": "cc1a54a05578e5a66a69bf6e9ce1bace0f5729596c8f989bc459bfd3fcaad0a4"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24046844199449305,
+                    "rms": 0.015757353787262146
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2006026152679743,
+                    "rms": 0.04372505161963539
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.041106940412590394,
+                    "rms": 0.006264552118624809
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7603008801621655,
+                    "rms": 0.04227288378148409
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.20377713650702936,
+                    "rms": 0.05046962205055415
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03210244305685223,
+                    "rms": 0.00977241727530743
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 678,
+                    "new": 0,
+                    "peak": 0.7759228106318476,
+                    "rms": 0.05779248577304871
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.28275612564480307,
+                    "rms": 0.10507451449748345
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 183,
+                    "new": 0,
+                    "peak": 0.5905884480341311,
+                    "rms": 0.16252072061755932
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 492,
+                    "new": 0,
+                    "peak": 0.5638388149796837,
+                    "rms": 0.05858866477265034
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.23250232813850866,
+                    "rms": 0.11438404745005734
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 124,
+                    "new": 0,
+                    "peak": 0.4126766538123512,
+                    "rms": 0.1981577991391198
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.1769740331983661,
+                    "rms": 0.017332312514738536
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.016515548771111898,
+                    "rms": 0.005553197629544989
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.035537775709973546,
+                    "rms": 0.008208798449026335
+                  }
+                }
+              }
+            },
+            "D6_p_vocals": {
+              "hashes": {
+                "vocals": "2d6d7708fabdddc0f4b50b4826edaf9a1641cce672563c6c4e5d394b727bb1b3",
+                "piano": "12aedf75d7e0f027255ad93a409b61591a8d0e93a532ce1f90a7f01262e9a3b2",
+                "drums": "a9abb18c7a18e02d244779df1958f5f895581d3dbc920a4ea10f534fde584306",
+                "bass": "2e83709d353a848a73c3ecb58941201a81568ffab30d92ec7cbb6910ff65e916",
+                "other": "28ab988fff8c17cb3701366a73a5dc86948886c3bb3c2764683f0e25d0a73417"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.23296577104361726,
+                    "rms": 0.015579422038045332
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2231736196021806,
+                    "rms": 0.05130739957302501
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03535535204210449,
+                    "rms": 0.0063482748627966745
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7860660716953956,
+                    "rms": 0.044457498768542096
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24182803379158582,
+                    "rms": 0.06093163186973629
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04182060432828438,
+                    "rms": 0.010936473521895928
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 678,
+                    "new": 0,
+                    "peak": 0.8813689892364281,
+                    "rms": 0.06286248758640446
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.3703936175940241,
+                    "rms": 0.15402890438373099
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 183,
+                    "new": 0,
+                    "peak": 0.44403561247562473,
+                    "rms": 0.14684721020021616
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 492,
+                    "new": 0,
+                    "peak": 0.7453714898321931,
+                    "rms": 0.06480621172657763
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.30613677961710706,
+                    "rms": 0.1453328932085741
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 124,
+                    "new": 0,
+                    "peak": 0.3227200264020146,
+                    "rms": 0.18311442533798428
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2500311577288862,
+                    "rms": 0.026125300225815055
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.029735437039823863,
+                    "rms": 0.008908342981842047
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.037981115478107154,
+                    "rms": 0.012958370725090478
+                  }
+                }
+              }
+            },
+            "D6_p_all": {
+              "hashes": {
+                "vocals": "807456a972d955240fba04fb3a6733b0fd79283dcdaa693cae96d2a1324a20be",
+                "piano": "abf8397eed997f2913ab82f798e0e2278f5ca700e06553cf982ec7054c4e21e0",
+                "drums": "6f9082faba111a174045db7609624e6238abf35d0453a69d4bd723d559fecc83",
+                "bass": "0c58a9b08b9a7b84b9e6f98936dec5ac7d638f6655a011b872e0f66feaa9a362",
+                "other": "596eeb295b30965b4b0a5587b319d73a60ed1358923b8f6f879b7687fabefd9e"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.23405909639320036,
+                    "rms": 0.015876625554260785
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2240100251389703,
+                    "rms": 0.05135957477394396
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.0354399342240234,
+                    "rms": 0.006340330030251572
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7868040319809747,
+                    "rms": 0.04281392603581115
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24042774225526242,
+                    "rms": 0.06097430050629087
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03566086585073064,
+                    "rms": 0.010294267947848023
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 678,
+                    "new": 0,
+                    "peak": 0.8824113516773993,
+                    "rms": 0.06282861314895
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.3695950604537142,
+                    "rms": 0.15409780004168486
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 183,
+                    "new": 0,
+                    "peak": 0.4414689326347252,
+                    "rms": 0.14686684661886792
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 492,
+                    "new": 0,
+                    "peak": 0.7428618215162598,
+                    "rms": 0.06469266506052908
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.3052670728568312,
+                    "rms": 0.14512112925905515
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 124,
+                    "new": 0,
+                    "peak": 0.32289313519159096,
+                    "rms": 0.18324964161627155
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.1788068284524435,
+                    "rms": 0.01763253796627491
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.013555664953394199,
+                    "rms": 0.004809924526625904
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.02534614427195121,
+                    "rms": 0.008593097091587253
+                  }
+                }
+              }
+            },
+            "drums_D6": {
+              "hashes": {
+                "vocals": "f4af33b99fbc0907ecd5444d95b74fec00bf3711551214863b8d650c513ae788",
+                "piano": "363dc38db847ca9fd4833500daeea2fa066f4bfb0123bcfb0ded70168d740e11",
+                "drums": "cf34919748dadac2d12a07c52f6c29f3de6ef4e4a13debae3ec57ae3be0457ab",
+                "bass": "621c56d2528206105cf43b14bc4564c5b13bd517b80467567b10e22a975cad6b",
+                "other": "96b7ab670c0ecee5b133b8fc964369797f6e3def8fe9ca29944e244c21dc1260"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5637090187361604,
+                    "rms": 0.02580742214571993
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2774698060602486,
+                    "rms": 0.06630088862496543
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.06304235269112013,
+                    "rms": 0.00981979796728702
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9097677406699575,
+                    "rms": 0.06323504180679398
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2771484704884313,
+                    "rms": 0.07688442175850047
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07379007935085315,
+                    "rms": 0.021286719344670607
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 83,
+                    "failed_l": 0,
+                    "fixed": 606,
+                    "new": 11,
+                    "peak": 1.6097736911450438,
+                    "rms": 0.08623726054854501
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.5016608368916313,
+                    "rms": 0.1838118773791529
+                  },
+                  "comparison": {
+                    "failed": 8,
+                    "failed_l": 0,
+                    "fixed": 175,
+                    "new": 0,
+                    "peak": 1.0880316263063312,
+                    "rms": 0.33208338819013145
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 55,
+                    "failed_l": 0,
+                    "fixed": 492,
+                    "new": 55,
+                    "peak": 1.0773144611927963,
+                    "rms": 0.10396698242962031
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.39337743321644425,
+                    "rms": 0.17069561645104248
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 124,
+                    "new": 0,
+                    "peak": 0.7786606581089818,
+                    "rms": 0.4099054562976875
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2506042153064293,
+                    "rms": 0.028999603147720432
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.0263541220795314,
+                    "rms": 0.007486102253432285
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.038808018137740645,
+                    "rms": 0.013714120876136894
+                  }
+                }
+              }
+            },
+            "bass_D6": {
+              "hashes": {
+                "vocals": "16c9c3b11bbbf967682548b213bb06962b1172f24737d780518ad7328d48bbd2",
+                "piano": "783631cd82132bfd060c7d77692b74625e4ffd52339265abac41c7ce487e7ee7",
+                "drums": "59c84397f26fcdf001a2eab5eed0823e076b061faed6e360cd99e0a4eea9f339",
+                "bass": "09df18bf4a7afb243e8081d5e485eefad4750945031b48627117ce44f57a365c",
+                "other": "09438c11ece9345bca89acdcdeb447092043680ebdd94f8c9dc92d5e0b3ecfcd"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5640561302008994,
+                    "rms": 0.02620631863179008
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.27038003637675395,
+                    "rms": 0.06637878980107845
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.05316570518351335,
+                    "rms": 0.009789125612759417
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.8688192109451844,
+                    "rms": 0.06136369267533333
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.26767681649170755,
+                    "rms": 0.07728944853711275
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.10927727339912523,
+                    "rms": 0.02974560860763359
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 330,
+                    "failed_l": 330,
+                    "fixed": 381,
+                    "new": 33,
+                    "peak": 1.4443007689020617,
+                    "rms": 0.09312073037046419
+                  },
+                  "core": {
+                    "failed": 305,
+                    "failed_l": 305,
+                    "fixed": 59,
+                    "new": 33,
+                    "peak": 1.3178783761814497,
+                    "rms": 0.4781805631249968
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 183,
+                    "new": 0,
+                    "peak": 0.9528839142540209,
+                    "rms": 0.3125785497984095
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 28,
+                    "failed_l": 0,
+                    "fixed": 464,
+                    "new": 0,
+                    "peak": 1.0409415314187356,
+                    "rms": 0.1005677781994049
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.9170289927339882,
+                    "rms": 0.42098952218197405
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 124,
+                    "new": 0,
+                    "peak": 0.7066944690631111,
+                    "rms": 0.37988570950098005
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.28446153407629854,
+                    "rms": 0.028683106410899502
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03138805551045313,
+                    "rms": 0.008906374863341419
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.033526506739409816,
+                    "rms": 0.012465045566180336
+                  }
+                }
+              }
+            },
+            "pair_D6": {
+              "hashes": {
+                "vocals": "52232cc003e05af37f175d2485e30e1ce0dd0b3275a6af58484212b3696eb4b3",
+                "piano": "f342e65008325f0ce411edd3f43da2b7e826fba8a2043eeefb76f6c88e075186",
+                "drums": "a023a55440a715741b7325898a38a3667923f7c8473e7b942a8eacd63c9fec64",
+                "bass": "f3973e7f8a3d3a3eda3238408774c0b52f937a82063ce5cc5dfc6af3ae983730",
+                "other": "27ad76dac4f9b31399abe028567ff7caf1b801c789fa61f1c87cd8cda629ccce"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5636222408699757,
+                    "rms": 0.02578477308853488
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2775578777333355,
+                    "rms": 0.06632819633723117
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.06140681995620899,
+                    "rms": 0.009685339733871395
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9215603397328334,
+                    "rms": 0.0593105597696737
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.27280176122326955,
+                    "rms": 0.07681998974270668
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07539480537337244,
+                    "rms": 0.02155705492653074
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 678,
+                    "new": 0,
+                    "peak": 0.847394846380164,
+                    "rms": 0.06611379980185278
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.3726295775868918,
+                    "rms": 0.15368131363473778
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 183,
+                    "new": 0,
+                    "peak": 0.4496514013107095,
+                    "rms": 0.14751021157599836
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 492,
+                    "new": 0,
+                    "peak": 0.7479303710140468,
+                    "rms": 0.06798581653489415
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.30613677961710706,
+                    "rms": 0.14583754194999277
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 124,
+                    "new": 0,
+                    "peak": 0.3210185148392623,
+                    "rms": 0.1826520853270299
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2546086813489725,
+                    "rms": 0.028662523062932332
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.029861930895648803,
+                    "rms": 0.008511721943878099
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03920673065285442,
+                    "rms": 0.013708752516836308
+                  }
+                }
+              }
+            }
+          }
+        },
+        "music_multiwindow": {
+          "input": "44e0ffe396e9bd9ed80d7c4a39b8d2c582f8e64c0de18e87803982764abbdcf2",
+          "samples": 1048713,
+          "frozen": {
+            "vocals": "8192020d7efe7cdfb4d7202d4d43d9554773650fa08e651d4c717ca09d63b6f1",
+            "piano": "578d6dbc4d281df57a6ffee05e1ea15b1c9b290beb1c2bbadee8cddb8264c29f",
+            "drums": "49304d6bf3896ca9e26dc9ea3f0ae69222e17010da908f71fe670ac18030d15c",
+            "bass": "dfd9b7b85355eacb74796468c18bb5b4c0bcdb3b24a9b0a733ef03b23b4857cb",
+            "other": "aff1c3231c301d6708a9505e6803e3cb48c972bde273aa9431d07da0e7ec9107"
+          },
+          "policies": {
+            "native": {
+              "hashes": {
+                "vocals": "1549ed910615a6357c2681484bc023338c66fe2aaa4fcfccf6d60f3ed62a0fbc",
+                "piano": "6f2d7acc57127f69061b7e1ba7044e1c761a9d17ac8100dea849ee1d9684b9ce",
+                "drums": "d601226eb9c8bfede2bad3e32246bda52712aab1849f5ac624bf164452bce553",
+                "bass": "a8a7bad2bafa3e772146fc2970c2f4d06017da3a8deacc249834dc9e001d6854",
+                "other": "5c8ac6a8ef9f441780af87597aab96fe595bead3a5d0e1be74cffa51652ebf86"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5467487014190743,
+                    "rms": 0.027215731627294334
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.27038003637675395,
+                    "rms": 0.06641438154217853
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.05907040701568857,
+                    "rms": 0.009684837579729447
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.12270007902258193,
+                    "rms": 0.04513446468659136
+                  },
+                  "ratios_l": {
+                    "533639": 5.992904429931814e-05,
+                    "769895": 0.024627735388298537
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 7,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.0891581414533174,
+                    "rms": 0.0699390856378017
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.26657874473406135,
+                    "rms": 0.07731031876153188
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.0906239165786202,
+                    "rms": 0.025738169998727745
+                  },
+                  "piano": {
+                    "failed": 2,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.0891581414533174,
+                    "rms": 0.2841643880856719
+                  },
+                  "ratios_l": {
+                    "533639": 0.9392022754213858,
+                    "769895": 0.036384257993453135
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 750,
+                    "failed_l": 465,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 2.0899665619239522,
+                    "rms": 0.10929585015827942
+                  },
+                  "core": {
+                    "failed": 331,
+                    "failed_l": 331,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.5039724398917873,
+                    "rms": 0.5455311786772706
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.8970099268513108,
+                    "rms": 0.26191737587506236
+                  },
+                  "piano": {
+                    "failed": 103,
+                    "failed_l": 3,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 2.0899665619239522,
+                    "rms": 0.544024826007167
+                  },
+                  "ratios_l": {
+                    "533639": 0.35020998231349787,
+                    "769895": 0.19865283627242894
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 573,
+                    "failed_l": 162,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.3751433151259655,
+                    "rms": 0.12291844538053658
+                  },
+                  "core": {
+                    "failed": 15,
+                    "failed_l": 15,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.0027682515032978,
+                    "rms": 0.48036094637520915
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6674580846078648,
+                    "rms": 0.29820227072101213
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6655097912722241,
+                    "rms": 0.403839662542176
+                  },
+                  "ratios_l": {
+                    "533639": 0.09244812548527936,
+                    "769895": 0.3150623707771832
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3154868132290661,
+                    "rms": 0.026128583120669797
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.02801691457028835,
+                    "rms": 0.007825882983792231
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03714282722736862,
+                    "rms": 0.012907561837756584
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.11282483741443962,
+                    "rms": 0.03370110447509868
+                  },
+                  "ratios_l": {
+                    "533639": 0.0017462210530245705,
+                    "769895": 0.01750509987744796
+                  }
+                }
+              }
+            },
+            "all_tail": {
+              "hashes": {
+                "vocals": "c9f36663453026c296d89bb30207a07fa2501d3206172f06e7ead2e224246e3b",
+                "piano": "a0d598b5e23e347e827159f8049256849dc56666cb6dac2a49b37a4bda38e3bd",
+                "drums": "323ceaeee48df84109625212b6548bb156bcda20a8638546c243076360ac1135",
+                "bass": "3c9ba887aa61c92f287e6cd8faab9614a8f0d8d490a8f98880fef21b244cfec1",
+                "other": "4089de71b077868f992b7551074a2a3ef622e68c0358a7641d1f45fb4a1ce764"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.27725438706239647,
+                    "rms": 0.01574108570484799
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2006026152679743,
+                    "rms": 0.04372505161963539
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.034274947682744514,
+                    "rms": 0.005019164784887968
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.08890924880990826,
+                    "rms": 0.03700617250753574
+                  },
+                  "ratios_l": {
+                    "533639": 1.2458693579676153e-05,
+                    "769895": 0.039306518070065875
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 7,
+                    "new": 0,
+                    "peak": 0.9306974035117236,
+                    "rms": 0.045360320772809874
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.20377713650702936,
+                    "rms": 0.05046962205055415
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03925290941760484,
+                    "rms": 0.011935000980574472
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 2,
+                    "new": 0,
+                    "peak": 0.7165148199961897,
+                    "rms": 0.2138804919897612
+                  },
+                  "ratios_l": {
+                    "533639": 0.9097552061066199,
+                    "769895": 0.08254339126872949
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 750,
+                    "new": 0,
+                    "peak": 0.8979557473026591,
+                    "rms": 0.05578378790915701
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.28275612564480307,
+                    "rms": 0.10507451449748345
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.16465850496338094,
+                    "rms": 0.05461863821639709
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 103,
+                    "new": 0,
+                    "peak": 0.7250352575534419,
+                    "rms": 0.21146365607027634
+                  },
+                  "ratios_l": {
+                    "533639": 0.20039005735617152,
+                    "769895": 0.5011271213794556
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 573,
+                    "new": 0,
+                    "peak": 0.8073198650026854,
+                    "rms": 0.06594220314234016
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.23250232813850866,
+                    "rms": 0.11438404745005734
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.13480811611526997,
+                    "rms": 0.066518806771023
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.35663471638355093,
+                    "rms": 0.13769773772621804
+                  },
+                  "ratios_l": {
+                    "533639": 0.17497498872335804,
+                    "769895": 0.12199728669278609
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.20491738505700482,
+                    "rms": 0.015317621086230268
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.016515548771111898,
+                    "rms": 0.005553197629544989
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.031109093347369894,
+                    "rms": 0.00918889541153769
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.05310128725407603,
+                    "rms": 0.01679350292537046
+                  },
+                  "ratios_l": {
+                    "533639": 0.0020637157899381286,
+                    "769895": 0.038365343898073445
+                  }
+                }
+              }
+            },
+            "D6_p_vocals": {
+              "hashes": {
+                "vocals": "1374f5e5c5f757e79ce20d2fa26caa62f0f475dc396258d3f7df99de4b5f17d7",
+                "piano": "7c59626534f0352e16e4e2cb5f275181511ee6bf3130c39cf1f21ba0ced55308",
+                "drums": "afdcebaa01bf97acef12cb3d74e96a09f64258a4202efaf6f1b4581300efa3fb",
+                "bass": "f3bce49733ac7b0c11ee48c681538f17c00ff8afea049401a286d63019feebc2",
+                "other": "8a784a9fe3fa482615eb37fb373dacff7e466054550426ebf3dcc3e5b47b60cf"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.29488029309110436,
+                    "rms": 0.01620112484668684
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2231736196021806,
+                    "rms": 0.05130739957302501
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.041754612524782284,
+                    "rms": 0.006097182465982799
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.08365309081413212,
+                    "rms": 0.036091275597834704
+                  },
+                  "ratios_l": {
+                    "533639": 1.4641238440349348e-05,
+                    "769895": 0.03710470066780078
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 7,
+                    "new": 0,
+                    "peak": 0.8000285520558066,
+                    "rms": 0.046405279871167236
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24182803379158582,
+                    "rms": 0.06093163186973629
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04861878213446762,
+                    "rms": 0.012849937726099317
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 2,
+                    "new": 0,
+                    "peak": 0.8000285520558066,
+                    "rms": 0.23637710416314475
+                  },
+                  "ratios_l": {
+                    "533639": 0.6859020929771293,
+                    "769895": 0.07928509950812175
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 1,
+                    "failed_l": 1,
+                    "fixed": 750,
+                    "new": 1,
+                    "peak": 1.0389116530946159,
+                    "rms": 0.05895896123645491
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.3703936175940241,
+                    "rms": 0.15402890438373099
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.47336306061263894,
+                    "rms": 0.13512876296478923
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 103,
+                    "new": 0,
+                    "peak": 0.6176488084305338,
+                    "rms": 0.20020468381792386
+                  },
+                  "ratios_l": {
+                    "533639": 0.20039005735617152,
+                    "769895": 0.596600656059913
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 573,
+                    "new": 0,
+                    "peak": 0.9357920429242772,
+                    "rms": 0.07128495669502319
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.30613677961710706,
+                    "rms": 0.1453328932085741
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.35378473307194974,
+                    "rms": 0.17022594997143986
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4368082348265684,
+                    "rms": 0.20334816701422737
+                  },
+                  "ratios_l": {
+                    "533639": 0.03878311605723915,
+                    "769895": 0.1984644855289343
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24152261331132327,
+                    "rms": 0.02201752513389722
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.029735437039823863,
+                    "rms": 0.008908342981842047
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03478166821118366,
+                    "rms": 0.013246997896423418
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.08948066080719032,
+                    "rms": 0.030985110902975663
+                  },
+                  "ratios_l": {
+                    "533639": 0.002381210526851687,
+                    "769895": 0.02829991146854087
+                  }
+                }
+              }
+            },
+            "D6_p_all": {
+              "hashes": {
+                "vocals": "0b92837d6ff128a57daf521d42c6de9b9ef9637af3fbf2992c12f4d5bd4d36a6",
+                "piano": "abf77b960219fa88610fce7afa2a32b595f8d6fbe58673c60302ad6e4c89473e",
+                "drums": "cbaf92e89c1ad8e8099237bbcb24dd41a88d57ee2ebfe12fe89ad481a240ff5f",
+                "bass": "0aa743cb822543a066a41e1feb0741bfe2afe42f159e4b818a4cd4acdff42075",
+                "other": "7b6856cbf8566141a6e5e121c545ce4472c8a2f5a6b8d4d4fb69c2620143eb8d"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2953881236762211,
+                    "rms": 0.01611861626955759
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2240100251389703,
+                    "rms": 0.05135957477394396
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.041836806643925556,
+                    "rms": 0.005710419585274673
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.08993375418196632,
+                    "rms": 0.038342978566951694
+                  },
+                  "ratios_l": {
+                    "533639": 1.6460025824243678e-05,
+                    "769895": 0.04134523788697801
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 7,
+                    "new": 0,
+                    "peak": 0.8200710571029861,
+                    "rms": 0.045595141311116236
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24042774225526242,
+                    "rms": 0.06097430050629087
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.040765811660339143,
+                    "rms": 0.012222983477665164
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 2,
+                    "new": 0,
+                    "peak": 0.8200710571029861,
+                    "rms": 0.23645073490694848
+                  },
+                  "ratios_l": {
+                    "533639": 0.6861155611520208,
+                    "769895": 0.07928509950812175
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 1,
+                    "failed_l": 1,
+                    "fixed": 750,
+                    "new": 1,
+                    "peak": 1.0391712403981002,
+                    "rms": 0.058928143642891256
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.3695950604537142,
+                    "rms": 0.15409780004168486
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.47167459698180236,
+                    "rms": 0.13501353211854114
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 103,
+                    "new": 0,
+                    "peak": 0.6283273479523489,
+                    "rms": 0.19965047913276415
+                  },
+                  "ratios_l": {
+                    "533639": 0.20039005735617152,
+                    "769895": 0.5919221547207794
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 573,
+                    "new": 0,
+                    "peak": 0.9357920429242772,
+                    "rms": 0.07122303913398016
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.3052670728568312,
+                    "rms": 0.14512112925905515
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.35405397563897556,
+                    "rms": 0.17021215743646956
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.44030503190323206,
+                    "rms": 0.2041242123521501
+                  },
+                  "ratios_l": {
+                    "533639": 0.03878311605723915,
+                    "769895": 0.1962755389973652
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.21472457510005366,
+                    "rms": 0.015895780315029386
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.013555664953394199,
+                    "rms": 0.004809924526625904
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.030529334923523978,
+                    "rms": 0.008887156670879437
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04102506773449292,
+                    "rms": 0.01559392124033334
+                  },
+                  "ratios_l": {
+                    "533639": 0.0020637157899381286,
+                    "769895": 0.02261075400837028
+                  }
+                }
+              }
+            },
+            "drums_D6": {
+              "hashes": {
+                "vocals": "485da26c26fe7a52b192174a9b3630bd63e7d15e76106199d79262d13e0b3757",
+                "piano": "de6028ba9fbbd7227111b34efb6955174429e81522254cbd56d3507b6ef91db5",
+                "drums": "99f1ffcf3d48874342f0a23488af66de0cc359fad1eedf3e698ff9b7a5bdb5d1",
+                "bass": "c48e238e63e811066a5454e327e77cd453d1e1bc5dce7dc2fa27957c7f6f7b91",
+                "other": "aa86828c022b457a8264946886739213645494f01cc1ecd78840ee0a066d8197"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.545663107142569,
+                    "rms": 0.026833860804144325
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2774698060602486,
+                    "rms": 0.06630088862496543
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04720527553805319,
+                    "rms": 0.007731207495845613
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07585769105944383,
+                    "rms": 0.02670182163066058
+                  },
+                  "ratios_l": {
+                    "533639": 3.42841421864081e-05,
+                    "769895": 0.0023649149876180716
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 7,
+                    "new": 0,
+                    "peak": 0.967264686304423,
+                    "rms": 0.06510828422112744
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2771484704884313,
+                    "rms": 0.07688442175850047
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07460603124812847,
+                    "rms": 0.020836886691733354
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 2,
+                    "new": 0,
+                    "peak": 0.5512761069941271,
+                    "rms": 0.17555525892542004
+                  },
+                  "ratios_l": {
+                    "533639": 0.967264686304423,
+                    "769895": 0.08254339126872949
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 72,
+                    "failed_l": 9,
+                    "fixed": 737,
+                    "new": 59,
+                    "peak": 1.1774483892592658,
+                    "rms": 0.08008853262198588
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.5016608368916313,
+                    "rms": 0.1838118773791529
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.40759491183241675,
+                    "rms": 0.12504215537113347
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 103,
+                    "new": 0,
+                    "peak": 0.5835298395661486,
+                    "rms": 0.1802793945514253
+                  },
+                  "ratios_l": {
+                    "533639": 0.3067291208116871,
+                    "769895": 0.2390163772375034
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 118,
+                    "failed_l": 5,
+                    "fixed": 525,
+                    "new": 70,
+                    "peak": 1.2044148190092698,
+                    "rms": 0.09765436444742555
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.39337743321644425,
+                    "rms": 0.17069561645104248
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3216211391752296,
+                    "rms": 0.1518173569969956
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5871782359809014,
+                    "rms": 0.31779745945638166
+                  },
+                  "ratios_l": {
+                    "533639": 0.006764496986727759,
+                    "769895": 0.578465603409335
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.31427573141244775,
+                    "rms": 0.026102800797516455
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.0263541220795314,
+                    "rms": 0.007486102253432285
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03910210127631187,
+                    "rms": 0.014067135597598165
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.11378627289767461,
+                    "rms": 0.03243988593504145
+                  },
+                  "ratios_l": {
+                    "533639": 0.0020637157899381286,
+                    "769895": 0.026549401480796073
+                  }
+                }
+              }
+            },
+            "bass_D6": {
+              "hashes": {
+                "vocals": "f7ae08fe3a23c351448c29f096fb8b1a611bca3338e620be2f213edc2472e17b",
+                "piano": "f2394f3e488c5fdfc346798c2cb411f5ca1f9afb2cb64837e9bff06cc268d930",
+                "drums": "8df96e2ca25d00cfadb19e6cebd95f73b1883be79577fb8ef76407f118259940",
+                "bass": "a844a6d133f59454d2c69b7f2f93b0cc184aa55e3dda1ed4cafafe62b904e53d",
+                "other": "c53b63385851d589979287a502bcea9e0c6d7c687464867ba0c827a41f96cb31"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5464447350216528,
+                    "rms": 0.027202083920790633
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.27038003637675395,
+                    "rms": 0.06637878980107845
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.05874308077699854,
+                    "rms": 0.009675668630720143
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.12295446757618783,
+                    "rms": 0.04523305389841555
+                  },
+                  "ratios_l": {
+                    "533639": 5.9747165560928705e-05,
+                    "769895": 0.024627735388298537
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 14,
+                    "failed_l": 1,
+                    "fixed": 0,
+                    "new": 7,
+                    "peak": 1.1764379035710968,
+                    "rms": 0.06794777294136048
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.26767681649170755,
+                    "rms": 0.07728944853711275
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.09358176472203487,
+                    "rms": 0.0257964556077725
+                  },
+                  "piano": {
+                    "failed": 2,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.1764379035710968,
+                    "rms": 0.3069837106716617
+                  },
+                  "ratios_l": {
+                    "533639": 0.9697859185321959,
+                    "769895": 0.0532187654232598
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 475,
+                    "failed_l": 346,
+                    "fixed": 321,
+                    "new": 46,
+                    "peak": 2.021986923384038,
+                    "rms": 0.09387070346813765
+                  },
+                  "core": {
+                    "failed": 305,
+                    "failed_l": 305,
+                    "fixed": 59,
+                    "new": 33,
+                    "peak": 1.3178783761814497,
+                    "rms": 0.4781805631249968
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9295584952856335,
+                    "rms": 0.2652645190151013
+                  },
+                  "piano": {
+                    "failed": 66,
+                    "failed_l": 0,
+                    "fixed": 37,
+                    "new": 0,
+                    "peak": 2.021986923384038,
+                    "rms": 0.47845230945315714
+                  },
+                  "ratios_l": {
+                    "533639": 0.3313052599214062,
+                    "769895": 0.06725345675004593
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 183,
+                    "failed_l": 154,
+                    "fixed": 458,
+                    "new": 68,
+                    "peak": 1.2109949786278023,
+                    "rms": 0.1019887909786464
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.9170289927339882,
+                    "rms": 0.42098952218197405
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7018781936268292,
+                    "rms": 0.31227790577867254
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6866885497779035,
+                    "rms": 0.34388170131606527
+                  },
+                  "ratios_l": {
+                    "533639": 0.039234082523021,
+                    "769895": 0.28412525979767284
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3182550002384793,
+                    "rms": 0.025921851338189462
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03138805551045313,
+                    "rms": 0.008906374863341419
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03767741951965462,
+                    "rms": 0.01287654588705931
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.1152425125018919,
+                    "rms": 0.03393094080222672
+                  },
+                  "ratios_l": {
+                    "533639": 0.0017462210530245705,
+                    "769895": 0.018088603206696224
+                  }
+                }
+              }
+            },
+            "pair_D6": {
+              "hashes": {
+                "vocals": "7412bd5174641025b4f50cc0dcdbd359064cb50241b0a769c42ae40d195ef9f2",
+                "piano": "0904f302562589efce0f064d4ed7cef65a499a48c0be1ddb561940181795e558",
+                "drums": "97ed664acc8c84c0bc22c903d53d9b4411ad1ba78e40863b3b20830215e828de",
+                "bass": "443fa485157503a944c9a65e3a85502a6e1a14a0d8578def2b199b0c12fcc756",
+                "other": "2a322cc8b0e273c76594e1d82c3b2d601271289265c853a2a957aad7cce1d26f"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5462276161663517,
+                    "rms": 0.02681816142718032
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2775578777333355,
+                    "rms": 0.06632819633723117
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04751237305549406,
+                    "rms": 0.0077097645109038375
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07578904156527239,
+                    "rms": 0.026619560099313287
+                  },
+                  "ratios_l": {
+                    "533639": 3.446602092479754e-05,
+                    "769895": 0.0020387198169121304
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 7,
+                    "new": 0,
+                    "peak": 0.9951424760632297,
+                    "rms": 0.06311601122596748
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.27280176122326955,
+                    "rms": 0.07681998974270668
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07781415884983206,
+                    "rms": 0.020915306322372967
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 2,
+                    "new": 0,
+                    "peak": 0.6229162213167703,
+                    "rms": 0.20296544835711292
+                  },
+                  "ratios_l": {
+                    "533639": 0.9951424760632297,
+                    "769895": 0.09937789869853617
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 1,
+                    "failed_l": 1,
+                    "fixed": 750,
+                    "new": 1,
+                    "peak": 1.0100109333067009,
+                    "rms": 0.0627448395286988
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 331,
+                    "new": 0,
+                    "peak": 0.3726295775868918,
+                    "rms": 0.15368131363473778
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4565696926086429,
+                    "rms": 0.13500568953199885
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 103,
+                    "new": 0,
+                    "peak": 0.5044567567734969,
+                    "rms": 0.12017037550406601
+                  },
+                  "ratios_l": {
+                    "533639": 0.2882970164793977,
+                    "769895": 0.10703218504772868
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 573,
+                    "new": 0,
+                    "peak": 0.9474377626401416,
+                    "rms": 0.07551689480522594
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 15,
+                    "new": 0,
+                    "peak": 0.30613677961710706,
+                    "rms": 0.14583754194999277
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.35270776280384636,
+                    "rms": 0.17039005245230002
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5576486632982761,
+                    "rms": 0.2926288285476345
+                  },
+                  "ratios_l": {
+                    "533639": 0.05997853994898613,
+                    "769895": 0.5475284924298246
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.317043918421861,
+                    "rms": 0.025885503759468707
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.029861930895648803,
+                    "rms": 0.008511721943878099
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03892753832418548,
+                    "rms": 0.01407708553809111
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.11223341434744923,
+                    "rms": 0.03207880010924134
+                  },
+                  "ratios_l": {
+                    "533639": 0.0020637157899381286,
+                    "769895": 0.02742465647466847
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "default": {
+      "versions": {
+        "torch": "2.8.0+cpu",
+        "numpy": "2.0.2"
+      },
+      "cases": {
+        "music_original": {
+          "input": "d1e2014cd40bfe921ba339a115cdf2baa35ff0a7622b72bd12e127e194268091",
+          "samples": 479832,
+          "frozen": {
+            "vocals": "6aca983417649dab2cdd47ceb8d3cdcdf34613dbfabacae8836522c51f9ee2fa",
+            "piano": "dd64a661c65f7d8d493bb4feb78878273dec551c8b7768a112d204b7548c83f5",
+            "drums": "1c000db96cac37523613e3846de6c2f14ca8d465936158458d537efbde4c7edf",
+            "bass": "b863e41ab186d4fb36a7c8f8721e72b068df600b3c95329a44f0688ee3d6ed34",
+            "other": "60b73b935ce9b41e47a13c58576a57e50db5e2c470ef94afce6d3bffc5eb70b2"
+          },
+          "policies": {
+            "native": {
+              "hashes": {
+                "vocals": "e02ca3be5871f52a53b7866bb2fc41578892b5b9afef3868a89ded3376d28804",
+                "piano": "06ef10e667bbfa30041ab4cf5732242a7b82591a030b808bb0749f8ea11bde8d",
+                "drums": "3b4f68b4ad05bd3ab2e2dac2a7688ef3fcfb3fe0ac164a0e35b5ebbfcf91d50e",
+                "bass": "909ff38d4976532945bf21e4963b6fdcc23f822fcbe6e78a0be52e63262d7987",
+                "other": "9cda947905074d367bca5a5905178e396c2ebb88251688a06208ee6c5e25b35d"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.540631822433926,
+                    "rms": 0.024463144043456123
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24628156791529837,
+                    "rms": 0.06296277913004937
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04997208241201891,
+                    "rms": 0.009956075951912235
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 10,
+                    "failed_l": 10,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.234224117293857,
+                    "rms": 0.06738516564956686
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2568888339630745,
+                    "rms": 0.07236512168909931
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.08657995367245595,
+                    "rms": 0.023187190038703915
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 630,
+                    "failed_l": 513,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 2.0252439277967547,
+                    "rms": 0.11019452359624951
+                  },
+                  "core": {
+                    "failed": 324,
+                    "failed_l": 324,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.5203631339631105,
+                    "rms": 0.5161575417317016
+                  },
+                  "comparison": {
+                    "failed": 62,
+                    "failed_l": 48,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.368255359570648,
+                    "rms": 0.4495846765475093
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 963,
+                    "failed_l": 728,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.383189911355513,
+                    "rms": 0.13300706842728463
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9963126619013454,
+                    "rms": 0.44310956314495686
+                  },
+                  "comparison": {
+                    "failed": 92,
+                    "failed_l": 92,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.0441609290089786,
+                    "rms": 0.5605029723213434
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3528036051285525,
+                    "rms": 0.0312726008059092
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.039975353716143136,
+                    "rms": 0.008910880795154973
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03694527746091598,
+                    "rms": 0.012313044125581327
+                  }
+                }
+              }
+            },
+            "all_tail": {
+              "hashes": {
+                "vocals": "a79e8157de7c572ba2763cc5e44bc13bdc292200defe4b5e6a9429bc480cc81d",
+                "piano": "01fd6ebd38beb992e5972bd1c1c3ebdcde18c0a512cab97a4d08b57e565c91aa",
+                "drums": "daa1ce57f9f70b1daa575543e9d37bf162a6eaf303943192c8a6caed03f84edf",
+                "bass": "43948055c98ba7a5dd259bd37817b5805ed121468e8b403e99a31a9717244fa3",
+                "other": "960d2447c13512cf4535142951c8a9a43ce972ddbddd1b2fb82d49996795eb9c"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3039192617009261,
+                    "rms": 0.015770143429089226
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3039192617009261,
+                    "rms": 0.0675518056808613
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03565354106721097,
+                    "rms": 0.006982397872576481
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 10,
+                    "new": 0,
+                    "peak": 0.5474166337167591,
+                    "rms": 0.040131266567866426
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.30271609596177673,
+                    "rms": 0.07971584442208116
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.036620396499789716,
+                    "rms": 0.010404695277009433
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 630,
+                    "new": 0,
+                    "peak": 0.8689897868349356,
+                    "rms": 0.05438036209027304
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.16841111266921996,
+                    "rms": 0.049443505405094075
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 62,
+                    "new": 0,
+                    "peak": 0.5436548738005391,
+                    "rms": 0.17235031235085016
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 963,
+                    "new": 0,
+                    "peak": 0.5285226187336014,
+                    "rms": 0.057684838277762995
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.15512344422218644,
+                    "rms": 0.051320697010034215
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 92,
+                    "new": 0,
+                    "peak": 0.3860458629622181,
+                    "rms": 0.2164674565727912
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.17273564886396003,
+                    "rms": 0.01786589978203215
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.015507232750705252,
+                    "rms": 0.004417310910012598
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.031235808219507423,
+                    "rms": 0.007230917729198149
+                  }
+                }
+              }
+            },
+            "D6_p_vocals": {
+              "hashes": {
+                "vocals": "b153bcc8c082978777a7a23dd9a2f40f5e2c9c0a3b3c53d2813f1f38e895c56d",
+                "piano": "bbe9eef220771ecd2a66b4729ad7540ae33ad801c052e33865f0f272d33a7b74",
+                "drums": "3eacfae32899a0200c4be14e0ffe1d4df7d4def468b427a4d0862e0e441c1ba3",
+                "bass": "97ebaf74d827e15e6d57736a45f9b814dea123b9038740978ca670d2d1ab6259",
+                "other": "866330137ea8dab11e22d32ed5392e3c0f824a524e5fbf8b2d05b338bfd787b7"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2773268766411898,
+                    "rms": 0.014579363719613015
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2773268766411898,
+                    "rms": 0.06059560035491625
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04182909667931449,
+                    "rms": 0.006895666535223055
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 10,
+                    "new": 0,
+                    "peak": 0.5996561504951431,
+                    "rms": 0.04162096016599401
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.28827549649409784,
+                    "rms": 0.07205223221312416
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04040584990615603,
+                    "rms": 0.011447223671726297
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 2,
+                    "failed_l": 2,
+                    "fixed": 630,
+                    "new": 2,
+                    "peak": 1.003181283501258,
+                    "rms": 0.05929600191305201
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.5119337158789102,
+                    "rms": 0.1928068992247082
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 62,
+                    "new": 0,
+                    "peak": 0.5635695593518045,
+                    "rms": 0.17424757394659224
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 963,
+                    "new": 0,
+                    "peak": 0.5993574370762724,
+                    "rms": 0.06348848860740336
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.39447615888557036,
+                    "rms": 0.17855347361492283
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 92,
+                    "new": 0,
+                    "peak": 0.3997214678195501,
+                    "rms": 0.216952948983569
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2743778464189459,
+                    "rms": 0.026768578319763724
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.030249156544181244,
+                    "rms": 0.0076724843474878035
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03358807230443884,
+                    "rms": 0.012710701484211743
+                  }
+                }
+              }
+            },
+            "D6_p_all": {
+              "hashes": {
+                "vocals": "c35d0465dab5489814ba2a1ea63ae2ae7394b5ef75caf4c49ff2cad7e6108db7",
+                "piano": "2bf1f4ef862416521df1703f0ca05c63a2f4169c59f317c4b965f93d7d1b5d07",
+                "drums": "aa221599ca5336e0cd647aeba14d380a9088a01e1ffea90fc9cc73ffc42f6cec",
+                "bass": "851a40dfaa0a20b07ca810be8972bd1a24e8e91e1c23681b19ec1a47cc31a777",
+                "other": "14a52f37de2273f468ca6d6c885c81c7cb3cc2f0aeaf38e829016cbcb5385c22"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.274156923455261,
+                    "rms": 0.014805746198754296
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.274156923455261,
+                    "rms": 0.060593910192542046
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.041664415196325064,
+                    "rms": 0.007079672860632918
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 10,
+                    "new": 0,
+                    "peak": 0.5999501815464285,
+                    "rms": 0.03970325831975035
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2846541696926056,
+                    "rms": 0.07210923395145641
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03176189380235946,
+                    "rms": 0.00952292818195484
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 2,
+                    "failed_l": 2,
+                    "fixed": 630,
+                    "new": 2,
+                    "peak": 1.0081734197023304,
+                    "rms": 0.059258307602425994
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.5118304131851834,
+                    "rms": 0.19284092865472865
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 62,
+                    "new": 0,
+                    "peak": 0.5603955847271207,
+                    "rms": 0.17422252974141145
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 963,
+                    "new": 0,
+                    "peak": 0.6004824627676404,
+                    "rms": 0.0635106990295026
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.393622314385818,
+                    "rms": 0.17838153376435056
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 92,
+                    "new": 0,
+                    "peak": 0.39996345472153155,
+                    "rms": 0.21697365844542915
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2228981774018762,
+                    "rms": 0.0191618925205665
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.01712904045272914,
+                    "rms": 0.004388601037083774
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.02352937518952114,
+                    "rms": 0.0068778748266905545
+                  }
+                }
+              }
+            },
+            "drums_D6": {
+              "hashes": {
+                "vocals": "cc59779838402c61017b1a91420c5c86f410af6e5b1a54a96d2acf96cb6c85fc",
+                "piano": "8c710b9813787c7975509baf1ba40fb6854c8972751cd2fd4098dd0505e0bb8f",
+                "drums": "0bda23a9c7903a8ad880d0d0dfd1b6c0580d0af3097a88941a50151dd98bdabc",
+                "bass": "a36b76bc9f16713bce87ffeedceabb301be704f4564fbdc14d958116f1efd322",
+                "other": "ce77e39cff9ed6b57bd57505a9d5d9cece67ee5c7d4403e2cf2f908ac6bcecc2"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.540631822433926,
+                    "rms": 0.024195728481465697
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24532364538353357,
+                    "rms": 0.06288746815408061
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.06529090529427471,
+                    "rms": 0.010678074271314739
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 10,
+                    "new": 0,
+                    "peak": 0.973852347887016,
+                    "rms": 0.06415091387923444
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2539929239326429,
+                    "rms": 0.07184082262985886
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.06603676249991611,
+                    "rms": 0.01708534355045284
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 175,
+                    "failed_l": 54,
+                    "fixed": 522,
+                    "new": 67,
+                    "peak": 1.7511165630235705,
+                    "rms": 0.08743500960584458
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.8226567405321238,
+                    "rms": 0.2837334397066064
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 62,
+                    "new": 0,
+                    "peak": 0.8976046072174478,
+                    "rms": 0.3177937128897245
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 916,
+                    "failed_l": 628,
+                    "fixed": 638,
+                    "new": 591,
+                    "peak": 1.4515441349056744,
+                    "rms": 0.10996179434815792
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6583680175288353,
+                    "rms": 0.2607391558635082
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 92,
+                    "new": 0,
+                    "peak": 0.690374307164273,
+                    "rms": 0.39988030695206056
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.29934327069116395,
+                    "rms": 0.0309213891097342
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03842645112201337,
+                    "rms": 0.008605900987836618
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03662160877667339,
+                    "rms": 0.013165662951046713
+                  }
+                }
+              }
+            },
+            "bass_D6": {
+              "hashes": {
+                "vocals": "0c0fb623a6efe769133b888ba8bff8bbd4c4c985abfce466dd74a9d62814b008",
+                "piano": "589dbf6f1fb5a0d94085d5d1bdde7adef21a4f23ebd306e283f138a393fed531",
+                "drums": "915895c8f7974806907839771b9129098c4539ddef73a643bd65f43515bc99c8",
+                "bass": "5de6b3133f8ce2f33157e9e0e5987d713a06a35d9753faef3df7e502128e8d42",
+                "other": "6ec5996ee42f4d34900b0d135ff013aa44d63842219a0e78cbb0853e2e8d91c9"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5408841968205655,
+                    "rms": 0.024464267884947277
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24645954917485777,
+                    "rms": 0.06293277111195461
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.049525903104768745,
+                    "rms": 0.00991826309560183
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 10,
+                    "new": 0,
+                    "peak": 0.9211747450596841,
+                    "rms": 0.06257866333589336
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2588272995736882,
+                    "rms": 0.07194698557654725
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.08258187076089198,
+                    "rms": 0.02316743833227959
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 222,
+                    "failed_l": 222,
+                    "fixed": 408,
+                    "new": 0,
+                    "peak": 1.6608173620901154,
+                    "rms": 0.08848758478045281
+                  },
+                  "core": {
+                    "failed": 138,
+                    "failed_l": 138,
+                    "fixed": 186,
+                    "new": 0,
+                    "peak": 1.212291545115552,
+                    "rms": 0.417336269306477
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 62,
+                    "new": 0,
+                    "peak": 0.9037171229103955,
+                    "rms": 0.3027511268479524
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 16,
+                    "failed_l": 16,
+                    "fixed": 947,
+                    "new": 0,
+                    "peak": 1.0051975150676886,
+                    "rms": 0.09768417150556387
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7351601142867448,
+                    "rms": 0.35652515452755246
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 92,
+                    "new": 0,
+                    "peak": 0.6834902097865898,
+                    "rms": 0.3734554591926656
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.35201928954241607,
+                    "rms": 0.031053681653047328
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.030841384006642623,
+                    "rms": 0.007590253345749104
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.037862887581025656,
+                    "rms": 0.01245143786007067
+                  }
+                }
+              }
+            },
+            "pair_D6": {
+              "hashes": {
+                "vocals": "20661b90dfdfb4f67a7e577e2ead5a04bacddefd57562328071257727d2f9edf",
+                "piano": "11dab482fe80b9c2726fcfe206b2f04b89bd0da229cb285a27686494be579393",
+                "drums": "5cc94ae9791673b2426d39155ad2dbb85d2da91f72bf85a5fa4d79c2aff3a17a",
+                "bass": "1e117cd454329a0ff86f75ac38561f9c9622b85a7e8fdd6ede1bb4e144d4bf5d",
+                "other": "4b44745424bf35473becf8fc0a54dba34bdc9f1f58f75a77556db2422ed0342b"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.540448277425461,
+                    "rms": 0.02419736866074945
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24536768122007702,
+                    "rms": 0.06289172115640729
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.06424982024402431,
+                    "rms": 0.010587864026949782
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 10,
+                    "new": 0,
+                    "peak": 0.7650851276546126,
+                    "rms": 0.05900038565089287
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24871356595309474,
+                    "rms": 0.07137406987655646
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.06745569702839316,
+                    "rms": 0.017046659710881838
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 630,
+                    "new": 0,
+                    "peak": 0.7871618982907239,
+                    "rms": 0.06298738074793384
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.5146081078387269,
+                    "rms": 0.1923706124193644
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 62,
+                    "new": 0,
+                    "peak": 0.5514694972447065,
+                    "rms": 0.17444791179281102
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 963,
+                    "new": 0,
+                    "peak": 0.8567070639766897,
+                    "rms": 0.0679941421250334
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3942551691323169,
+                    "rms": 0.1793024013912816
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 92,
+                    "new": 0,
+                    "peak": 0.39992456205597915,
+                    "rms": 0.21652006119692213
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.29879540318614217,
+                    "rms": 0.03069683533966845
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.02933803737116374,
+                    "rms": 0.007367144729358823
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.037457512246591294,
+                    "rms": 0.013231025573776223
+                  }
+                }
+              }
+            }
+          }
+        },
+        "music_multiwindow": {
+          "input": "44e0ffe396e9bd9ed80d7c4a39b8d2c582f8e64c0de18e87803982764abbdcf2",
+          "samples": 1048713,
+          "frozen": {
+            "vocals": "8192020d7efe7cdfb4d7202d4d43d9554773650fa08e651d4c717ca09d63b6f1",
+            "piano": "578d6dbc4d281df57a6ffee05e1ea15b1c9b290beb1c2bbadee8cddb8264c29f",
+            "drums": "49304d6bf3896ca9e26dc9ea3f0ae69222e17010da908f71fe670ac18030d15c",
+            "bass": "dfd9b7b85355eacb74796468c18bb5b4c0bcdb3b24a9b0a733ef03b23b4857cb",
+            "other": "aff1c3231c301d6708a9505e6803e3cb48c972bde273aa9431d07da0e7ec9107"
+          },
+          "policies": {
+            "native": {
+              "hashes": {
+                "vocals": "90db91968eb3c71e0aee714abdf1ee94a9024c1d5de965dcf7d0e61caaa9998d",
+                "piano": "1665ed1640829887829a2c5e34ac95aed96765c36921a33d58026f102326e0bc",
+                "drums": "960dd94c467246e5be9420980289f996118b4603676448969f154fc492287bf7",
+                "bass": "b95f88243c67920e0ed5f6ddec2343b79ffbdb654629d6a5bc196db414c1d7f8",
+                "other": "c240f234a387386f81dcb7f323193320fd842595b531e0b309d41c636d3fc0fe"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.48769237277719185,
+                    "rms": 0.025998301533393074
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24628156791529837,
+                    "rms": 0.06296277913004937
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.05217351756489548,
+                    "rms": 0.009703101457958512
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.06669370581460733,
+                    "rms": 0.025665663761614364
+                  },
+                  "ratios_l": {
+                    "533639": 8.921152118001684e-05,
+                    "769895": 0.01704369766938541
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9809554558884958,
+                    "rms": 0.07013567557507064
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2568888339630745,
+                    "rms": 0.07236512168909931
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.09424159238479661,
+                    "rms": 0.024786090091676136
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9809554558884958,
+                    "rms": 0.26179200076139914
+                  },
+                  "ratios_l": {
+                    "533639": 0.906893578681047,
+                    "769895": 0.04235779288790066
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 886,
+                    "failed_l": 687,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 2.0252439277967547,
+                    "rms": 0.10525259058652707
+                  },
+                  "core": {
+                    "failed": 324,
+                    "failed_l": 324,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.5203631339631105,
+                    "rms": 0.5161575417317016
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5726493924539607,
+                    "rms": 0.17097474987870828
+                  },
+                  "piano": {
+                    "failed": 52,
+                    "failed_l": 3,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.6758667112800023,
+                    "rms": 0.43861798090049603
+                  },
+                  "ratios_l": {
+                    "533639": 0.337449294698836,
+                    "769895": 0.15819755998697932
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 922,
+                    "failed_l": 865,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 1.295041496692345,
+                    "rms": 0.1188933733813467
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9963126619013454,
+                    "rms": 0.44310956314495686
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.44579625749209206,
+                    "rms": 0.20103606012831857
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6832382177872217,
+                    "rms": 0.36907880858325703
+                  },
+                  "ratios_l": {
+                    "533639": 0.09064425962215197,
+                    "769895": 0.37080754244781033
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3847998623150443,
+                    "rms": 0.027221960164340975
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.039975353716143136,
+                    "rms": 0.008910880795154973
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.038569699257395874,
+                    "rms": 0.013619267227626169
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.11572371047162239,
+                    "rms": 0.04033083895455516
+                  },
+                  "ratios_l": {
+                    "533639": 0.001428726316111012,
+                    "769895": 0.07220853699447284
+                  }
+                }
+              }
+            },
+            "all_tail": {
+              "hashes": {
+                "vocals": "105d2d3f014194a0119e9c8b8be5461edd413aca14a3a3eb0168611bd424f0a2",
+                "piano": "0765212bf95f5152b2be4d84fe2b5b2d73519892651798f09cfb3d8a5051d52c",
+                "drums": "b4af470d2bfa33f24d8ff0b16016f733bb232e994323f9a23c7493e7c708c428",
+                "bass": "fa11843970cdc8ee8045a40595e9c233973ddb412edcc8aa34dc01dfa6e848bd",
+                "other": "3244228bb8eb1b5556d5a3cf11b12fd78801bb29fa0118270e753c7b2791d436"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.33441436847357964,
+                    "rms": 0.016001507312537352
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3039192617009261,
+                    "rms": 0.0675518056808613
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03209310685700404,
+                    "rms": 0.0053743536012519095
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.05683807421093458,
+                    "rms": 0.019770021342074735
+                  },
+                  "ratios_l": {
+                    "533639": 3.673950515466545e-05,
+                    "769895": 0.01949016144967997
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9198170573771826,
+                    "rms": 0.044121227691518904
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.30271609596177673,
+                    "rms": 0.07971584442208116
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03361908774507113,
+                    "rms": 0.011289614464378228
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6660647832811146,
+                    "rms": 0.19283789489374986
+                  },
+                  "ratios_l": {
+                    "533639": 0.9198170573771826,
+                    "769895": 0.017920604683342587
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 886,
+                    "new": 0,
+                    "peak": 0.8105848444078396,
+                    "rms": 0.05519675347171849
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.16841111266921996,
+                    "rms": 0.049443505405094075
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.48886487759072705,
+                    "rms": 0.12746719717142968
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 52,
+                    "new": 0,
+                    "peak": 0.6026823079223219,
+                    "rms": 0.14944648191995072
+                  },
+                  "ratios_l": {
+                    "533639": 0.12099022330938658,
+                    "769895": 0.26362437692814256
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 922,
+                    "new": 0,
+                    "peak": 0.6385375544892636,
+                    "rms": 0.06465137423056828
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.15512344422218644,
+                    "rms": 0.051320697010034215
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.36002754073147986,
+                    "rms": 0.15434952752461364
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3981467750211357,
+                    "rms": 0.17038281105486763
+                  },
+                  "ratios_l": {
+                    "533639": 0.3287545535549691,
+                    "769895": 0.21553826847517352
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.17881630054971892,
+                    "rms": 0.015106964341755598
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.015507232750705252,
+                    "rms": 0.004417310910012598
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.025494681415448025,
+                    "rms": 0.008706408396196111
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.09178110169145413,
+                    "rms": 0.023424958707239346
+                  },
+                  "ratios_l": {
+                    "533639": 0.00015874736845677913,
+                    "769895": 0.0558704437755214
+                  }
+                }
+              }
+            },
+            "D6_p_vocals": {
+              "hashes": {
+                "vocals": "868db8cf37dce909bd6e3ece8ac232378855a58b8683a260efe91b5b5b808b68",
+                "piano": "8d139c166b6d57fb90a149651e2c2eac139899af78a3957aaacc32ce8d6cfdc1",
+                "drums": "060fa536fdfdbbe1a0c35162db0bd26b30d0e4715a572272a3af685f853fc492",
+                "bass": "ccd00d5df583ac9784a99c057f4b7eb6a55ad513e32e59563ffb24fa834d1fb4",
+                "other": "240ce9c69fe1ca1ed45cceef4da82beb865973ff55b0f90f43e00d0af444a410"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4595359487055376,
+                    "rms": 0.01676229226730579
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2773268766411898,
+                    "rms": 0.06059560035491625
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03193712900957895,
+                    "rms": 0.005812113842771796
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07763076301751093,
+                    "rms": 0.03006761031922719
+                  },
+                  "ratios_l": {
+                    "533639": 3.4920717770771114e-05,
+                    "769895": 0.015820465779238135
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7225147696760919,
+                    "rms": 0.045071518157634695
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.28827549649409784,
+                    "rms": 0.07205223221312416
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.046642224169187854,
+                    "rms": 0.011753057741231632
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5575533939318594,
+                    "rms": 0.1638254405864017
+                  },
+                  "ratios_l": {
+                    "533639": 0.7225147696760919,
+                    "769895": 0.014119264295966888
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 1,
+                    "failed_l": 1,
+                    "fixed": 886,
+                    "new": 1,
+                    "peak": 1.017798552411229,
+                    "rms": 0.059522647563658895
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.5119337158789102,
+                    "rms": 0.1928068992247082
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.8560966949863209,
+                    "rms": 0.22006612911290457
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 52,
+                    "new": 0,
+                    "peak": 0.5113263632858168,
+                    "rms": 0.13979686376120246
+                  },
+                  "ratios_l": {
+                    "533639": 0.20511623795419442,
+                    "769895": 0.22514141003075905
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 922,
+                    "new": 0,
+                    "peak": 0.9296745686303335,
+                    "rms": 0.07094109257187242
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.39447615888557036,
+                    "rms": 0.17855347361492283
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6248823178825466,
+                    "rms": 0.269598195514369
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4337252496405509,
+                    "rms": 0.18981989004693425
+                  },
+                  "ratios_l": {
+                    "533639": 0.048253411838658014,
+                    "769895": 0.22239696760742345
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.298943291513492,
+                    "rms": 0.023383437676755672
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.030249156544181244,
+                    "rms": 0.0076724843474878035
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.036874482397159306,
+                    "rms": 0.013359846631920764
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.13121759834452318,
+                    "rms": 0.03929892778606661
+                  },
+                  "ratios_l": {
+                    "533639": 0.00031749473691355826,
+                    "769895": 0.08373272774712608
+                  }
+                }
+              }
+            },
+            "D6_p_all": {
+              "hashes": {
+                "vocals": "81b069d9ac65f639576b5ceb3b38e19c124b3c1324a24a59b732c18ab2a0fd7e",
+                "piano": "bff747baa9ff6bcd8be1d7d6bf5f62a3263c53651cc65628ac000e572fd7a758",
+                "drums": "08c05b7e36c5f4c643d77347edf05fae2a696f91e4e44761f22a87dc6d4821a8",
+                "bass": "5784ef996f030c90135f82c13b95dbf8aeb007605223f858c3e7f0a62eed553a",
+                "other": "0194cd7806af505f2b5b4b27ef834e87ba20827c2ca0e12ab4ab0221d742e294"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4602803846811422,
+                    "rms": 0.016635302064631565
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.274156923455261,
+                    "rms": 0.060593910192542046
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.029209903909344127,
+                    "rms": 0.0055144361601956226
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07798727628050754,
+                    "rms": 0.030505422528700563
+                  },
+                  "ratios_l": {
+                    "533639": 3.819453506178091e-05,
+                    "769895": 0.02120268609588616
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7219032122020783,
+                    "rms": 0.04385458824512151
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2846541696926056,
+                    "rms": 0.07210923395145641
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.036643279442335974,
+                    "rms": 0.010413470089142072
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.58779213976293,
+                    "rms": 0.16500042671551043
+                  },
+                  "ratios_l": {
+                    "533639": 0.7219032122020783,
+                    "769895": 0.011947069788895058
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 1,
+                    "failed_l": 1,
+                    "fixed": 886,
+                    "new": 1,
+                    "peak": 1.0172793778042604,
+                    "rms": 0.059508371186243
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.5118304131851834,
+                    "rms": 0.19284092865472865
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.8515789139200285,
+                    "rms": 0.2196717054233149
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 52,
+                    "new": 0,
+                    "peak": 0.5105926038013218,
+                    "rms": 0.13758529408313888
+                  },
+                  "ratios_l": {
+                    "533639": 0.20511623795419442,
+                    "769895": 0.24124095875660126
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 922,
+                    "new": 0,
+                    "peak": 0.9296745686303335,
+                    "rms": 0.07091008131217097
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.393622314385818,
+                    "rms": 0.17838153376435056
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6256928007851179,
+                    "rms": 0.26965626951358274
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4368922281671335,
+                    "rms": 0.19050879436722054
+                  },
+                  "ratios_l": {
+                    "533639": 0.048253411838658014,
+                    "769895": 0.22122952945725324
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.21885474399758412,
+                    "rms": 0.015795310527063317
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.01712904045272914,
+                    "rms": 0.004388601037083774
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.02287500599457128,
+                    "rms": 0.0075349171850265925
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.09284935893713546,
+                    "rms": 0.025531263637043097
+                  },
+                  "ratios_l": {
+                    "533639": 0.0,
+                    "769895": 0.0558704437755214
+                  }
+                }
+              }
+            },
+            "drums_D6": {
+              "hashes": {
+                "vocals": "46f4b75790d9eadb77d68966ac43440441f1a8a93a3410d06ff9b292395f25f3",
+                "piano": "715f11d1e98f4135c81d2277a8e409c2143002d412f0336ea313586d845cde88",
+                "drums": "e426aca87998fcdc7c3c370a1d43b5439b1138bf211bc31ad9248c569a6e7e73",
+                "bass": "843a0fbf9b126d3d2a9f9837b154bb39089d434ce3ff391c978dc4e521bf05d4",
+                "other": "e809762864af519b84b32a745420744915565aac627828b0712dbd58293fba48"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.48751867769295104,
+                    "rms": 0.025771432734903475
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24532364538353357,
+                    "rms": 0.06288746815408061
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.056627354430191436,
+                    "rms": 0.009111890423820155
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07924658609439159,
+                    "rms": 0.03351282553592402
+                  },
+                  "ratios_l": {
+                    "533639": 6.283910411354907e-05,
+                    "769895": 0.0026911101583240124
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9659028969482901,
+                    "rms": 0.065246611122294
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2539929239326429,
+                    "rms": 0.07184082262985886
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07503833213062752,
+                    "rms": 0.020417646357132398
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7283411622802054,
+                    "rms": 0.20441164638196163
+                  },
+                  "ratios_l": {
+                    "533639": 0.7254398606131189,
+                    "769895": 0.09340436380408863
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 108,
+                    "failed_l": 45,
+                    "fixed": 877,
+                    "new": 99,
+                    "peak": 1.5722411825265934,
+                    "rms": 0.08030139616803597
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.8226567405321238,
+                    "rms": 0.2837334397066064
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5391240355185811,
+                    "rms": 0.17284057796961763
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 52,
+                    "new": 0,
+                    "peak": 0.5175719853546293,
+                    "rms": 0.1419938528578213
+                  },
+                  "ratios_l": {
+                    "533639": 0.2878243984195954,
+                    "769895": 0.027291257811612842
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 92,
+                    "failed_l": 0,
+                    "fixed": 877,
+                    "new": 47,
+                    "peak": 1.2573837569142687,
+                    "rms": 0.09514590652826994
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6583680175288353,
+                    "rms": 0.2607391558635082
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4715202915290024,
+                    "rms": 0.22047298164713777
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5879368883607069,
+                    "rms": 0.3171449160893294
+                  },
+                  "ratios_l": {
+                    "533639": 0.10733001885608044,
+                    "769895": 0.5144024349187452
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.38003792033135453,
+                    "rms": 0.026949812333138753
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03842645112201337,
+                    "rms": 0.008605900987836618
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04105245077754909,
+                    "rms": 0.014013216770190635
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.12469528859690436,
+                    "rms": 0.03975833300530502
+                  },
+                  "ratios_l": {
+                    "533639": 0.001428726316111012,
+                    "769895": 0.08154459026244508
+                  }
+                }
+              }
+            },
+            "bass_D6": {
+              "hashes": {
+                "vocals": "937701a10c6ade92eef8291b2db47c2c90c62d34fc60d4b086a36332f98a16ef",
+                "piano": "dc49234e29095cdf12d68f4fe90a35e4135c24f37f1fd65679ac99755c493e50",
+                "drums": "fdc54c1bbe081f957e62c7b92aed732e4b0318716273dab5cfbb6399f3920f6c",
+                "bass": "72f0c966c39520633dd29f53aa183ab8b57509d3e1a00e4667d6ef5d0e0ac05f",
+                "other": "b189551c7611c4db6ef28db04a295d23a170278616d9f527b2414f7ee23b1de5"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4873449826087102,
+                    "rms": 0.025988190628852045
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24645954917485777,
+                    "rms": 0.06293277111195461
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.052809779974223474,
+                    "rms": 0.009721661810336315
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.06686255063945443,
+                    "rms": 0.025665413708234226
+                  },
+                  "ratios_l": {
+                    "533639": 8.902964244162741e-05,
+                    "769895": 0.016962148876708927
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9710144131760864,
+                    "rms": 0.06744041935403751
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.2588272995736882,
+                    "rms": 0.07194698557654725
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.09776825747886794,
+                    "rms": 0.024727008759576244
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.9470930610277951,
+                    "rms": 0.2519390276577904
+                  },
+                  "ratios_l": {
+                    "533639": 0.9249518323948436,
+                    "769895": 0.05158961954295593
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 360,
+                    "failed_l": 228,
+                    "fixed": 581,
+                    "new": 55,
+                    "peak": 1.734821193794599,
+                    "rms": 0.09387009699590772
+                  },
+                  "core": {
+                    "failed": 138,
+                    "failed_l": 138,
+                    "fixed": 186,
+                    "new": 0,
+                    "peak": 1.212291545115552,
+                    "rms": 0.417336269306477
+                  },
+                  "comparison": {
+                    "failed": 11,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 11,
+                    "peak": 1.0557917449468828,
+                    "rms": 0.30075946189092934
+                  },
+                  "piano": {
+                    "failed": 42,
+                    "failed_l": 0,
+                    "fixed": 11,
+                    "new": 1,
+                    "peak": 1.734821193794599,
+                    "rms": 0.4222528191700194
+                  },
+                  "ratios_l": {
+                    "533639": 0.2556863703530396,
+                    "769895": 0.08742376031753626
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 415,
+                    "failed_l": 121,
+                    "fixed": 836,
+                    "new": 329,
+                    "peak": 1.2513117064730044,
+                    "rms": 0.10388335966255985
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7351601142867448,
+                    "rms": 0.35652515452755246
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.8081039416567815,
+                    "rms": 0.36499460789759264
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6204665636835687,
+                    "rms": 0.3356076710478321
+                  },
+                  "ratios_l": {
+                    "533639": 0.0766642991829146,
+                    "769895": 0.35504712742051264
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.38392611149234895,
+                    "rms": 0.027113847248846253
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.030841384006642623,
+                    "rms": 0.007590253345749104
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.03933856859695122,
+                    "rms": 0.013695895088956706
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.11504870316387887,
+                    "rms": 0.040349778975503806
+                  },
+                  "ratios_l": {
+                    "533639": 0.0015874736845677914,
+                    "769895": 0.07264616449140904
+                  }
+                }
+              }
+            },
+            "pair_D6": {
+              "hashes": {
+                "vocals": "03d6e281a5f9cddf3792b8819d05ed2830ca92837c7ece75ce2492a5de83676b",
+                "piano": "752510d9884e547f11042933eede76e6caa80684b57b8afb31225edd62dfecaf",
+                "drums": "ee71765b5dd47bb045a04bca8321aebb76919d731f5568ff7b2d3919aa17c1db",
+                "bass": "25a257ade98bf7e9c166c83d55dccd6948b2a37a9b7688f15925ab84c79354e8",
+                "other": "655f50f20461adfb8764d061f897f66efd39c6ee30016292c11b1000beda8fa8"
+              },
+              "frozen": {
+                "vocals": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.4868673211270479,
+                    "rms": 0.025762764532387312
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24536768122007702,
+                    "rms": 0.06289172115640729
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.05789987924884742,
+                    "rms": 0.009136182778089393
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07924658609439159,
+                    "rms": 0.03348686313579709
+                  },
+                  "ratios_l": {
+                    "533639": 6.293004348274378e-05,
+                    "769895": 0.0026911101583240124
+                  }
+                },
+                "piano": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.8130000429878713,
+                    "rms": 0.06253694163852565
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.24871356595309474,
+                    "rms": 0.07137406987655646
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.07831471776640993,
+                    "rms": 0.020365269556663533
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.7580329142074878,
+                    "rms": 0.2009446819223913
+                  },
+                  "ratios_l": {
+                    "533639": 0.744023130648946,
+                    "769895": 0.10372228771267983
+                  }
+                },
+                "drums": {
+                  "full": {
+                    "failed": 6,
+                    "failed_l": 0,
+                    "fixed": 886,
+                    "new": 6,
+                    "peak": 1.0908483266971019,
+                    "rms": 0.06347249829148471
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 324,
+                    "new": 0,
+                    "peak": 0.5146081078387269,
+                    "rms": 0.1923706124193644
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.8383221927103522,
+                    "rms": 0.22035766587348976
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 52,
+                    "new": 0,
+                    "peak": 0.5770700575698284,
+                    "rms": 0.13534176509214113
+                  },
+                  "ratios_l": {
+                    "533639": 0.2070067101934036,
+                    "769895": 0.045546586566271516
+                  }
+                },
+                "bass": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 922,
+                    "new": 0,
+                    "peak": 0.9419387011674701,
+                    "rms": 0.0756427000209633
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3942551691323169,
+                    "rms": 0.1793024013912816
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.6246121569150228,
+                    "rms": 0.26977255625988844
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.5118665418877528,
+                    "rms": 0.2779949680296076
+                  },
+                  "ratios_l": {
+                    "533639": 0.06042950641476798,
+                    "769895": 0.4995175985040751
+                  }
+                },
+                "other": {
+                  "full": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.3793389196731982,
+                    "rms": 0.026830841556987752
+                  },
+                  "core": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.02933803737116374,
+                    "rms": 0.007367144729358823
+                  },
+                  "comparison": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.04091959494979003,
+                    "rms": 0.014079153857016729
+                  },
+                  "piano": {
+                    "failed": 0,
+                    "failed_l": 0,
+                    "fixed": 0,
+                    "new": 0,
+                    "peak": 0.12460471638800884,
+                    "rms": 0.03947813678075271
+                  },
+                  "ratios_l": {
+                    "533639": 0.001428726316111012,
+                    "769895": 0.08154459026244508
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
