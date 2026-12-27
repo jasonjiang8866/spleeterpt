@@ -14,7 +14,9 @@ from paired_pcm import ROOT, SIZE, manifest, verify_reference
 
 LENGTH = 61_976_587
 DIGEST = "b8192e75f222c49d81c35b7130e20e36014cd67e90a86e4ebabe96319d5e4347"
-SNAPSHOT = "172c50e5310b22ceab3d4813a4ba1146c682db682c8aebc4c03ad235de376964"
+# step90-validation-v1, as recorded by the 50-file validation benchmark and
+# the five-stem CUDA study. The 500-file training snapshot is a different object.
+VALIDATION_SNAPSHOT_SHA256 = "308c47f1005e1409b6f4f592480a708ffea4d6c92ac0c15fb10f1908810a1bec"
 
 
 def descriptor():
@@ -145,7 +147,7 @@ def retrieve(result, output, meta, experiment):
         "global_volume_id": meta["global_volume_id"],
         "pod_id": meta["pod_id"],
         "experiment": experiment,
-        "snapshot_sha256": SNAPSHOT,
+        "snapshot_sha256": VALIDATION_SNAPSHOT_SHA256,
         "transfer": descriptor(),
     }
     if any(report.get(k) != v for k, v in expected.items()):

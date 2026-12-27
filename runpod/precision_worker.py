@@ -19,7 +19,7 @@ from gpu_profile import ADA, MIG24
 from paired_pcm import ROOT, SIZE, verify_reference
 from paired_pcm import manifest as frozen_manifest
 from precision_status import READY, mark
-from precision_transfer import SNAPSHOT, descriptor
+from precision_transfer import VALIDATION_SNAPSHOT_SHA256, descriptor
 
 WORKSPACE = Path("/workspace")
 GLOBAL = Path("/global")
@@ -67,16 +67,31 @@ def environment(env=None):
     return TARGETS[env["SPT_GPU_ID"]], expiry - 240
 
 
+def step(name):
+    if os.getenv("SPT_RELAY_COMMITMENT"):
+        mark(WORKSPACE, name)
+
+
 def snapshot_hash():
     # Only read the receipt and provenance, never audio or holdout data on the mount.
-    if not os.path.ismount("/global"):
+    if not os.path.ismount(GLOBAL):
         raise ValueError("Missing existing Global Volume")
-    root = Path("/global") / PREFIX
-    snapshot = manifest(checked_path(root, "musdb18/provenance.json").read_text())
+    root = GLOBAL / PREFIX
+    step("snapshot-provenance")
+    provenance = checked_path(root, "musdb18/provenance.json").read_text()
+    step("snapshot-manifest")
+    snapshot = manifest(provenance, training=False)
+    if snapshot["kind"] != PREFIX or snapshot["verified_audio_files"] != 50:
+        raise ValueError("Unexpected validation snapshot selection")
+    step("snapshot-receipt")
     raw = checked_path(root, "snapshot.json").read_bytes()
-    if raw != encoded(snapshot) or hashlib.sha256(raw).hexdigest() != SNAPSHOT:
-        raise ValueError("Unverified Global Volume snapshot")
-    return SNAPSHOT
+    if raw != encoded(snapshot):
+        raise ValueError("Validation snapshot differs from reconstructed manifest")
+    step("snapshot-digest")
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != VALIDATION_SNAPSHOT_SHA256:
+        raise ValueError("Unexpected validation snapshot digest")
+    return digest
 
 
 def private_inputs(work, deadline):
@@ -172,10 +187,6 @@ def finish(report, path, output, target, frozen, audio, deadline):
 
 def run(output):
     os.umask(0o077)
-
-    def step(name):
-        if os.getenv("SPT_RELAY_COMMITMENT"):
-            mark(WORKSPACE, name)
 
     step("environment")
     target, deadline = environment()
