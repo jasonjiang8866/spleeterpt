@@ -1,0 +1,387 @@
+{
+  "study": "cpu-candidate-replay-v1",
+  "release_eligible": false,
+  "holdout_opened": false,
+  "profiles": {
+    "avx2": {
+      "music_original": {
+        "input": "7552bb9e02dbe335b2d0b918fcd74469c60431c6c3b8f43be525761b37a43b02",
+        "kind": "proxy",
+        "policies": {
+          "D6_p_vocals": {
+            "hashes": {
+              "vocals": "3ff8d70787b2092ca662d8a6f1494371ecff5955acdc79661ee3994b536b46c6",
+              "piano": "aab9525d105e8ced3d9f21bc4cd258a404f6789e1837b62cab9891c305e2ebad",
+              "drums": "b5b2e3ef6c42998c25975068be895d81fb05d20018e100419969f05c5dd8ae6b",
+              "bass": "3760416b7d2430029d047008e86caa3011eace530f0b97f69791bf0c3b32ef11",
+              "other": "d02ca396152b9fd05ee38115ea4d6fd4d2f02a9b52431991ec91b4ffe3430534"
+            },
+            "matches_grid": true
+          },
+          "D6_p_all": {
+            "hashes": {
+              "vocals": "1c4d5b944b5894875fcadd4f0fdf98deff07476cd5909b5f9979a1eacc1236f0",
+              "piano": "500c18c5e9d9ac89f43381b90eeacba816cdf589ff45891ad919fd64121865bb",
+              "drums": "0d87b3da4ea1a03d97f335dae023862c9c3ea41e812a8ce4cb6bd266638d7170",
+              "bass": "a1a7078ae3a02f5d2e60add7dd4d18ad013079eed66fb96fa386051570b60687",
+              "other": "1fa631ce51fa292a74659cef64cd3a2a08b8e0d4a275ea0711ce0632014b106f"
+            },
+            "matches_grid": true
+          }
+        }
+      },
+      "music_multiwindow": {
+        "input": "2f3a4e3730ed66097effa8d13ed1045c8ea425c1582a286d8fae40352ed6c173",
+        "kind": "proxy",
+        "policies": {
+          "D6_p_vocals": {
+            "hashes": {
+              "vocals": "c350822e063173f04e0428a50c6f6c7f62ca805888788b9073db0a2e6ed91730",
+              "piano": "f6cf4ea2ca7f7f8f8daaf542378f82a07c3b6c42c97aa9b168e23c9d9f181c85",
+              "drums": "8dc3ea0b391afcd78c74a93661d58e2c598597d57cc2669734bd689a86066d93",
+              "bass": "e56e0e9f9b7f3f4289e916d380007073cbf3e6d7da276876585cafa3c7b1818d",
+              "other": "ef32ef9fe3eab930536d09cbf26e1af1a408862fc4207287e182e80c0e124592"
+            },
+            "matches_grid": true
+          },
+          "D6_p_all": {
+            "hashes": {
+              "vocals": "c4d75947d4dda252354eea98f0fc1df60065a5458f0864d0d766fba1d79e39c8",
+              "piano": "8616ad222f90fcc4cd4bd8553ed58a39a311da3d0a785c1695bf14109a84e0a5",
+              "drums": "8b819e9326bb5fc69f74d50ec8e0c6f300575d42c13b5c214a71017b02b94ba4",
+              "bass": "79ad18fa635ec24a2a20aa5c92bd0f0801d4ce8c87bc2d944898ec6759c79207",
+              "other": "8b375282ceb6ecd759660b493939424d43ae8a70010a6a9a86e307e97ab95fe7"
+            },
+            "matches_grid": true
+          }
+        }
+      },
+      "silence": {
+        "input": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "kind": "frozen_edge",
+        "policies": {
+          "D6_p_vocals": {
+            "hashes": {
+              "vocals": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "piano": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "drums": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "bass": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "other": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941"
+            },
+            "vs_frozen": {
+              "vocals": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "piano": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "drums": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "bass": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "other": {
+                "failed": 0,
+                "peak": 0.0
+              }
+            }
+          },
+          "D6_p_all": {
+            "hashes": {
+              "vocals": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "piano": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "drums": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "bass": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "other": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941"
+            },
+            "vs_frozen": {
+              "vocals": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "piano": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "drums": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "bass": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "other": {
+                "failed": 0,
+                "peak": 0.0
+              }
+            }
+          }
+        }
+      },
+      "boundary_impulses": {
+        "input": "1a498502f043c54f087a960c956535951df7bc51f4546efdf1426db9992ef65c",
+        "kind": "frozen_edge",
+        "policies": {
+          "D6_p_vocals": {
+            "hashes": {
+              "vocals": "26eab2d182a897be1ab5b0407c8173c42a71d639f8e28e9f1d475f70677f77e6",
+              "piano": "8bb9aa673bec087181373816290e5e7a1d49d2918a30a3c2398918c4b1ffdacf",
+              "drums": "11669f6ef03103e561531db6f36d0d109be79eed44307dff6437acc84ad7385b",
+              "bass": "854cf30cafef28d55951da9bb31bb399ef6d68ccf8d466271c4dd3ff666db138",
+              "other": "fffe8ff26cf5d7f266b3b5d80ccb9935289e15064ad1b07dec14d92b4fda4764"
+            },
+            "vs_frozen": {
+              "vocals": {
+                "failed": 0,
+                "peak": 0.002277570480573902
+              },
+              "piano": {
+                "failed": 0,
+                "peak": 1.438126032511469e-06
+              },
+              "drums": {
+                "failed": 0,
+                "peak": 0.0022440168280782016
+              },
+              "bass": {
+                "failed": 0,
+                "peak": 8.069207670256051e-05
+              },
+              "other": {
+                "failed": 0,
+                "peak": 4.0363244020575346e-05
+              }
+            }
+          },
+          "D6_p_all": {
+            "hashes": {
+              "vocals": "f014cfde4bae312520039591725d9768f401f3cf55f18a5887e3169ff6b158c0",
+              "piano": "efc28072bdf4916728bf51f132325f0cd9c945a5c81e24800106e03daa879835",
+              "drums": "a6ca926b8000ab4bca25444161f13d9485e660f8a0c1eccc59d8e411a4842317",
+              "bass": "f6e921fc884cb0b0b6cafa0e486396f343af1386e6a3d47461098daecfbce161",
+              "other": "63004a54b24b297e1f60e2ebae5239bc6c2b7d121555d7c9dd5a5223a89862c4"
+            },
+            "vs_frozen": {
+              "vocals": {
+                "failed": 0,
+                "peak": 0.002277570480573902
+              },
+              "piano": {
+                "failed": 0,
+                "peak": 1.4438103251300915e-06
+              },
+              "drums": {
+                "failed": 0,
+                "peak": 0.0022440168280782016
+              },
+              "bass": {
+                "failed": 0,
+                "peak": 8.141903234852952e-05
+              },
+              "other": {
+                "failed": 0,
+                "peak": 4.0726876849589536e-05
+              }
+            }
+          }
+        }
+      }
+    },
+    "default": {
+      "music_original": {
+        "input": "7552bb9e02dbe335b2d0b918fcd74469c60431c6c3b8f43be525761b37a43b02",
+        "kind": "proxy",
+        "policies": {
+          "D6_p_vocals": {
+            "hashes": {
+              "vocals": "7bf352d506c6ebe74d7894c9628e4fc47386bc42cda56d837c4a346068784995",
+              "piano": "c837b8f061d22cb1b138599c878c9051039d0079f26382ec8a038b6b30d11cf6",
+              "drums": "ec3e7bd9470378c6a63eb0f24941a944573b4978b326f19dadd5201ed94883dc",
+              "bass": "94392d83d5f6a6d2adf1d04fa944bbf2401d409ea98c1d87c4f951a62c10026b",
+              "other": "1993b4e9737909c067e13372cbda317d258610266fa9adb55ee9f2b1ed0dc39d"
+            },
+            "matches_grid": true
+          },
+          "D6_p_all": {
+            "hashes": {
+              "vocals": "85e06897b8b7f68b4de28df3c549bae8ea0e132a8a1bb6d7b26ccfa7a2b1db14",
+              "piano": "329f5f775af3241ac8a6ab7152d741c2a880a04fbb4559c5199f889db4cfbe97",
+              "drums": "df048c6a98ee865c3aa62ccf31dbfcd262e5f8e939cca1b9190d38dac17378fa",
+              "bass": "e3a600135e18e68d218453b0ca65020861355ccb8f385c7091ac3b4c54601fc4",
+              "other": "f0ff24bfa1243174dfefafa17b7a77c7c3c8931410e80bc726fee04a0eb9ee56"
+            },
+            "matches_grid": true
+          }
+        }
+      },
+      "music_multiwindow": {
+        "input": "2f3a4e3730ed66097effa8d13ed1045c8ea425c1582a286d8fae40352ed6c173",
+        "kind": "proxy",
+        "policies": {
+          "D6_p_vocals": {
+            "hashes": {
+              "vocals": "5abba74fe2d371c745a27fcab14a41a0057072d612c62fc18f2a3a8c42ef55c0",
+              "piano": "1cbf2fca9bd370e96989edf87f6af0c716eb8a8d4c3e6752c61a578059f59b52",
+              "drums": "9c746ede83b0d711c6c10eb669b99203474b81af0dea4d01561f03c57449d7ee",
+              "bass": "c5251c367c08684fd9c6fd8c856da50c93e1712f90aed00b4e0bbd0f3c57eddc",
+              "other": "312438f2d0339bd74fe64c078f23077977102bc964bd7cdf4eefe862dd397d36"
+            },
+            "matches_grid": true
+          },
+          "D6_p_all": {
+            "hashes": {
+              "vocals": "7be6351146ae8ab9c4dd00eb87dcfad0693361a7e31e864166d2d2f96595e23d",
+              "piano": "bd2a64f1b40ad3e84c1eae1a66dd7891666e8bc1bfc52a9cc4e5acf85445eea3",
+              "drums": "b9db255f65bf505bdc460e51dade07c245fd02d2fe24976c13285ad5e148daab",
+              "bass": "299e517f33851637ed40e69164ce9fd9b15fbfb54dc3747972cd13d461f5c264",
+              "other": "cd97f38fb4139af0b5e2f6c098d88e4e4d2605ff3aae096ba5cc45e5b2147e41"
+            },
+            "matches_grid": true
+          }
+        }
+      },
+      "silence": {
+        "input": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+        "kind": "frozen_edge",
+        "policies": {
+          "D6_p_vocals": {
+            "hashes": {
+              "vocals": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "piano": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "drums": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "bass": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "other": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941"
+            },
+            "vs_frozen": {
+              "vocals": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "piano": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "drums": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "bass": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "other": {
+                "failed": 0,
+                "peak": 0.0
+              }
+            }
+          },
+          "D6_p_all": {
+            "hashes": {
+              "vocals": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "piano": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "drums": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "bass": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941",
+              "other": "38e36ce733732bc809b676abff13354262519b6c341b82a2c875b48ca5a60941"
+            },
+            "vs_frozen": {
+              "vocals": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "piano": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "drums": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "bass": {
+                "failed": 0,
+                "peak": 0.0
+              },
+              "other": {
+                "failed": 0,
+                "peak": 0.0
+              }
+            }
+          }
+        }
+      },
+      "boundary_impulses": {
+        "input": "1a498502f043c54f087a960c956535951df7bc51f4546efdf1426db9992ef65c",
+        "kind": "frozen_edge",
+        "policies": {
+          "D6_p_vocals": {
+            "hashes": {
+              "vocals": "c9f4547a888e71a243d9485fa93347d8abbc5c8aedbbb0f57f3d0df039442575",
+              "piano": "3886642e82934e998bd341758b2e78390115aa495e97ef81e439bd78537ba9ff",
+              "drums": "bebfceba873895ce9259d2334ec6a05e351ca10c7913c2b96d9f35c611df8d1c",
+              "bass": "00f041b68286ec247648fc2746f4de89fce66830dd35de4e69bf30a8d812ce1c",
+              "other": "4fb1de6c64dcd0f5434dbd725aece00d9a3c4e948a93cfd1a72aa05e80906c12"
+            },
+            "vs_frozen": {
+              "vocals": {
+                "failed": 0,
+                "peak": 0.0015271107976434941
+              },
+              "piano": {
+                "failed": 0,
+                "peak": 6.707399606618068e-07
+              },
+              "drums": {
+                "failed": 0,
+                "peak": 0.001533566434999354
+              },
+              "bass": {
+                "failed": 0,
+                "peak": 4.943298392589293e-05
+              },
+              "other": {
+                "failed": 0,
+                "peak": 1.8186614935301405e-05
+              }
+            }
+          },
+          "D6_p_all": {
+            "hashes": {
+              "vocals": "781fcea6b1deadde1ebe29bf9c6f3b991f9084ccd4ab77141ed4510fdad381c3",
+              "piano": "514d8118626dac2b0ab871a9393e1817565772939a4694fb55a2df99a8c15d5e",
+              "drums": "f4cd645a4fd7c0e29f7a9ec850509ef4946cd0de6fb5faecf7673eb44d3d28ac",
+              "bass": "4d2217a9b5035d84c0a976e02f6fd9cfefa9d8f75b402de3eb674df84abb4d09",
+              "other": "e24ef43a0d5e2c6ebf7bdad9acc1dcc0db4a65d8457d12f9f4521ec73d6b2f27"
+            },
+            "vs_frozen": {
+              "vocals": {
+                "failed": 0,
+                "peak": 0.0015213262870463597
+              },
+              "piano": {
+                "failed": 0,
+                "peak": 6.707399606618068e-07
+              },
+              "drums": {
+                "failed": 0,
+                "peak": 0.001533566434999354
+              },
+              "bass": {
+                "failed": 0,
+                "peak": 4.943298392589293e-05
+              },
+              "other": {
+                "failed": 0,
+                "peak": 1.800474878594839e-05
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

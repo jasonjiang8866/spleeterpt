@@ -1,0 +1,204 @@
+"""Offline checks for private CUDA staging, time bounds and report publication."""
+
+import hashlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import precision_worker as worker
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class PrecisionWorkerTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.slot = self.root / "restore.tar"
+        self.env = {
+            "SPT_TASK": "benchmark",
+            "SPT_BENCHMARK_PROFILE": "paired",
+            "SPT_PRECISION_PAIR": "true",
+            "SPT_GPU_ID": worker.ADA,
+            "TF_ENABLE_ONEDNN_OPTS": "0",
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "SPT_COMMIT": "a" * 40,
+            "SPT_EXPERIMENT": "12-1",
+            "RUNPOD_POD_ID": "pod",
+            "SPT_GLOBAL_VOLUME_ID": "global",
+            "SPT_EXPIRY": "3600",
+        }
+        self.addCleanup(os.umask, os.umask(0o077))
+        for p in (
+            patch.dict(os.environ, self.env, clear=True),
+            patch.object(worker, "WORKSPACE", self.root),
+            patch.object(worker.time, "time", return_value=10),
+        ):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def test_environment(self):
+        self.assertEqual(worker.environment(), ("4090", 3360))
+        with patch.dict(os.environ, SPT_GPU_ID=worker.MIG24):
+            self.assertEqual(worker.environment(), ("blackwell", 3360))
+        for key, bad in {
+            "SPT_GPU_ID": "other",
+            "SPT_PRECISION_PAIR": "false",
+            "SPT_COMMIT": "wrong",
+            "SPT_EXPERIMENT": "other",
+            "SPT_EXPIRY": "4200",
+            "TF_ENABLE_ONEDNN_OPTS": "1",
+            "SPT_RESULT_TOKEN": "secret",
+            "RUNPOD_API_KEY": "secret",
+        }.items():
+            with (
+                self.subTest(key=key),
+                patch.dict(os.environ, {key: bad}),
+                self.assertRaises(ValueError),
+            ):
+                worker.environment()
+        with patch.dict(os.environ, SPT_EXPIRY="249"), self.assertRaises(TimeoutError):
+            worker.environment()
+
+    def test_snapshot(self):
+        root = self.root / worker.PREFIX
+        (root / "musdb18").mkdir(parents=True)
+        (root / "musdb18/provenance.json").write_text("provenance")
+        receipt = root / "snapshot.json"
+        receipt.write_bytes(b"{}")
+        with (
+            patch.object(worker.os.path, "ismount", return_value=True) as mounted,
+            patch.object(worker, "PREFIX", str(root)),
+            patch.object(worker, "manifest", return_value={}) as manifest,
+            patch.object(worker, "SNAPSHOT", sha(b"{}")),
+        ):
+            self.assertEqual(worker.snapshot_hash(), sha(b"{}"))
+            manifest.assert_called_once_with("provenance")
+            receipt.write_bytes(b"{} ")
+            with self.assertRaises(ValueError):
+                worker.snapshot_hash()
+            mounted.return_value = False
+            with self.assertRaises(ValueError):
+                worker.snapshot_hash()
+
+    def test_wait_capped_by_upload_and_lease(self):
+        for deadline, limit in ((1000, 250), (100, 100)):
+            with (
+                patch.object(worker.time, "time", side_effect=[10, limit]),
+                self.assertRaises(TimeoutError),
+            ):
+                worker.private_inputs(self.root, deadline)
+
+    def test_split_and_verify(self):
+        raw = b"12345678mp3"
+        spec = {"bytes": len(raw), "sha256": sha(raw)}
+        pins = {"source": {"audio_sha256": sha(b"mp3")}}
+        with (
+            patch.object(worker, "descriptor", return_value=spec),
+            patch.object(worker, "frozen_manifest", return_value=pins),
+            patch.object(worker, "SIZE", 8),
+            patch.object(worker, "verify_reference") as verify,
+        ):
+            for bad in (raw[:-1], b"x" + raw[1:]):
+                self.slot.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    worker.private_inputs(self.root, 100)
+            self.slot.write_bytes(raw)
+            frozen, audio = worker.private_inputs(self.root, 100)
+            verify.assert_called_once_with(frozen)
+            self.assertEqual((frozen.read_bytes(), audio.read_bytes()), (raw[:8], raw[8:]))
+            self.assertFalse(self.slot.exists())
+            self.slot.symlink_to(frozen)
+            with self.assertRaises(ValueError):
+                worker.private_inputs(self.root, 100)
+            self.slot.unlink()
+            self.slot.write_bytes(raw)
+            pins["source"]["audio_sha256"] = "f" * 64
+            with self.assertRaises(ValueError):
+                worker.private_inputs(self.root, 100)
+
+    def test_allowlisted_graph_only(self):
+        commit = worker.frozen_manifest()["source"]["upstream_commit"]
+        pins = {"commit": commit, "sha256": {k: sha(k.encode()) for k in worker.GRAPH_FILES}}
+        prefix = f"https://raw.githubusercontent.com/deezer/spleeter/{commit}/spleeter/"
+        with (
+            patch.object(worker, "frozen_manifest", return_value=worker.frozen_manifest()),
+            patch.object(worker.json, "loads", return_value=pins),
+            patch.object(worker.urllib.request, "build_opener") as opener,
+        ):
+            fetch = opener.return_value.open
+            fetch.side_effect = lambda url, timeout: io.BytesIO(url.removeprefix(prefix).encode())
+            worker.graph_sources(self.root, 100)
+            self.assertCountEqual(
+                [c.args[0] for c in fetch.call_args_list], [prefix + k for k in worker.GRAPH_FILES]
+            )
+            self.assertEqual(
+                (self.root / "spleeter/utils/tensor.py").read_bytes(), b"utils/tensor.py"
+            )
+            fetch.side_effect = lambda *a, **kw: io.BytesIO(b"bad")
+            with self.assertRaises(ValueError):
+                worker.graph_sources(self.root, 100)
+            pins["sha256"]["audio_example.mp3"] = "bad"
+            fetch.reset_mock()
+            with self.assertRaises(ValueError):
+                worker.graph_sources(self.root, 100)
+            fetch.assert_not_called()
+
+    def test_private_cleanup_and_bound_report(self):
+        hardware = Mock(return_value=({}, "driver"))
+        validate = Mock()
+        modules = {
+            "study_cuda_precision": Mock(hardware=hardware),
+            "compare_cuda_precision": Mock(validate=validate),
+        }
+        report = {"source_commit": self.env["SPT_COMMIT"], "runtime": {}, "driver": "driver"}
+
+        def execute(cmd, **kwargs):
+            self.assertTrue(kwargs["check"])
+            self.assertEqual(kwargs["timeout"], 3350)
+            if "--output" in cmd:
+                self.assertEqual(cmd[-4:], ["--device", "cuda", "--target", "4090"])
+                cmd[cmd.index("--output") + 1].write_text(json.dumps(report))
+
+        output = self.root / "result.json"
+        with (
+            patch.dict(sys.modules, modules),
+            patch.object(sys, "path", sys.path.copy()),
+            patch.object(worker, "snapshot_hash", return_value=worker.SNAPSHOT),
+            patch.object(
+                worker,
+                "private_inputs",
+                side_effect=lambda work, _: (work / "frozen", work / "audio"),
+            ),
+            patch.object(worker, "graph_sources"),
+            patch.object(worker.subprocess, "run", side_effect=execute) as commands,
+        ):
+            worker.run(output)
+            self.assertEqual(commands.call_count, 3)
+            hardware.assert_called_once_with("cuda", "4090")
+            validate.assert_called_once_with(json.loads(output.read_text()), worker.ADA)
+            self.assertEqual(
+                json.loads(output.read_text()),
+                dict(
+                    report,
+                    experiment="12-1",
+                    pod_id="pod",
+                    global_volume_id="global",
+                    snapshot_sha256=worker.SNAPSHOT,
+                    transfer=worker.descriptor(),
+                ),
+            )
+            self.assertEqual(list(self.root.iterdir()), [output])
+            output.unlink()
+            report["source_commit"] = "b" * 40
+            with self.assertRaises(ValueError):
+                worker.run(output)
+            self.assertEqual(list(self.root.iterdir()), [])

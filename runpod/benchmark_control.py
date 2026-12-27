@@ -90,11 +90,26 @@ def launch(api):
     if os.environ.get("SPT_CONFIRM_BENCHMARK") != "true":
         raise RuntimeError("Explicit paid benchmark dispatch required")
     paired = profile == "paired"
+    precision_flag = os.environ.get("SPT_PRECISION_PAIR", "false")
+    precision_pair = precision_flag == "true"
+    if precision_flag not in ("true", "false"):
+        raise ValueError("Unknown precision replay selection")
+    if precision_pair and (
+        not paired
+        or attempt != "1"
+        or os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+        or os.environ.get("SPT_ALLOW_4090_FALLBACK", "false") != "false"
+        or os.environ.get("SPT_FFT_BATCH_STUDY", "false") != "false"
+    ):
+        raise ValueError("Precision replay requires a first-attempt manual paired target")
     if paired:
-        from paired_control import prepare
-
         if cli_acceptance or cli_profile != "default" or any(experiments):
             raise ValueError("Do not mix paired replay with other studies")
+        if precision_pair:
+            from precision_transfer import prepare
+        else:
+            from paired_control import prepare
+
         target, reference = prepare()
         cli_profile = "fft64"
     if any(owned(p, repo, repo_id) for p in api.pods()):
@@ -117,6 +132,7 @@ def launch(api):
                 or first["commit"] != sha
                 or first["gpu_id"] != ADA
                 or first["global_volume_id"] != global_volume["id"]
+                or (precision_pair and first.get("measurement_verified") is not True)
             ):
                 raise RuntimeError("First device not cleaned up or inputs changed")
     output.mkdir(mode=0o700, exist_ok=not paired)
@@ -159,7 +175,10 @@ def launch(api):
         from paired_pcm import PIN
 
         meta["frozen_sha256"] = PIN
-        meta["recipient"] = os.environ["SPT_RECIPIENT"]
+        if precision_pair:
+            meta["precision_pair"] = True
+        else:
+            meta["recipient"] = os.environ["SPT_RECIPIENT"]
     save()
     payload = {
         "name": name,
@@ -212,6 +231,8 @@ def launch(api):
         },
     }
 
+    if precision_pair:
+        payload["env"]["SPT_PRECISION_PAIR"] = "true"
     if profile == "convergence":
         payload["env"]["SPT_SNAPSHOT_SHA256"] = (
             "172c50e5310b22ceab3d4813a4ba1146c682db682c8aebc4c03ad235de376964"
@@ -257,29 +278,40 @@ def launch(api):
                 time.sleep(15)
                 continue
             if paired and not delivered and result.get("status") == "running":
-                from transfer import probe_transfer, upload_reference
+                from transfer import probe_transfer
 
                 probe_transfer(url.removesuffix("result") + "checkpoint", token)
-                upload_reference(url.removesuffix("result") + "restore", token, reference)
+                if precision_pair:
+                    from precision_transfer import upload
+                else:
+                    from transfer import upload_reference as upload
+
+                upload(url.removesuffix("result") + "restore", token, reference)
                 delivered = meta["reference_delivered"] = True
                 save()
                 print("Verified frozen PCM delivery", PIN, flush=True)
             if result.get("status") in {"passed", "failed"}:
                 if paired:
-                    from paired_control import retrieve
-
                     if not delivered:
                         raise RuntimeError("Worker stopped before reference delivery")
-                    retrieve(
-                        url.removesuffix("result") + "checkpoint",
-                        token,
-                        result,
-                        output,
-                        meta,
-                        experiment,
-                        expiry,
-                    )
-                    meta["private_export_verified"] = True
+                    if precision_pair:
+                        from precision_transfer import retrieve
+
+                        retrieve(result, output, meta, experiment)
+                        meta["measurement_verified"] = True
+                    else:
+                        from paired_control import retrieve
+
+                        retrieve(
+                            url.removesuffix("result") + "checkpoint",
+                            token,
+                            result,
+                            output,
+                            meta,
+                            experiment,
+                            expiry,
+                        )
+                        meta["private_export_verified"] = True
                     save()
                     return
                 (output / "result.json").write_text(

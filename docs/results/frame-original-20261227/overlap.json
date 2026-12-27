@@ -1,0 +1,329 @@
+{
+  "study": "original-cpu-archived-gpu-overlap-v1",
+  "exploratory": true,
+  "new_cuda_run": false,
+  "core": [
+    201728,
+    203776
+  ],
+  "verified_mp3_sha256": "4b431d535d235bd81b62f816f08c3f1afb6679d2706d84b3b75903b7df909507",
+  "converted_sha256": "0f93e93ad4629baafe6d0a2690fa386907518f8d93667dae0743e886a83f36c7",
+  "upstream_commit": "c8854001ac8acad34a9bc2bd15f28475541828b1",
+  "frozen_sha256": "d4c50ed8848fac3846e29e80b35ac31ac276a2c6a0acfab85c4bce5ab98a4c9f",
+  "atol": 1e-05,
+  "rtol": 0.0001,
+  "release_eligible": false,
+  "holdout_opened": false,
+  "profiles": {
+    "avx2": {
+      "archived_commit": "599c391fad000ead21d935b9f0cd505663ba248d",
+      "cases": {
+        "music_original": {
+          "input": "d1e2014cd40bfe921ba339a115cdf2baa35ff0a7622b72bd12e127e194268091",
+          "native": {
+            "vocals": "e6dc3213c1a67bb3bd975a289d4f5229beb4fded8bcfdd8e972a5545cd99aaf6",
+            "piano": "dc349e306ab333a4c0c2327d6125ef1f486c44f973173db3a4d673bf91538f21",
+            "drums": "95180d5803415be37881906aad97b64f9980c1c55618a59f1019f34842eeff5d",
+            "bass": "4bc06ea9f8ad5867dc72ee08f1ea39da63ac5da8b62ee2029c0d3f8a41460fce",
+            "other": "9faec883296393849a353cfcf1af8859758a1e280147fa9b543996195402d32b"
+          },
+          "core": {
+            "drums": {
+              "cpu": 331,
+              "stable_4090_only": 826,
+              "both": 331,
+              "cpu_only": 0,
+              "stable_only": 495
+            },
+            "bass": {
+              "cpu": 15,
+              "stable_4090_only": 787,
+              "both": 15,
+              "cpu_only": 0,
+              "stable_only": 772
+            },
+            "either": {
+              "cpu": 346,
+              "stable_4090_only": 1144,
+              "both": 346,
+              "cpu_only": 0,
+              "stable_only": 798
+            }
+          },
+          "historical_left_drum_ratios": {
+            "4090": {
+              "full": {
+                "local": {
+                  "291384": 0.9085228952358443,
+                  "291388": 0.860345023418812
+                },
+                "frozen": {
+                  "291384": 0.9683522495264602,
+                  "291388": 0.9162244660934975
+                }
+              },
+              "bounded": {
+                "local": {
+                  "291384": 0.9085228952358443,
+                  "291388": 0.860345023418812
+                },
+                "frozen": {
+                  "291384": 0.9683522495264602,
+                  "291388": 0.9162244660934975
+                }
+              }
+            },
+            "blackwell": {
+              "full": {
+                "local": {
+                  "291384": 0.48199004841165416,
+                  "291388": 0.4862515756740248
+                },
+                "frozen": {
+                  "291384": 1.0261311394150112,
+                  "291388": 1.0247278973954232
+                }
+              },
+              "bounded": {
+                "local": {
+                  "291384": 0.48199004841165416,
+                  "291388": 0.4862515756740248
+                },
+                "frozen": {
+                  "291384": 1.0261311394150112,
+                  "291388": 1.0247278973954232
+                }
+              }
+            }
+          }
+        },
+        "music_multiwindow": {
+          "input": "44e0ffe396e9bd9ed80d7c4a39b8d2c582f8e64c0de18e87803982764abbdcf2",
+          "native": {
+            "vocals": "1549ed910615a6357c2681484bc023338c66fe2aaa4fcfccf6d60f3ed62a0fbc",
+            "piano": "6f2d7acc57127f69061b7e1ba7044e1c761a9d17ac8100dea849ee1d9684b9ce",
+            "drums": "d601226eb9c8bfede2bad3e32246bda52712aab1849f5ac624bf164452bce553",
+            "bass": "a8a7bad2bafa3e772146fc2970c2f4d06017da3a8deacc249834dc9e001d6854",
+            "other": "5c8ac6a8ef9f441780af87597aab96fe595bead3a5d0e1be74cffa51652ebf86"
+          },
+          "core": {
+            "drums": {
+              "cpu": 331,
+              "stable_4090_only": 826,
+              "both": 331,
+              "cpu_only": 0,
+              "stable_only": 495
+            },
+            "bass": {
+              "cpu": 15,
+              "stable_4090_only": 787,
+              "both": 15,
+              "cpu_only": 0,
+              "stable_only": 772
+            },
+            "either": {
+              "cpu": 346,
+              "stable_4090_only": 1144,
+              "both": 346,
+              "cpu_only": 0,
+              "stable_only": 798
+            }
+          },
+          "historical_left_drum_ratios": {
+            "4090": {
+              "full": {
+                "local": {
+                  "684081": 0.537291511922255
+                },
+                "frozen": {
+                  "684081": 0.3336562140784441
+                }
+              },
+              "bounded": {
+                "local": {
+                  "684081": 0.537291511922255
+                },
+                "frozen": {
+                  "684081": 0.3336562140784441
+                }
+              }
+            },
+            "blackwell": {
+              "full": {
+                "local": {
+                  "684081": 0.00488881401014064
+                },
+                "frozen": {
+                  "684081": 0.1689480700176769
+                }
+              },
+              "bounded": {
+                "local": {
+                  "684081": 0.00488881401014064
+                },
+                "frozen": {
+                  "684081": 0.1689480700176769
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "default": {
+      "archived_commit": "599c391fad000ead21d935b9f0cd505663ba248d",
+      "cases": {
+        "music_original": {
+          "input": "d1e2014cd40bfe921ba339a115cdf2baa35ff0a7622b72bd12e127e194268091",
+          "native": {
+            "vocals": "e02ca3be5871f52a53b7866bb2fc41578892b5b9afef3868a89ded3376d28804",
+            "piano": "06ef10e667bbfa30041ab4cf5732242a7b82591a030b808bb0749f8ea11bde8d",
+            "drums": "3b4f68b4ad05bd3ab2e2dac2a7688ef3fcfb3fe0ac164a0e35b5ebbfcf91d50e",
+            "bass": "909ff38d4976532945bf21e4963b6fdcc23f822fcbe6e78a0be52e63262d7987",
+            "other": "9cda947905074d367bca5a5905178e396c2ebb88251688a06208ee6c5e25b35d"
+          },
+          "core": {
+            "drums": {
+              "cpu": 324,
+              "stable_4090_only": 826,
+              "both": 324,
+              "cpu_only": 0,
+              "stable_only": 502
+            },
+            "bass": {
+              "cpu": 0,
+              "stable_4090_only": 787,
+              "both": 0,
+              "cpu_only": 0,
+              "stable_only": 787
+            },
+            "either": {
+              "cpu": 324,
+              "stable_4090_only": 1144,
+              "both": 324,
+              "cpu_only": 0,
+              "stable_only": 820
+            }
+          },
+          "historical_left_drum_ratios": {
+            "4090": {
+              "full": {
+                "local": {
+                  "291384": 0.9085228952358443,
+                  "291388": 0.860345023418812
+                },
+                "frozen": {
+                  "291384": 0.9683522495264602,
+                  "291388": 0.9162244660934975
+                }
+              },
+              "bounded": {
+                "local": {
+                  "291384": 0.9085228952358443,
+                  "291388": 0.860345023418812
+                },
+                "frozen": {
+                  "291384": 0.9683522495264602,
+                  "291388": 0.9162244660934975
+                }
+              }
+            },
+            "blackwell": {
+              "full": {
+                "local": {
+                  "291384": 0.48199004841165416,
+                  "291388": 0.4862515756740248
+                },
+                "frozen": {
+                  "291384": 1.0261311394150112,
+                  "291388": 1.0247278973954232
+                }
+              },
+              "bounded": {
+                "local": {
+                  "291384": 0.48199004841165416,
+                  "291388": 0.4862515756740248
+                },
+                "frozen": {
+                  "291384": 1.0261311394150112,
+                  "291388": 1.0247278973954232
+                }
+              }
+            }
+          }
+        },
+        "music_multiwindow": {
+          "input": "44e0ffe396e9bd9ed80d7c4a39b8d2c582f8e64c0de18e87803982764abbdcf2",
+          "native": {
+            "vocals": "90db91968eb3c71e0aee714abdf1ee94a9024c1d5de965dcf7d0e61caaa9998d",
+            "piano": "1665ed1640829887829a2c5e34ac95aed96765c36921a33d58026f102326e0bc",
+            "drums": "960dd94c467246e5be9420980289f996118b4603676448969f154fc492287bf7",
+            "bass": "b95f88243c67920e0ed5f6ddec2343b79ffbdb654629d6a5bc196db414c1d7f8",
+            "other": "c240f234a387386f81dcb7f323193320fd842595b531e0b309d41c636d3fc0fe"
+          },
+          "core": {
+            "drums": {
+              "cpu": 324,
+              "stable_4090_only": 826,
+              "both": 324,
+              "cpu_only": 0,
+              "stable_only": 502
+            },
+            "bass": {
+              "cpu": 0,
+              "stable_4090_only": 787,
+              "both": 0,
+              "cpu_only": 0,
+              "stable_only": 787
+            },
+            "either": {
+              "cpu": 324,
+              "stable_4090_only": 1144,
+              "both": 324,
+              "cpu_only": 0,
+              "stable_only": 820
+            }
+          },
+          "historical_left_drum_ratios": {
+            "4090": {
+              "full": {
+                "local": {
+                  "684081": 0.537291511922255
+                },
+                "frozen": {
+                  "684081": 0.3336562140784441
+                }
+              },
+              "bounded": {
+                "local": {
+                  "684081": 0.537291511922255
+                },
+                "frozen": {
+                  "684081": 0.3336562140784441
+                }
+              }
+            },
+            "blackwell": {
+              "full": {
+                "local": {
+                  "684081": 0.00488881401014064
+                },
+                "frozen": {
+                  "684081": 0.1689480700176769
+                }
+              },
+              "bounded": {
+                "local": {
+                  "684081": 0.00488881401014064
+                },
+                "frozen": {
+                  "684081": 0.1689480700176769
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

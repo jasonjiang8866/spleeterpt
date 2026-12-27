@@ -118,7 +118,10 @@ class Handler(BaseHTTPRequestHandler):
             temporary = RESTORE_FILE.with_suffix(".part")
             try:
                 if paired:
-                    from paired_pcm import descriptor
+                    if os.environ.get("SPT_PRECISION_PAIR") == "true":
+                        from precision_transfer import descriptor
+                    else:
+                        from paired_pcm import descriptor
 
                     spec = descriptor()
                 else:
@@ -407,7 +410,11 @@ def run():
                 ]
                 if profile == "paired":
                     commands[2][commands[2].index(".")] = ".[verify]"
-                    commands[-1][1] = "runpod/paired_worker.py"
+                    commands[-1][1] = (
+                        "runpod/precision_worker.py"
+                        if env.get("SPT_PRECISION_PAIR") == "true"
+                        else "runpod/paired_worker.py"
+                    )
                     env["TF_ENABLE_ONEDNN_OPTS"] = "0"
                 elif profile == "five-stem":
                     commands[2][commands[2].index(".")] = (

@@ -1,0 +1,770 @@
+{
+  "study": "frame-support-ceiling-v1",
+  "release_eligible": false,
+  "commit": "599c391fad000ead21d935b9f0cd505663ba248d",
+  "frozen_sha256": "d4c50ed8848fac3846e29e80b35ac31ac276a2c6a0acfab85c4bce5ab98a4c9f",
+  "frames_inclusive": [
+    198,
+    202
+  ],
+  "support_half_open": [
+    198657,
+    206848
+  ],
+  "core_half_open": [
+    201728,
+    203776
+  ],
+  "vs_frozen": {
+    "4090": {
+      "full": {
+        "summary": {
+          "failed": 18190,
+          "outside": 14838,
+          "passed": 19,
+          "pass_ceiling": 19
+        },
+        "cases": {
+          "music_original": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 9,
+              "core": 0,
+              "reachable": 0,
+              "outside": 9
+            },
+            "drums": {
+              "failed": 4063,
+              "core": 846,
+              "reachable": 870,
+              "outside": 3193
+            },
+            "bass": {
+              "failed": 3608,
+              "core": 806,
+              "reachable": 806,
+              "outside": 2802
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "music_multiwindow": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 439,
+              "core": 0,
+              "reachable": 0,
+              "outside": 439
+            },
+            "drums": {
+              "failed": 4150,
+              "core": 846,
+              "reachable": 870,
+              "outside": 3280
+            },
+            "bass": {
+              "failed": 5921,
+              "core": 806,
+              "reachable": 806,
+              "outside": 5115
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "music_short": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "silence": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "boundary_impulses": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          }
+        }
+      },
+      "bounded": {
+        "summary": {
+          "failed": 18190,
+          "outside": 14838,
+          "passed": 19,
+          "pass_ceiling": 19
+        },
+        "cases": {
+          "music_original": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 9,
+              "core": 0,
+              "reachable": 0,
+              "outside": 9
+            },
+            "drums": {
+              "failed": 4063,
+              "core": 846,
+              "reachable": 870,
+              "outside": 3193
+            },
+            "bass": {
+              "failed": 3608,
+              "core": 806,
+              "reachable": 806,
+              "outside": 2802
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "music_multiwindow": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 439,
+              "core": 0,
+              "reachable": 0,
+              "outside": 439
+            },
+            "drums": {
+              "failed": 4150,
+              "core": 846,
+              "reachable": 870,
+              "outside": 3280
+            },
+            "bass": {
+              "failed": 5921,
+              "core": 806,
+              "reachable": 806,
+              "outside": 5115
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "music_short": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "silence": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "boundary_impulses": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          }
+        }
+      }
+    },
+    "blackwell": {
+      "full": {
+        "summary": {
+          "failed": 674,
+          "outside": 674,
+          "passed": 22,
+          "pass_ceiling": 22
+        },
+        "cases": {
+          "music_original": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 7,
+              "core": 0,
+              "reachable": 0,
+              "outside": 7
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "music_multiwindow": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 87,
+              "core": 0,
+              "reachable": 0,
+              "outside": 87
+            },
+            "bass": {
+              "failed": 580,
+              "core": 0,
+              "reachable": 0,
+              "outside": 580
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "music_short": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "silence": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "boundary_impulses": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          }
+        }
+      },
+      "bounded": {
+        "summary": {
+          "failed": 674,
+          "outside": 674,
+          "passed": 22,
+          "pass_ceiling": 22
+        },
+        "cases": {
+          "music_original": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 7,
+              "core": 0,
+              "reachable": 0,
+              "outside": 7
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "music_multiwindow": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 87,
+              "core": 0,
+              "reachable": 0,
+              "outside": 87
+            },
+            "bass": {
+              "failed": 580,
+              "core": 0,
+              "reachable": 0,
+              "outside": 580
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "music_short": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "silence": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          },
+          "boundary_impulses": {
+            "vocals": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "piano": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "drums": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "bass": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            },
+            "other": {
+              "failed": 0,
+              "core": 0,
+              "reachable": 0,
+              "outside": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "stable_4090_only": {
+    "music_original": {
+      "core": {
+        "drums_lr": [
+          826,
+          0
+        ],
+        "bass_lr": [
+          787,
+          0
+        ],
+        "both": 469,
+        "either_lr": [
+          1144,
+          0
+        ]
+      },
+      "reachable": {
+        "drums_lr": [
+          849,
+          0
+        ],
+        "bass_lr": [
+          787,
+          0
+        ],
+        "both": 469,
+        "either_lr": [
+          1167,
+          0
+        ]
+      }
+    },
+    "music_multiwindow": {
+      "core": {
+        "drums_lr": [
+          826,
+          0
+        ],
+        "bass_lr": [
+          787,
+          0
+        ],
+        "both": 469,
+        "either_lr": [
+          1144,
+          0
+        ]
+      },
+      "reachable": {
+        "drums_lr": [
+          849,
+          0
+        ],
+        "bass_lr": [
+          787,
+          0
+        ],
+        "both": 469,
+        "either_lr": [
+          1167,
+          0
+        ]
+      }
+    }
+  }
+}

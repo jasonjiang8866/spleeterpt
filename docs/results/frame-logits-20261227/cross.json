@@ -1,0 +1,1098 @@
+{
+  "study": "proxy-cross-reference-v1",
+  "release_eligible": false,
+  "cases": {
+    "music_original": {
+      "avx2": {
+        "native": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.6462956250400669,
+              "core_failed": 0,
+              "core_peak": 0.355543982057866
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.9840475713504401,
+              "core_failed": 0,
+              "core_peak": 0.37898578279252787
+            },
+            "drums": {
+              "failed": 199,
+              "peak": 1.3450484599266594,
+              "core_failed": 2,
+              "core_peak": 1.018344980009287
+            },
+            "bass": {
+              "failed": 227,
+              "peak": 1.327363604007321,
+              "core_failed": 0,
+              "core_peak": 0.577426878509618
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3310654980459062,
+              "core_failed": 0,
+              "core_peak": 0.04110969698035759
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.7229079765756975,
+              "core_failed": 0,
+              "core_peak": 0.2705948432964533
+            },
+            "piano": {
+              "failed": 1,
+              "peak": 1.1207941921617988,
+              "core_failed": 0,
+              "core_peak": 0.31773359663700584,
+              "only_channel_sample": [
+                0,
+                290653
+              ]
+            },
+            "drums": {
+              "failed": 149,
+              "peak": 1.3289261914420756,
+              "core_failed": 9,
+              "core_peak": 1.0570979239262424
+            },
+            "bass": {
+              "failed": 176,
+              "peak": 1.2666769438666388,
+              "core_failed": 0,
+              "core_peak": 0.5912400213942195
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3471751583403988,
+              "core_failed": 0,
+              "core_peak": 0.04718982422949622
+            }
+          }
+        },
+        "both": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.6466045234818733,
+              "core_failed": 0,
+              "core_peak": 0.3540228918033708
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.8896192310183334,
+              "core_failed": 0,
+              "core_peak": 0.37599037787957523
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.9751392835972227,
+              "core_failed": 0,
+              "core_peak": 0.3019336780096611
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.6126373558004478,
+              "core_failed": 0,
+              "core_peak": 0.2514835285221607
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3079041426531138,
+              "core_failed": 0,
+              "core_peak": 0.045779675226859357
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.7232168773838945,
+              "core_failed": 0,
+              "core_peak": 0.2696119992230635
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.7914641086556403,
+              "core_failed": 0,
+              "core_peak": 0.3179678241121802
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.7708007821875665,
+              "core_failed": 0,
+              "core_peak": 0.39013430009300654
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.7137223785126396,
+              "core_failed": 0,
+              "core_peak": 0.320751438348212
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.282969895122354,
+              "core_failed": 0,
+              "core_peak": 0.05264014478175044
+            }
+          }
+        },
+        "trio": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.41866035479485597,
+              "core_failed": 0,
+              "core_peak": 0.34550478637819765
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.726571221769405,
+              "core_failed": 0,
+              "core_peak": 0.36345774131007963
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.7817934561120233,
+              "core_failed": 0,
+              "core_peak": 0.30948928496659195
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.6125449101454303,
+              "core_failed": 0,
+              "core_peak": 0.2514835627080924
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.30619711327098675,
+              "core_failed": 0,
+              "core_peak": 0.04816385247290487
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.4952709624758565,
+              "core_failed": 0,
+              "core_peak": 0.24599038883379043
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.6647959352134396,
+              "core_failed": 0,
+              "core_peak": 0.2853648081363758
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.7656702794104404,
+              "core_failed": 0,
+              "core_peak": 0.3976899736888488
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.7056514093745941,
+              "core_failed": 0,
+              "core_peak": 0.32035613379681627
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.2883131315456313,
+              "core_failed": 0,
+              "core_peak": 0.056071185214326615
+            }
+          }
+        },
+        "all": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.2495899409795206,
+              "core_failed": 0,
+              "core_peak": 0.16362585166212756
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.7250495129151386,
+              "core_failed": 0,
+              "core_peak": 0.19973040352531626
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.7731128426423687,
+              "core_failed": 0,
+              "core_peak": 0.30585678162191365
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.612296462447571,
+              "core_failed": 0,
+              "core_peak": 0.2515439837708716
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.224233693107319,
+              "core_failed": 0,
+              "core_peak": 0.029509112423677136
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.3261992534560319,
+              "core_failed": 0,
+              "core_peak": 0.08292265737818126
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.6629002112244966,
+              "core_failed": 0,
+              "core_peak": 0.09735540563667844
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.756989651943785,
+              "core_failed": 0,
+              "core_peak": 0.39424560738557035
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.702671357832178,
+              "core_failed": 0,
+              "core_peak": 0.320751438348212
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.19589190068172993,
+              "core_failed": 0,
+              "core_peak": 0.026853285173796693
+            }
+          }
+        }
+      },
+      "default": {
+        "native": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.355361758079923,
+              "core_failed": 0,
+              "core_peak": 0.2986952629468114
+            },
+            "piano": {
+              "failed": 6,
+              "peak": 1.0880550242417526,
+              "core_failed": 0,
+              "core_peak": 0.33803367980350396
+            },
+            "drums": {
+              "failed": 509,
+              "peak": 1.9081852021126127,
+              "core_failed": 0,
+              "core_peak": 0.5706133601681683
+            },
+            "bass": {
+              "failed": 1210,
+              "peak": 1.5048297389165763,
+              "core_failed": 0,
+              "core_peak": 0.5037673210874883
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3422550632409248,
+              "core_failed": 0,
+              "core_peak": 0.036196671538870594
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.411112653398185,
+              "core_failed": 0,
+              "core_peak": 0.22586240262472104
+            },
+            "piano": {
+              "failed": 8,
+              "peak": 1.2558350066301562,
+              "core_failed": 0,
+              "core_peak": 0.2841541149117976
+            },
+            "drums": {
+              "failed": 482,
+              "peak": 1.872808386595129,
+              "core_failed": 0,
+              "core_peak": 0.6093680393536692
+            },
+            "bass": {
+              "failed": 1266,
+              "peak": 1.4471697666548922,
+              "core_failed": 0,
+              "core_peak": 0.5535905077287623
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3170087161910797,
+              "core_failed": 0,
+              "core_peak": 0.04068068344256841
+            }
+          }
+        },
+        "both": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.3554480318740672,
+              "core_failed": 0,
+              "core_peak": 0.30137264345501813
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.9983590413806553,
+              "core_failed": 0,
+              "core_peak": 0.3426832635489827
+            },
+            "drums": {
+              "failed": 7,
+              "peak": 1.134460043101486,
+              "core_failed": 0,
+              "core_peak": 0.44810066546175475
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.6016520281580887,
+              "core_failed": 0,
+              "core_peak": 0.39681895086720576
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.34767692562889985,
+              "core_failed": 0,
+              "core_peak": 0.03148618542653796
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.41318343289017223,
+              "core_failed": 0,
+              "core_peak": 0.22718227057285675
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.8392230513726928,
+              "core_failed": 0,
+              "core_peak": 0.28233569832908223
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.8950422092232646,
+              "core_failed": 0,
+              "core_peak": 0.4830746583697056
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.5801227791417954,
+              "core_failed": 0,
+              "core_peak": 0.4466426703861854
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3224305648913013,
+              "core_failed": 0,
+              "core_peak": 0.0367231258441163
+            }
+          }
+        },
+        "trio": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.4149968811478502,
+              "core_failed": 0,
+              "core_peak": 0.4149968811478502
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.5933769408783277,
+              "core_failed": 0,
+              "core_peak": 0.43898329612360876
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.8787980583171962,
+              "core_failed": 0,
+              "core_peak": 0.44516433456679316
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.578018174958256,
+              "core_failed": 0,
+              "core_peak": 0.3958565227937736
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.30390711636842355,
+              "core_failed": 0,
+              "core_peak": 0.03481380912163832
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.3893918035079866,
+              "core_failed": 0,
+              "core_peak": 0.3142935551498127
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.6208496063788507,
+              "core_failed": 0,
+              "core_peak": 0.33311432561110965
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.8810743705994725,
+              "core_failed": 0,
+              "core_peak": 0.4792599223055589
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.5564888750569902,
+              "core_failed": 0,
+              "core_peak": 0.44568024710811815
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.2891510671116299,
+              "core_failed": 0,
+              "core_peak": 0.04378771331152862
+            }
+          }
+        },
+        "all": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.3306815022951991,
+              "core_failed": 0,
+              "core_peak": 0.2711017430726034
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.5860816896064037,
+              "core_failed": 0,
+              "core_peak": 0.3206787563548556
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.8853721597568505,
+              "core_failed": 0,
+              "core_peak": 0.44726175275558244
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.5775385637564012,
+              "core_failed": 0,
+              "core_peak": 0.39438099300649354
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.2642188385324176,
+              "core_failed": 0,
+              "core_peak": 0.02452217917497873
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.4072914359930813,
+              "core_failed": 0,
+              "core_peak": 0.17942798141092134
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.6220559761899962,
+              "core_failed": 0,
+              "core_peak": 0.21056525415256616
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.8848700783899847,
+              "core_failed": 0,
+              "core_peak": 0.48135734764530047
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.5560092628225063,
+              "core_failed": 0,
+              "core_peak": 0.444204724672768
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.23037678456916377,
+              "core_failed": 0,
+              "core_peak": 0.016110161561317827
+            }
+          }
+        }
+      }
+    },
+    "music_multiwindow": {
+      "avx2": {
+        "native": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.5326534169731083,
+              "core_failed": 0,
+              "core_peak": 0.355543982057866
+            },
+            "piano": {
+              "failed": 59,
+              "peak": 1.3296735835423792,
+              "core_failed": 0,
+              "core_peak": 0.37898578279252787
+            },
+            "drums": {
+              "failed": 99,
+              "peak": 1.2637522969632056,
+              "core_failed": 2,
+              "core_peak": 1.018344980009287
+            },
+            "bass": {
+              "failed": 530,
+              "peak": 1.3456105582152595,
+              "core_failed": 0,
+              "core_peak": 0.577426878509618
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3411174879062469,
+              "core_failed": 0,
+              "core_peak": 0.04110969698035759
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.559076100804004,
+              "core_failed": 0,
+              "core_peak": 0.2705948432964533
+            },
+            "piano": {
+              "failed": 79,
+              "peak": 1.4673010227007397,
+              "core_failed": 0,
+              "core_peak": 0.31773359663700584
+            },
+            "drums": {
+              "failed": 183,
+              "peak": 1.410373074912759,
+              "core_failed": 9,
+              "core_peak": 1.0570979239262424
+            },
+            "bass": {
+              "failed": 353,
+              "peak": 1.3553403128212784,
+              "core_failed": 0,
+              "core_peak": 0.5912400213942195
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3471751583403988,
+              "core_failed": 0,
+              "core_peak": 0.04718982422949622
+            }
+          }
+        },
+        "both": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.5337106472609214,
+              "core_failed": 0,
+              "core_peak": 0.3540228918033708
+            },
+            "piano": {
+              "failed": 75,
+              "peak": 1.2749292533663916,
+              "core_failed": 0,
+              "core_peak": 0.37599037787957523
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.9751392835972227,
+              "core_failed": 0,
+              "core_peak": 0.3019336780096611
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.9112587852506157,
+              "core_failed": 0,
+              "core_peak": 0.2514835285221607
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3402000356462532,
+              "core_failed": 0,
+              "core_peak": 0.045779675226859357
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.5597441081759013,
+              "core_failed": 0,
+              "core_peak": 0.2696119992230635
+            },
+            "piano": {
+              "failed": 94,
+              "peak": 1.4405270246598738,
+              "core_failed": 0,
+              "core_peak": 0.3179678241121802
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.9095797212645254,
+              "core_failed": 0,
+              "core_peak": 0.39013430009300654
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.8413670835124245,
+              "core_failed": 0,
+              "core_peak": 0.320751438348212
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.29147531578704655,
+              "core_failed": 0,
+              "core_peak": 0.05264014478175044
+            }
+          }
+        },
+        "trio": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.42975743619589296,
+              "core_failed": 0,
+              "core_peak": 0.34550478637819765
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.9596221964130092,
+              "core_failed": 0,
+              "core_peak": 0.36345774131007963
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.9713520829269884,
+              "core_failed": 0,
+              "core_peak": 0.30948928496659195
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.8578753730883443,
+              "core_failed": 0,
+              "core_peak": 0.2514835627080924
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.30619711327098675,
+              "core_failed": 0,
+              "core_peak": 0.04816385247290487
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.432731538677274,
+              "core_failed": 0,
+              "core_peak": 0.24599038883379043
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.9839724368992933,
+              "core_failed": 0,
+              "core_peak": 0.2853648081363758
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.8925687853077227,
+              "core_failed": 0,
+              "core_peak": 0.3976899736888488
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.7601821624508635,
+              "core_failed": 0,
+              "core_peak": 0.32035613379681627
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.2950399621530508,
+              "core_failed": 0,
+              "core_peak": 0.056071185214326615
+            }
+          }
+        },
+        "all": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.3071875372495511,
+              "core_failed": 0,
+              "core_peak": 0.16362585166212756
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.9611723272890089,
+              "core_failed": 0,
+              "core_peak": 0.19973040352531626
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.9589809261886059,
+              "core_failed": 0,
+              "core_peak": 0.30585678162191365
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.8578753730883443,
+              "core_failed": 0,
+              "core_peak": 0.2515439837708716
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.223108374503204,
+              "core_failed": 0,
+              "core_peak": 0.029509112423677136
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.28065705262987467,
+              "core_failed": 0,
+              "core_peak": 0.08292265737818126
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.9852936776820235,
+              "core_failed": 0,
+              "core_peak": 0.09735540563667844
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.891805307837932,
+              "core_failed": 0,
+              "core_peak": 0.39424560738557035
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.7600575495503988,
+              "core_failed": 0,
+              "core_peak": 0.320751438348212
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.19050602309412493,
+              "core_failed": 0,
+              "core_peak": 0.026853285173796693
+            }
+          }
+        }
+      },
+      "default": {
+        "native": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.45230298529044255,
+              "core_failed": 0,
+              "core_peak": 0.2986952629468114
+            },
+            "piano": {
+              "failed": 28,
+              "peak": 1.208076261376554,
+              "core_failed": 0,
+              "core_peak": 0.33803367980350396
+            },
+            "drums": {
+              "failed": 172,
+              "peak": 1.7084949801012534,
+              "core_failed": 0,
+              "core_peak": 0.5706133601681683
+            },
+            "bass": {
+              "failed": 710,
+              "peak": 1.5048297389165763,
+              "core_failed": 0,
+              "core_peak": 0.5037673210874883
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.30592396767212626,
+              "core_failed": 0,
+              "core_peak": 0.036196671538870594
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.49035133794106617,
+              "core_failed": 0,
+              "core_peak": 0.22586240262472104
+            },
+            "piano": {
+              "failed": 27,
+              "peak": 1.2083787602630787,
+              "core_failed": 0,
+              "core_peak": 0.2841541149117976
+            },
+            "drums": {
+              "failed": 191,
+              "peak": 1.5810678480050246,
+              "core_failed": 0,
+              "core_peak": 0.6093680393536692
+            },
+            "bass": {
+              "failed": 1033,
+              "peak": 1.4471697666548922,
+              "core_failed": 0,
+              "core_peak": 0.5535905077287623
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.2487037523993283,
+              "core_failed": 0,
+              "core_peak": 0.04068068344256841
+            }
+          }
+        },
+        "both": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.4526630632964455,
+              "core_failed": 0,
+              "core_peak": 0.30137264345501813
+            },
+            "piano": {
+              "failed": 1,
+              "peak": 1.0023419796721782,
+              "core_failed": 0,
+              "core_peak": 0.3426832635489827,
+              "only_channel_sample": [
+                0,
+                533449
+              ]
+            },
+            "drums": {
+              "failed": 7,
+              "peak": 1.134460043101486,
+              "core_failed": 0,
+              "core_peak": 0.44810066546175475
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.8141411320930052,
+              "core_failed": 0,
+              "core_peak": 0.39681895086720576
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.3032953388939372,
+              "core_failed": 0,
+              "core_peak": 0.03148618542653796
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.4284702914514302,
+              "core_failed": 0,
+              "core_peak": 0.22718227057285675
+            },
+            "piano": {
+              "failed": 1,
+              "peak": 1.0079740161838244,
+              "core_failed": 0,
+              "core_peak": 0.28233569832908223,
+              "only_channel_sample": [
+                0,
+                533639
+              ]
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.9301049220927455,
+              "core_failed": 0,
+              "core_peak": 0.4830746583697056
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.8549751909675709,
+              "core_failed": 0,
+              "core_peak": 0.4466426703861854
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.2631102814692511,
+              "core_failed": 0,
+              "core_peak": 0.0367231258441163
+            }
+          }
+        },
+        "trio": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.4434429167737459,
+              "core_failed": 0,
+              "core_peak": 0.4149968811478502
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.9688931595882377,
+              "core_failed": 0,
+              "core_peak": 0.43898329612360876
+            },
+            "drums": {
+              "failed": 2,
+              "peak": 1.0290662724474104,
+              "core_failed": 0,
+              "core_peak": 0.44516433456679316
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.7319244376203247,
+              "core_failed": 0,
+              "core_peak": 0.3958565227937736
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.2279845736518084,
+              "core_failed": 0,
+              "core_peak": 0.03481380912163832
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.393646896127771,
+              "core_failed": 0,
+              "core_peak": 0.3142935551498127
+            },
+            "piano": {
+              "failed": 1,
+              "peak": 1.0028044452610023,
+              "core_failed": 0,
+              "core_peak": 0.33311432561110965,
+              "only_channel_sample": [
+                0,
+                533639
+              ]
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.9489349273188792,
+              "core_failed": 0,
+              "core_peak": 0.4792599223055589
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.8477447898500967,
+              "core_failed": 0,
+              "core_peak": 0.44568024710811815
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.24552023803057854,
+              "core_failed": 0,
+              "core_peak": 0.04378771331152862
+            }
+          }
+        },
+        "all": {
+          "avx2": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.3163536369753184,
+              "core_failed": 0,
+              "core_peak": 0.2711017430726034
+            },
+            "piano": {
+              "failed": 0,
+              "peak": 0.9693547268555504,
+              "core_failed": 0,
+              "core_peak": 0.3206787563548556
+            },
+            "drums": {
+              "failed": 1,
+              "peak": 1.0183991640257326,
+              "core_failed": 0,
+              "core_peak": 0.44726175275558244,
+              "only_channel_sample": [
+                0,
+                769895
+              ]
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.7319244376203247,
+              "core_failed": 0,
+              "core_peak": 0.39438099300649354
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.22709965999682916,
+              "core_failed": 0,
+              "core_peak": 0.02452217917497873
+            }
+          },
+          "default": {
+            "vocals": {
+              "failed": 0,
+              "peak": 0.3188902430149155,
+              "core_failed": 0,
+              "core_peak": 0.17942798141092134
+            },
+            "piano": {
+              "failed": 1,
+              "peak": 1.003266014093397,
+              "core_failed": 0,
+              "core_peak": 0.21056525415256616,
+              "only_channel_sample": [
+                0,
+                533639
+              ]
+            },
+            "drums": {
+              "failed": 0,
+              "peak": 0.93301846621809,
+              "core_failed": 0,
+              "core_peak": 0.48135734764530047
+            },
+            "bass": {
+              "failed": 0,
+              "peak": 0.8479957008968164,
+              "core_failed": 0,
+              "core_peak": 0.444204724672768
+            },
+            "other": {
+              "failed": 0,
+              "peak": 0.19449732160056962,
+              "core_failed": 0,
+              "core_peak": 0.016110161561317827
+            }
+          }
+        }
+      }
+    }
+  }
+}
