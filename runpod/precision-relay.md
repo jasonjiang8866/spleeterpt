@@ -1,6 +1,7 @@
 # Private calibration via the existing Global Volume
 
-[Three 4090 attempts, cleanup and local replay (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html)
+[Three 4090 starts and cleanup (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html) ·
+[Attempts 4 and 5 and the regional availability checks](../docs/results/precision-relay-20261228/capacity.html)
 
 The [CUDA precision pair](../.github/workflows/runpod-cuda-precision.yml)
 can accept one upload from the operator. The 4090 writes an encrypted object
@@ -27,6 +28,14 @@ The worker reads only `musdb18/provenance.json` and `snapshot.json` below
 `/global/step90-validation-v1` for this check. Any failure keeps upload closed.
 
 ## Before dispatch
+
+Check the [read-only catalog](../.github/workflows/five-stem-capacity.yml).
+The advisory field `precision_pair.both_quoted_with_regions` requires a
+qualifying quote and a nonempty list of eligible regions for each device.
+A top-level LOW label with an empty list is reported as `no-eligible-regions`.
+The two devices can use different regions. This flag does not reserve capacity,
+check budget or authorize a launch. The paid controller checks both quotes
+again before provisioning.
 
 Use an approved machine with Python 3.10–3.12 on Linux or macOS, a private
 directory outside the checkout and an HTTPS route to the RunPod HTTP proxy.
@@ -110,3 +119,25 @@ remain. The workflow logs a cleanup warning with a run-specific filename
 and the ciphertext checksum when available. On a later authorized mount,
 verify the receipt before using `precision_volume.cleanup`. Do not use wildcard
 deletion, guess a missing checksum, or create extra compute for cleanup.
+
+## Separate CPU diagnostic
+
+The [overlap probe](../scripts/study_cpu_overlap.py) compares the two
+inference modes on the same CPU. Run it outside the paid workflow with local
+inputs and a fresh output path, all outside the checkout. Use a working
+environment for the existing precision study. The probe captures intermediate
+tensors in memory, so it does not measure streaming memory consumption.
+
+```sh
+export TF_ENABLE_ONEDNN_OPTS=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+export TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=2
+python scripts/study_cuda_precision.py "$WEIGHTS" "$UPSTREAM" "$FROZEN" \
+  --audio "$AUDIO" --device cpu --output "$PRIVATE_REPORT"
+python scripts/study_cpu_overlap.py "$WEIGHTS" "$UPSTREAM" "$FROZEN" \
+  "$AUDIO" "$PRIVATE_REPORT" "$PRIVATE_COUNTERS"
+```
+
+The second command verifies that full and bounded outputs reproduce the first
+command's fingerprints. It rejects differences before overlap-add, then tests
+a summed tail and preceding-frame context on identical synthesis frames.
+Keep both reports private. The probe does not modify model weights or the CLI.

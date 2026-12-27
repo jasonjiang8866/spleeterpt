@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>双卡预检与库存变化 · SpleeterPT</title>
+<style>
+:root{--ink:#142b35;--accent:#006b5b;--muted:#50656b;--line:#d8e1df;--rust:#ac431f;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f2;color:var(--ink);font:16px/1.7 system-ui,"Noto Sans CJK SC",sans-serif}
+main{max-width:1080px;margin:auto;padding:30px 30px 44px}
+header,footer,.row,.brand,.wave,.band{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+header{font:700 16px var(--mono);letter-spacing:.07em;padding-bottom:22px}
+.brand,.wave{flex-wrap:nowrap}.wave{height:28px;gap:3px}.wave i{height:12px;width:4px;border-radius:3px;background:var(--accent)}
+.wave i:nth-child(2){height:23px}.wave i:nth-child(3){height:17px}.wave i:nth-child(4){height:28px}.wave i:nth-child(5){height:9px}
+small{font:600 12px/1.6 var(--mono);color:var(--muted);letter-spacing:.05em}
+.hero,section{border-radius:17px;padding:28px 34px}
+.hero{background:var(--ink);color:white}.hero small{color:#9be8d4}
+.hero p{max-width:48em;color:#d7e6e7}.tag{font-size:13px;border-radius:30px;border:1px solid #ecab8d;color:#ffcab0;padding:4px 13px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4.5vw,47px);line-height:1.3;letter-spacing:-.04em;margin:18px 0 10px}
+h2{font-size:23px;line-height:1.4}p{margin:12px 0 0;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #425f67;padding-top:21px;margin:24px 0 0;gap:16px}
+dt{font-size:14px;color:#c0d0d6}dd{margin:5px 0 0;font:600 27px/1.25 var(--mono);color:#9be8d4}
+section{background:white;border:1px solid var(--line);margin-top:20px}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--rust)}:focus-visible{outline:3px solid #c45b35;outline-offset:4px}
+table{margin:16px 0 12px;border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{padding:13px 5px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-weight:600}thead th{font-size:14px;color:var(--muted)}th:first-child{width:23%}th:last-child{width:32%}
+time,code,.label{font-family:var(--mono)}td b,.label{font-size:14px}
+.label{display:inline-block;color:var(--muted);min-width:3.3em}
+.dots{display:inline-block;min-width:34px}.dots i{display:inline-block;height:12px;width:12px;background:var(--accent);border-radius:3px;margin-right:3px;vertical-align:middle}
+.dots.empty i{background:transparent;border:1px dashed #b85835}.bad{color:var(--rust)}
+tr.highlight{background:#fff4eb}
+.note{border-left:4px solid #c56135;border-radius:4px 10px 10px 4px;padding:13px 16px;background:#fff4eb}
+.sub{font-size:14px;color:var(--muted)}
+.event{padding:17px 0;border-bottom:1px solid var(--line)}
+.event:last-of-type{border-bottom:0}.event b{font:600 20px var(--mono)}.band{font-size:14px;margin:10px 0 8px;gap:0}
+.band div{padding:8px 12px;background:#e5efed}.band div:first-child{border-radius:7px 0 0 7px}
+.band div:last-child{background:#fff0e7;color:#913d21;border-radius:0 7px 7px 0}
+footer{justify-content:flex-start;font-size:14px;gap:15px 25px;padding-top:22px}
+@media(max-width:730px){
+main{padding:20px 14px}.hero,section{padding:22px 18px}
+h1 span{display:block}h2{font-size:21px}dl{display:block;margin-top:20px;padding-top:12px}
+dl div{display:flex;align-items:center;justify-content:space-between;gap:10px}dt{font-size:13px}dd{font-size:20px}
+th,td{padding:10px 3px;font-size:12px}th:first-child{width:28%}thead th{font-size:12px}th:last-child{width:23%}
+.label{display:block;font-size:12px}.dots{min-width:26px}.dots i{height:9px;width:9px}
+.band{display:block}.band div{width:100%!important;border-radius:3px!important}.sub,.note{font-size:14px}
+}
+@media print{body{background:white}main{padding:0}section,.hero{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>SPLEETERPT</div><small>2026-12-28 &nbsp; / &nbsp; SGT</small></header>
+<div class="hero">
+<div class="row"><small>CUDA &nbsp; / &nbsp; MAIN 13995f9 &nbsp; / &nbsp; 04 + 05</small><span class="tag">未创建实例</span></div>
+<h1>4090 库存短暂恢复，<span>预检时已无可用区域</span></h1>
+<p>第 4、5 次调度都在租卡前停止。工作流未启动任一设备的测量，私密输入没有发送。两次均未生成 CUDA 精度结果。</p>
+<dl>
+<div><dt>两次新增 GPU 计算费</dt><dd>US$0</dd></div>
+<div><dt>新创建的 Pod</dt><dd>0</dd></div>
+<div><dt>第 5 次从查询到预检失败</dt><dd>58.7 s</dd></div>
+</dl>
+</div>
+<section>
+<div class="row"><h2>看可用区域，再看总标签</h2><small>01 &nbsp; / &nbsp; 只读查询</small></div>
+<p>表内数字表示通过筛选的数据中心数量。RTX 4090 报价为 US$0.89/小时，Blackwell MIG 24 GB 为 US$0.69/小时。每个时间都链接到相应的查询记录。</p>
+<table>
+<thead><tr><th scope="col">新加坡时间</th><th scope="col">4090</th><th scope="col">MIG 24 GB</th><th scope="col">双卡区域条件</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52150843614"><time>02:15:17</time></a></th><td><span class="label">LOW</span><span aria-hidden="true" class="dots"><i></i></span><b>1</b></td><td><span class="label">LOW</span><span aria-hidden="true" class="dots"><i></i><i></i></span><b>2</b></td><td>满足</td></tr>
+<tr class="highlight"><th scope="row"><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52151283140"><time>02:18:42</time></a></th><td><span class="label">LOW</span><span aria-hidden="true" class="dots empty"><i></i></span><b>0</b></td><td><span class="label">LOW</span><span aria-hidden="true" class="dots"><i></i><i></i></span><b>2</b></td><td><span class="bad">未满足</span></td></tr>
+<tr><th scope="row"><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52151640587"><time>02:21:34</time></a></th><td><span class="label">NONE</span><span aria-hidden="true" class="dots empty"><i></i></span><b>0</b></td><td><span class="label">LOW</span><span aria-hidden="true" class="dots"><i></i><i></i></span><b>2</b></td><td><span class="bad">未满足</span></td></tr>
+<tr><th scope="row"><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52152197842"><time>02:26:08</time></a></th><td><span class="label">NONE</span><span aria-hidden="true" class="dots empty"><i></i></span><b>0</b></td><td><span class="label">LOW</span><span aria-hidden="true" class="dots"><i></i><i></i></span><b>2</b></td><td><span class="bad">未满足</span></td></tr>
+<tr><th scope="row"><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52153925441"><time>02:40:22</time></a></th><td><span class="label">LOW</span><span aria-hidden="true" class="dots"><i></i></span><b>1</b></td><td><span class="label">LOW</span><span aria-hidden="true" class="dots"><i></i><i></i></span><b>2</b></td><td>满足</td></tr>
+</tbody></table>
+<p class="note">02:18:42 的 4090 总标签仍为 LOW，但目录返回的数据中心数为零。只读摘要会将此情况单独标记为 <code>no-eligible-regions</code>。</p>
+<p class="sub">前两行是第 4 次任务前后的记录。后三行是随后获批的三次查询。两张卡分别挂载共享卷，区域可以不同。报价不保留库存。</p>
+</section>
+<section>
+<div class="row"><h2>库存变化发生在什么时间？</h2><small>02 &nbsp; / &nbsp; 调度日志</small></div>
+<p>两次工作流均先查 RTX 4090，再查 Blackwell。日志在第一张卡输出可用区域之前报告 <code>NoGpuCapacity</code>，随后的两项测量都被跳过。</p>
+<div class="event">
+<div class="row"><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52151073329">第 4 次工作流</a><b>121.5 s</b></div>
+<div class="band"><div style="width:77%">02:15:17 查询到 1 个区域</div><div style="width:23%">02:17:18 缺货</div></div>
+<p class="sub">02:16:51 提交工作流。<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52151284700">独立清点</a>确认账户与项目均为 0 个 Pod，共享卷仍在。</p>
+</div>
+<div class="event">
+<div class="row"><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52154020404">第 5 次工作流</a><b>58.7 s</b></div>
+<div class="band"><div style="width:50%">02:40:22 查询到 1 个区域</div><div style="width:50%">02:41:21 缺货</div></div>
+<p class="sub">02:40:52 提交工作流。控制器明确报告没有创建计算资源。最后一次账户清点来自调度前的只读查询，当时为 0 个 Pod。</p>
+</div>
+<p class="sub">每条色带按该次观察间隔划分。左段为查询到提交，右段为提交到预检失败。两端的时间差无法确定库存耗尽的精确时刻。</p>
+</section>
+<section>
+<div class="row"><h2>下一轮的前提</h2><small>03 &nbsp; / &nbsp; 仍待实机核验</small></div>
+<p>库存查询只在两个目标都有合法报价且有可用区域时给出肯定提示。付费控制器仍会独立检查区域、价格、共享卷和预算。开始实测后，还要验证挂载快照和 CUDA 环境，4090 完成测量且确认删除后才可调度 Blackwell。</p>
+<p class="sub">上述 US$0 仅指第 4、5 次任务新增的 GPU 计算费。更早三次的计算费估算为 US$0.08465。存储、传输和请求费另计。</p>
+</section>
+<footer><a href="4090-startup.html">前三次实机启动复盘</a><a href="https://github.com/jasonjiang8866/spleeterpt/pull/92">快照修复 PR</a><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52150543427">合并后的 CI</a></footer>
+</main></body></html>

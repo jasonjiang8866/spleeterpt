@@ -6,9 +6,41 @@ import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
+from benchmark_budget import RATE_CAP, finite
 from benchmark_preflight import ReadOnly
 from control import Runpod, identity
-from gpu_profile import ADA, MIG24
+from gpu_profile import ADA, ADA_BLOCK6_RATE_CAP, MIG24
+
+
+def pair_quote(quote, cap):
+    """Summarize the filtered regional list, without reserving or authorizing a Pod."""
+    price = quote["price"]
+    count = len(set(quote["available_regions"]))
+    if not finite(price) or price <= 0:
+        status = "invalid-price"
+    elif price > cap:
+        status = "above-cap"
+    elif not count:
+        status = "no-capacity" if quote["availability"] == "NONE" else "no-eligible-regions"
+    elif quote["availability"] not in {"HIGH", "MEDIUM", "LOW"}:
+        status = "inconsistent-availability"
+    else:
+        status = "quoted"
+    return {"status": status, "eligible_region_count": count, "rate_cap_usd_per_hour": cap}
+
+
+def precision_pair(quotes):
+    # Same two identities and caps as paired_control.preflight. Each device
+    # mounts the Global Volume independently, so the regions need not intersect.
+    devices = {q["gpu"]: q for q in quotes}
+    targets = {
+        "4090": pair_quote(devices[ADA], ADA_BLOCK6_RATE_CAP),
+        "blackwell": pair_quote(devices[MIG24], RATE_CAP),
+    }
+    return {
+        "targets": targets,
+        "both_quoted_with_regions": all(t["status"] == "quoted" for t in targets.values()),
+    }
 
 
 def main():
@@ -52,6 +84,7 @@ def main():
         "read_only": True,
         "account_pod_count": len(api.pods()),
         "quotes": quotes,
+        "precision_pair": precision_pair(quotes),
     }
     out = Path("runpod-results")
     out.mkdir(exist_ok=True)
