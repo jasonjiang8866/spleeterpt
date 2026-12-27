@@ -10,15 +10,21 @@ official Deezer release.
 [Model architecture](#model-architecture) · [Alternatives](#spleeter-and-its-alternatives) ·
 [When to use Spleeter](#where-spleeter-and-this-port-fit) · [Current progress](#current-progress)
 
-**Five-stem progress · 15 Dec 2026.** The opt-in CPU CLI passed all 25 calibration checks on
+**Five-stem progress · 20 Dec 2026.** With [one frozen TensorFlow reference](docs/five-stem-paired-20261219.md),
+the FFT64 CUDA CLI passed **19/25 on RTX 4090** and **22/25 on Blackwell MIG 24 GB**
+in both modes. Switching to each host's local reference changes one Blackwell
+drum verdict. The 4090 still misses three additional waveforms. The strongest
+shared lead across the original and repeated inputs is a 46 ms passage of
+left-channel drums and bass at 4.574 s.
+[Interactive report in Chinese](docs/results/paired-20261219/spleeterpt-50434612841.html)
+(download the HTML and open locally) · [Offline investigation](docs/five-stem-paired-20261219.md#where-to-probe-next).
+
+The opt-in CPU CLI passed all 25 calibration checks on
 AMD EPYC and DigitalOcean Intel, plus all ten stem checks on two TRIOS recordings.
-The FFT64 CUDA CLI passed **19/25** on RTX 4090 and **23/25** on Blackwell MIG in each
-mode. The TensorFlow reference hashes differed across hosts for all five stems
-on each of the four non-silent inputs, so the gap cannot be attributed to the GPU alone.
 In a [paired CPU replay](docs/five-stem-frozen-reference-20261215.md), two Intel
 hosts reproduced the same TensorFlow reference. The precision CLI passed
 **25/25** against both the fixed and local references on each host. An AMD EPYC
-9V45 could not regenerate the fixed reference. CUDA still needs this comparison.
+9V45 could not regenerate the fixed reference.
 
 In a separate RTX 4090 diagnostic on the repeated mix, widening drum decoder block 6
 on top of the early-block candidate reduced out-of-tolerance samples by **77.3%**
@@ -131,6 +137,11 @@ five-stem checkpoint, run the following command. Omit `--bounded-memory` for ful
 uv run --no-sync spleeterpt separate song.wav --checkpoint weights/5stems.pt --device cuda \
   --five-stem-cuda-precision --bounded-memory --output outputs/song-5stems
 ```
+
+The [paired run](docs/five-stem-paired-20261219.md) used the same reference bytes
+on both devices. It recorded 18,190 failing channel samples on RTX 4090 and 674
+on Blackwell per mode, with 88 shared failures. The earlier runs below used
+each host's local TensorFlow reference.
 
 On the Blackwell MIG, this CLI option passed **23/25** official TensorFlow waveform comparisons
 in each mode (default **10/25**). A second run found the same 270 failing channel samples in both

@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta name="referrer" content="no-referrer" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SpleeterPT · 五轨波形复核</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f5f1;
+        color: #172e30;
+        font:
+          15px/1.65 system-ui,
+          'PingFang SC',
+          'Noto Sans CJK SC',
+          sans-serif;
+      }
+      main {
+        max-width: 1010px;
+        margin: auto;
+        padding: 32px 30px 50px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 3px solid #133636;
+        padding: 14px 0 22px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header b,
+      .mono,
+      .num,
+      button,
+      td {
+        font-variant-numeric: tabular-nums;
+      }
+      header b,
+      .mono {
+        font:
+          600 12px/1.5 ui-monospace,
+          monospace;
+        letter-spacing: 0.04em;
+      }
+      a {
+        color: #09675c;
+        text-underline-offset: 4px;
+      }
+      header a {
+        font-size: 13px;
+      }
+      h1 {
+        text-wrap: balance;
+        font-size: clamp(25px, 4vw, 38px);
+        letter-spacing: -0.045em;
+        line-height: 1.27;
+        margin: 8px 0 15px;
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 19px;
+        letter-spacing: -0.015em;
+      }
+      p {
+        margin: 0 0 14px;
+      }
+      #lead {
+        font-size: 16px;
+        max-width: 840px;
+        color: #354e50;
+      }
+      section {
+        margin-top: 23px;
+        border-top: 1px solid #bccdc8;
+        padding-top: 19px;
+      }
+      small,
+      .note {
+        color: #516767;
+        font-size: 13px;
+      }
+      .label {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      button,
+      select {
+        font: inherit;
+        font-size: 14px;
+        background: white;
+        color: #264745;
+        border: 1px solid #c2d2cc;
+        border-radius: 7px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      button[aria-pressed='true'] {
+        background: #153c3c;
+        color: white;
+        border-color: #153c3c;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #e69f48;
+        outline-offset: 2px;
+      }
+      select {
+        padding-right: 18px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .controls {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin: 16px 0 13px;
+      }
+      .device {
+        background: #fff;
+        border: 1px solid #d7e4dd;
+        border-radius: 12px;
+        padding: 15px 20px;
+      }
+      .device h3 {
+        font-size: 15px;
+        margin: 0 0 7px;
+        color: #294949;
+      }
+      .score {
+        font-size: 37px;
+        font-weight: 670;
+        letter-spacing: -0.045em;
+        line-height: 1.15;
+      }
+      .score span {
+        font-size: 19px;
+        font-weight: 450;
+        color: #54716e;
+      }
+      .bar {
+        display: flex;
+        gap: 3px;
+        margin: 13px 0;
+      }
+      .bar span {
+        flex: 1;
+        border-radius: 2px;
+        height: 12px;
+        background: #10776a;
+      }
+      .bar span.bad {
+        background: #d48348;
+      }
+      .detail {
+        font-size: 13px;
+        color: #7c411c;
+      }
+      .grid {
+        background: #fff;
+        border: 1px solid #d0ded8;
+        border-radius: 12px;
+        overflow: hidden;
+        margin: 14px 0 10px;
+      }
+      table {
+        border-collapse: collapse;
+        font-size: 14px;
+        width: 100%;
+        table-layout: fixed;
+      }
+      th,
+      td {
+        padding: 10px 5px;
+        text-align: center;
+        border-bottom: 1px solid #e6ece8;
+      }
+      th {
+        font-weight: 600;
+        color: #294949;
+      }
+      thead th {
+        background: #e4ebe7;
+        font-size: 13px;
+      }
+      tbody th {
+        font-size: 13px;
+      }
+      th:first-child {
+        width: 16%;
+        padding-left: 15px;
+        text-align: left;
+      }
+      td {
+        font-family: ui-monospace, monospace;
+        font-size: 13px;
+      }
+      td .ok {
+        color: #36756a;
+      }
+      td .fail {
+        color: #993a0d;
+        background: #ffeddb;
+        font-weight: 650;
+        border-radius: 5px;
+      }
+      td span {
+        display: block;
+        min-height: 23px;
+        margin: 3px auto;
+        max-width: 86px;
+      }
+      tr:last-child td,
+      tr:last-child th {
+        border-bottom: 0;
+      }
+      td span::before {
+        content: attr(data-d);
+        display: inline-block;
+        min-width: 14px;
+        margin-right: 5px;
+        font-size: 10px;
+        font-weight: bold;
+        opacity: 0.7;
+      }
+      .crumb {
+        display: inline-block;
+        border-radius: 4px;
+        color: #10675c;
+        padding: 3px 7px;
+        background: #dcece6;
+        font-weight: 650;
+      }
+      .scope {
+        background: #173c3c;
+        border-radius: 11px;
+        color: #eff9f4;
+        padding: 20px 23px;
+        margin-top: 20px;
+      }
+      .scope p {
+        margin: 4px 0 0;
+      }
+      .scope small {
+        color: #d2e9df;
+      }
+      .evidence {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .evidence div {
+        padding: 8px 0;
+      }
+      .code {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      .note strong {
+        color: #2b4347;
+      }
+      .fine {
+        font-size: 13px;
+        line-height: 1.8;
+        color: #486260;
+      }
+      details {
+        margin-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      footer {
+        margin-top: 24px;
+        border-top: 1px solid #baccc4;
+        padding-top: 14px;
+        color: #486060;
+        font-size: 13px;
+      }
+      footer a {
+        display: inline-block;
+        margin-right: 12px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 18px 13px 32px;
+        }
+        .device {
+          padding: 12px 10px;
+        }
+        .device h3 {
+          font-size: 13px;
+        }
+        .metrics {
+          gap: 8px;
+        }
+        .score {
+          font-size: 31px;
+        }
+        .bar {
+          gap: 1px;
+        }
+        .detail {
+          font-size: 12px;
+        }
+        button,
+        select {
+          font-size: 13px;
+          padding: 8px;
+        }
+        td,
+        tbody th,
+        thead th {
+          font-size: 11px;
+        }
+        td,
+        th {
+          padding: 6px 2px;
+        }
+        th:first-child {
+          width: 17%;
+          padding-left: 5px;
+        }
+        td span::before {
+          min-width: 0;
+          font-size: 9px;
+          margin-right: 2px;
+        }
+        td span {
+          min-height: 20px;
+          letter-spacing: -0.045em;
+        }
+        .evidence {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .scope {
+          padding: 16px;
+        }
+        .controls {
+          gap: 5px;
+        }
+        body {
+          font-size: 14px;
+        }
+        #lead {
+          font-size: 15px;
+        }
+        .label {
+          font-size: 12px;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+        }
+        main {
+          padding: 8px 18px;
+        }
+        section,
+        .grid,
+        .device {
+          break-inside: avoid;
+        }
+        .scope {
+          color: #172e30;
+          background: white;
+          border: 1px solid #aaa;
+        }
+        details {
+          display: block;
+        }
+      }
+      #locations {
+        scroll-margin-top: 20px;
+      }
+      #locations h3 {
+        margin: 4px 0 8px;
+        font-size: 17px;
+      }
+      .spot {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #d0ded8;
+        margin: 14px 0 22px;
+        padding: 18px;
+      }
+      .spot p:last-child {
+        margin: 0;
+      }
+      #chart {
+        display: grid;
+        gap: 12px;
+        margin: 22px 0 18px;
+      }
+      .track {
+        display: grid;
+        grid-template-columns: 135px 1fr 56px;
+        gap: 12px;
+        align-items: center;
+        font-size: 14px;
+      }
+      .track b {
+        text-align: right;
+        font:
+          600 16px ui-monospace,
+          monospace;
+      }
+      .track small {
+        display: block;
+        font-size: 12px;
+      }
+      .track .rail {
+        display: block;
+        height: 18px;
+        border-radius: 4px;
+        background: #e7ece9;
+      }
+      .rail i {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+        background: #137b6b;
+      }
+      #reason {
+        margin: 0 0 10px;
+        padding-top: 14px;
+        border-top: 1px solid #dce6e1;
+        color: #214846;
+        font-weight: 550;
+      }
+      .duo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 15px 0;
+      }
+      .duo div {
+        padding: 0 12px;
+        border-left: 3px solid #127668;
+        font-size: 14px;
+      }
+      .duo div:last-child {
+        border-color: #94aca4;
+      }
+      .duo b {
+        display: block;
+        font:
+          600 26px ui-monospace,
+          monospace;
+        color: #155d58;
+        margin: 0 0 4px;
+      }
+      @media (max-width: 650px) {
+        .spot {
+          padding: 12px;
+        }
+        .track {
+          grid-template-columns: 98px 1fr 46px;
+          gap: 7px;
+          font-size: 13px;
+        }
+        .track b {
+          font-size: 14px;
+        }
+        .duo {
+          gap: 6px;
+        }
+        .duo div {
+          font-size: 13px;
+          padding: 0 8px;
+        }
+        #locations h2 {
+          margin: 0;
+        }
+        #locations .row {
+          margin-bottom: 10px;
+        }
+        .track small {
+          font-size: 11px;
+        }
+        .spot #interval {
+          font-size: 11px;
+        }
+        .rail {
+          min-width: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b>SPLEETERPT &nbsp; / &nbsp; FIVE STEMS &nbsp; / &nbsp; FFT64</b
+        ><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/50434612841"
+          >2026-12-19 · GitHub Actions ↗</a
+        >
+      </header>
+      <div class="row">
+        <span class="crumb">五轨校准 · 研究用途</span
+        ><a href="#locations" style="font-size: 13px">查看鼓和贝斯的误差分布 ↓</a>
+      </div>
+      <h1>统一参考后，两卡还差多少？</h1>
+      <p id="lead">
+        两台主机分别生成 TensorFlow 参考时，4090 通过 19 条，Blackwell 通过 23
+        条。改用同一份冻结参考后，Blackwell 少通过 1 条，<b>两张卡仍相差 3 条</b
+        >。两种推理方式的结论一致。
+      </p>
+      <section>
+        <div class="row">
+          <div class="controls" role="group" aria-label="推理方式">
+            <button data-mode="full" aria-pressed="true">完整文件</button
+            ><button data-mode="bounded" aria-pressed="false">限内存</button>
+          </div>
+          <div class="controls">
+            <label for="ref" class="label">TF 参考</label
+            ><select id="ref">
+              <option value="frozen">统一冻结参考</option>
+              <option value="local">各自主机参考</option>
+              <option value="4090">都用 4090 主机参考</option>
+              <option value="blackwell">都用 Blackwell 主机参考</option>
+            </select>
+          </div>
+        </div>
+        <div class="metrics" id="summary" aria-live="polite"></div>
+        <p class="note" id="focus"></p>
+        <h2>每条波形有多少采样点超差？</h2>
+        <div class="note">
+          <strong>A</strong> 为 RTX 4090，<strong>B</strong> 为 Blackwell MIG 24 GB。✓
+          表示整条波形通过。切换参考即可查看同一份预测在不同参考下的得分。
+        </div>
+        <div class="grid">
+          <table aria-label="每个输入与声部的超差声道采样点">
+            <thead>
+              <tr>
+                <th>输入</th>
+                <th>人声</th>
+                <th>钢琴</th>
+                <th>鼓</th>
+                <th>贝斯</th>
+                <th>其他</th>
+              </tr>
+            </thead>
+            <tbody id="matrix"></tbody>
+          </table>
+        </div>
+        <p class="note" id="overlap"></p>
+      </section>
+      <div class="scope">
+        <h2>如何解读这次实验</h2>
+        <p>
+          Blackwell 原曲鼓轨的左声道在 6.6073 至 6.6146 秒间有 7
+          个采样点超出冻结参考的容差，峰值为容差的 1.066 倍。改用本机 TF 参考，这条鼓轨全部通过。<br /><br />用冻结参考评分时，两卡都未通过原曲鼓轨、重复音乐鼓轨和重复音乐贝斯。4090
+          还未通过原曲钢琴、原曲贝斯和重复音乐钢琴。用任意一台主机的 TF 参考重新评分，4090 的这 3
+          条仍未通过。两卡的预测最大绝对差为 2.90 × 10⁻⁵。实验固定了驱动、镜像、权重和输入，主机 CPU
+          不同，每张卡只跑了一次，无法单独归因于 GPU 架构。
+        </p>
+        <p>
+          <small
+            >输入共 5 种，每种包含 5 个声部。两种 CLI
+            模式使用相同输入，不作为两次独立重复。本次仅做数值校准，不衡量听感。发布前还需长音频和留出集验证，本轮未打开
+            TRIOS。</small
+          >
+        </p>
+      </div>
+      <section id="locations">
+        <div class="row">
+          <h2>4090 的鼓和贝斯在哪段超差？</h2>
+          <span class="crumb">离线复核 · 12 月 20 日</span>
+        </div>
+        <p>
+          对每个声部，保留在两种模式、三份参考下 4090 都超差且 Blackwell
+          都通过的位置。再合并鼓和贝斯，同一声道同一时刻只计一次。原曲有 <b>5,664</b> 个，重复音乐有
+          <b>7,135</b> 个。
+        </p>
+        <div class="note">
+          下图固定使用这六种条件的交集，不随上表切换。每段覆盖 2,048 个采样时刻，约 46.44
+          毫秒。两段分别是两个输入中计数最高的区间。
+        </div>
+        <div class="spot">
+          <div class="row">
+            <div class="controls" role="group" aria-label="查看片段">
+              <button data-region="0" aria-pressed="true">4.574 秒</button
+              ><button data-region="1" aria-pressed="false">7.314 秒</button>
+            </div>
+            <span id="interval" class="mono"></span>
+          </div>
+          <div id="matched" aria-live="polite" aria-atomic="true">
+            <div id="chart"></div>
+            <p id="reason"></p>
+          </div>
+          <p class="note">
+            原曲每个声道有 479,832
+            个采样点。重复音乐将原曲连续拼接，第二遍的时间按原曲长度平移。第二遍的分帧位置和前后内容也有变化。
+          </p>
+        </div>
+        <h3>在同一位置，两轨的误差往往反向</h3>
+        <p>
+          只看 4090 对冻结参考的评分。两份输入中有 15,293 个声道位置的鼓或贝斯超差，其中 15,145
+          个位置一轨偏高、另一轨偏低。两种模式分别统计，以下比例四舍五入后相同。
+        </p>
+        <div class="duo">
+          <div><b>99.03%</b>鼓或贝斯超差时，两轨误差反向</div>
+          <div><b>69.31%</b>两轨都通过时，两轨误差反向</div>
+        </div>
+        <p class="note">
+          误差为预测减去冻结参考。零误差计入分母，不计入反向。剩余 148 个超差位置都在重复音乐的
+          17.451–17.465 秒内，钢琴误差与鼓反向。后续逐层对照需要同时检查五轨，避免误差转移到其他声部。
+        </p>
+        <details>
+          <summary>为什么先看 4.574 秒？</summary>
+          <p class="fine">
+            按模型的卷积、跳连和 Hann 窗重建关系推算，原曲之后追加的音乐最早可以影响下标为 256,001
+            的采样点（从 0 起算），约 5.805
+            秒。这是数学上的依赖范围。即使输入范围相同，不同形状的数值计算仍可能有微小差异。实测在此之前，鼓和贝斯的冻结参考完全相同，两张卡各自也都没有改变任何超差判定。
+          </p>
+        </details>
+      </section>
+      <section>
+        <h2>验收条件与运行记录</h2>
+        <p class="fine">
+          左右声道的每个采样点都必须满足
+          <span class="code">|输出 − 参考| ≤ 0.00001 + 0.0001 × |参考|</span>。每个设备每种模式共检查
+          15,428,430
+          个声道采样点。全程不裁剪、不平移、不调整增益。最大误差倍数为实际绝对误差与对应采样点容差之比。
+        </p>
+        <div id="environment" class="evidence"></div>
+        <p class="fine">
+          两卡使用 PyTorch 2.8.0+cu128。整首和限内存推理只在重复音乐的 5
+          个声部出现字节差异，最大绝对差分别为 1.49 × 10⁻⁷ 和 1.79 × 10⁻⁷（4090 与
+          Blackwell）。未改变任何整条波形的判定。
+        </p>
+        <details>
+          <summary>查看 7 个超差点与复核方法</summary>
+          <p class="fine">
+            按 44,100 Hz 采样，左声道从 0 起算的样本序号依次为
+            291384、291385、291386、291388、291697、291698、291702。切换“各自主机参考”可看到原曲鼓轨 B
+            行恢复通过。
+          </p>
+          <p class="fine">
+            每卡保存 25 条本机 TF 和两种模式各 25 条预测。用 CPU 对 100
+            条预测逐一复算，结果与工作流比较报告完全相同。再将预测与冻结、4090 主机、Blackwell
+            主机的参考分别比对，得到 300 行结果。CSV 中 failed 是超差采样点数，passed
+            为整条波形的通过标记，peak_ratio 为最大误差倍数，different_from_frozen_verdict
+            为改变判定的采样点数。
+          </p>
+          <a download="spleeterpt-50434612841.csv" id="csv" class="fine">导出全部 300 行 CSV ↓</a>
+        </details>
+        <details>
+          <summary>核对参考文件和提交</summary>
+          <div id="hashes" class="fine"></div>
+        </details>
+        <footer>
+          <a href="https://github.com/jasonjiang8866/spleeterpt/pull/86">测试修复 #86</a
+          ><a
+            href="https://github.com/jasonjiang8866/spleeterpt/blob/599c391fad000ead21d935b9f0cd505663ba248d/docs/five-stem-private-pair.md"
+            >实验协议</a
+          >本页不含音频。
+        </footer>
+      </section>
+    </main>
+    <script id="payload" type="application/json">
+      {"commit":"599c391fad000ead21d935b9f0cd505663ba248d","frozen_sha256":"d4c50ed8848fac3846e29e80b35ac31ac276a2c6a0acfab85c4bce5ab98a4c9f","cases":["music_original","music_multiwindow","music_short","silence","boundary_impulses"],"instruments":["vocals","piano","drums","bass","other"],
+      "grid":[
+      {"case":"music_original","stem":"vocals","mode":"full","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":6.735324859619141e-06,"peak_ratio":0.5877881175686531,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"full","device":"4090","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":5.861744284629822e-06,"peak_ratio":0.548633032153276,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":6.680376827716827e-06,"peak_ratio":0.6386516010089042,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":4.827976226806641e-06,"peak_ratio":0.42108400278474134,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":4.470348358154297e-06,"peak_ratio":0.3801969434598456,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":3.830529749393463e-06,"peak_ratio":0.36488395619777697,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":6.735324859619141e-06,"peak_ratio":0.5877881175686531,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":5.861744284629822e-06,"peak_ratio":0.548633032153276,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":6.680376827716827e-06,"peak_ratio":0.6386516010089042,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":4.827976226806641e-06,"peak_ratio":0.42108400278474134,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":4.470348358154297e-06,"peak_ratio":0.3801969434598456,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"vocals","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":3.830529749393463e-06,"peak_ratio":0.36488395619777697,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"piano","mode":"full","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":9,"passed":0,"max_abs":1.1421740055084229e-05,"peak_ratio":1.126016777244362,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"piano","mode":"full","device":"4090","reference":"4090","channels_times_frames":959664,"failed":7,"passed":0,"max_abs":1.115351915359497e-05,"peak_ratio":1.070638689362059,"different_from_frozen_verdict":10},
+      {"case":"music_original","stem":"piano","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":15,"passed":0,"max_abs":1.2129545211791992e-05,"peak_ratio":1.0913708196828298,"different_from_frozen_verdict":8},
+      {"case":"music_original","stem":"piano","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":8.13603401184082e-06,"peak_ratio":0.6795258926196729,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"piano","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":8.033588528633118e-06,"peak_ratio":0.7757802937570233,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"piano","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":7.867813110351562e-06,"peak_ratio":0.7019113922010874,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"piano","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":9,"passed":0,"max_abs":1.1421740055084229e-05,"peak_ratio":1.126016777244362,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"piano","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":959664,"failed":7,"passed":0,"max_abs":1.115351915359497e-05,"peak_ratio":1.070638689362059,"different_from_frozen_verdict":10},
+      {"case":"music_original","stem":"piano","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":15,"passed":0,"max_abs":1.2129545211791992e-05,"peak_ratio":1.0913708196828298,"different_from_frozen_verdict":8},
+      {"case":"music_original","stem":"piano","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":8.13603401184082e-06,"peak_ratio":0.6795258926196729,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"piano","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":8.033588528633118e-06,"peak_ratio":0.7757802937570233,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"piano","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":7.867813110351562e-06,"peak_ratio":0.7019113922010874,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"drums","mode":"full","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":4063,"passed":0,"max_abs":2.9355287551879883e-05,"peak_ratio":2.4359808207722975,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"drums","mode":"full","device":"4090","reference":"4090","channels_times_frames":959664,"failed":4052,"passed":0,"max_abs":2.9146671295166016e-05,"peak_ratio":2.4473069103307608,"different_from_frozen_verdict":161},
+      {"case":"music_original","stem":"drums","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":4526,"passed":0,"max_abs":2.9712915420532227e-05,"peak_ratio":2.441029941881318,"different_from_frozen_verdict":1015},
+      {"case":"music_original","stem":"drums","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":7,"passed":0,"max_abs":1.4185905456542969e-05,"peak_ratio":1.0655526405239022,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"drums","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":8,"passed":0,"max_abs":1.4662742614746094e-05,"peak_ratio":1.085972427726591,"different_from_frozen_verdict":3},
+      {"case":"music_original","stem":"drums","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":1.3053417205810547e-05,"peak_ratio":0.9386759739158242,"different_from_frozen_verdict":7},
+      {"case":"music_original","stem":"drums","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":4063,"passed":0,"max_abs":2.9355287551879883e-05,"peak_ratio":2.4359808207722975,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"drums","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":959664,"failed":4052,"passed":0,"max_abs":2.9146671295166016e-05,"peak_ratio":2.4473069103307608,"different_from_frozen_verdict":161},
+      {"case":"music_original","stem":"drums","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":4526,"passed":0,"max_abs":2.9712915420532227e-05,"peak_ratio":2.441029941881318,"different_from_frozen_verdict":1015},
+      {"case":"music_original","stem":"drums","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":7,"passed":0,"max_abs":1.4185905456542969e-05,"peak_ratio":1.0655526405239022,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"drums","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":8,"passed":0,"max_abs":1.4662742614746094e-05,"peak_ratio":1.085972427726591,"different_from_frozen_verdict":3},
+      {"case":"music_original","stem":"drums","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":1.3053417205810547e-05,"peak_ratio":0.9386759739158242,"different_from_frozen_verdict":7},
+      {"case":"music_original","stem":"bass","mode":"full","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":3608,"passed":0,"max_abs":2.8684735298156738e-05,"peak_ratio":1.6349281894927215,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"bass","mode":"full","device":"4090","reference":"4090","channels_times_frames":959664,"failed":3605,"passed":0,"max_abs":2.866983413696289e-05,"peak_ratio":1.6427592453643256,"different_from_frozen_verdict":269},
+      {"case":"music_original","stem":"bass","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":3559,"passed":0,"max_abs":2.925097942352295e-05,"peak_ratio":1.7595294433746769,"different_from_frozen_verdict":905},
+      {"case":"music_original","stem":"bass","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":1.2695789337158203e-05,"peak_ratio":0.9076209490476473,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"bass","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":1.2613832950592041e-05,"peak_ratio":0.9729120741349437,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"bass","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":1.2643635272979736e-05,"peak_ratio":0.8970282258053235,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"bass","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":3608,"passed":0,"max_abs":2.8684735298156738e-05,"peak_ratio":1.6349281894927215,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"bass","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":959664,"failed":3605,"passed":0,"max_abs":2.866983413696289e-05,"peak_ratio":1.6427592453643256,"different_from_frozen_verdict":269},
+      {"case":"music_original","stem":"bass","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":3559,"passed":0,"max_abs":2.925097942352295e-05,"peak_ratio":1.7595294433746769,"different_from_frozen_verdict":905},
+      {"case":"music_original","stem":"bass","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":1.2695789337158203e-05,"peak_ratio":0.9076209490476473,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"bass","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":1.2613832950592041e-05,"peak_ratio":0.9729120741349437,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"bass","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":1.2643635272979736e-05,"peak_ratio":0.8970282258053235,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"full","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":5.1818788051605225e-06,"peak_ratio":0.43264099439899345,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"full","device":"4090","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":5.288049578666687e-06,"peak_ratio":0.4797427738899567,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":5.343928933143616e-06,"peak_ratio":0.4630626540733098,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":4.0084123611450195e-06,"peak_ratio":0.24087216932812916,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":3.3676624298095703e-06,"peak_ratio":0.22611759771247147,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":2.8274953365325928e-06,"peak_ratio":0.2283648924154364,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":5.1818788051605225e-06,"peak_ratio":0.43264099439899345,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":5.288049578666687e-06,"peak_ratio":0.4797427738899567,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":5.343928933143616e-06,"peak_ratio":0.4630626540733098,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":4.0084123611450195e-06,"peak_ratio":0.24087216932812916,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":3.3676624298095703e-06,"peak_ratio":0.22611759771247147,"different_from_frozen_verdict":0},
+      {"case":"music_original","stem":"other","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":959664,"failed":0,"passed":1,"max_abs":2.8274953365325928e-06,"peak_ratio":0.2283648924154364,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"full","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":7.674098014831543e-06,"peak_ratio":0.7321992357314911,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"full","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":7.91996717453003e-06,"peak_ratio":0.7222049855305346,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":8.109956979751587e-06,"peak_ratio":0.7586478870541143,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":6.735324859619141e-06,"peak_ratio":0.666634813870222,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":6.645917892456055e-06,"peak_ratio":0.6542400987367855,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":7.033348083496094e-06,"peak_ratio":0.654425094259186,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":7.674098014831543e-06,"peak_ratio":0.7321992357314911,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":7.91996717453003e-06,"peak_ratio":0.7222049855305346,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":8.109956979751587e-06,"peak_ratio":0.7586478870541143,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":6.735324859619141e-06,"peak_ratio":0.666634813870222,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":6.645917892456055e-06,"peak_ratio":0.6542400987367855,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"vocals","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":7.033348083496094e-06,"peak_ratio":0.654425094259186,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"piano","mode":"full","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":439,"passed":0,"max_abs":2.4884939193725586e-05,"peak_ratio":2.1907005153625074,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"piano","mode":"full","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":426,"passed":0,"max_abs":2.440810203552246e-05,"peak_ratio":2.1546251370432494,"different_from_frozen_verdict":29},
+      {"case":"music_multiwindow","stem":"piano","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":385,"passed":0,"max_abs":2.440810203552246e-05,"peak_ratio":2.0871320292567463,"different_from_frozen_verdict":84},
+      {"case":"music_multiwindow","stem":"piano","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":9.298324584960938e-06,"peak_ratio":0.8644329368843894,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"piano","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":9.59634780883789e-06,"peak_ratio":0.8410412492887713,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"piano","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":9.000301361083984e-06,"peak_ratio":0.8287006424256447,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"piano","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":439,"passed":0,"max_abs":2.4884939193725586e-05,"peak_ratio":2.1907005153625074,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"piano","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":426,"passed":0,"max_abs":2.440810203552246e-05,"peak_ratio":2.1546251370432494,"different_from_frozen_verdict":29},
+      {"case":"music_multiwindow","stem":"piano","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":385,"passed":0,"max_abs":2.440810203552246e-05,"peak_ratio":2.0871320292567463,"different_from_frozen_verdict":84},
+      {"case":"music_multiwindow","stem":"piano","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":9.298324584960938e-06,"peak_ratio":0.8644329368843894,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"piano","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":9.59634780883789e-06,"peak_ratio":0.8410412492887713,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"piano","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":9.000301361083984e-06,"peak_ratio":0.8287006424256447,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"drums","mode":"full","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":4150,"passed":0,"max_abs":3.1054019927978516e-05,"peak_ratio":2.4359808207722975,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"drums","mode":"full","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":4167,"passed":0,"max_abs":3.1188130378723145e-05,"peak_ratio":2.4473069103307608,"different_from_frozen_verdict":285},
+      {"case":"music_multiwindow","stem":"drums","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":4577,"passed":0,"max_abs":2.9712915420532227e-05,"peak_ratio":2.441029941881318,"different_from_frozen_verdict":1341},
+      {"case":"music_multiwindow","stem":"drums","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":87,"passed":0,"max_abs":1.9252300262451172e-05,"peak_ratio":1.298215871493196,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"drums","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":91,"passed":0,"max_abs":1.9937753677368164e-05,"peak_ratio":1.3120581116153212,"different_from_frozen_verdict":34},
+      {"case":"music_multiwindow","stem":"drums","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":56,"passed":0,"max_abs":1.755356788635254e-05,"peak_ratio":1.18672446448814,"different_from_frozen_verdict":79},
+      {"case":"music_multiwindow","stem":"drums","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":4150,"passed":0,"max_abs":3.1054019927978516e-05,"peak_ratio":2.4359808207722975,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"drums","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":4167,"passed":0,"max_abs":3.1188130378723145e-05,"peak_ratio":2.4473069103307608,"different_from_frozen_verdict":285},
+      {"case":"music_multiwindow","stem":"drums","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":4577,"passed":0,"max_abs":2.9712915420532227e-05,"peak_ratio":2.441029941881318,"different_from_frozen_verdict":1341},
+      {"case":"music_multiwindow","stem":"drums","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":87,"passed":0,"max_abs":1.9252300262451172e-05,"peak_ratio":1.298215871493196,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"drums","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":91,"passed":0,"max_abs":1.9937753677368164e-05,"peak_ratio":1.3120581116153212,"different_from_frozen_verdict":34},
+      {"case":"music_multiwindow","stem":"drums","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":56,"passed":0,"max_abs":1.755356788635254e-05,"peak_ratio":1.18672446448814,"different_from_frozen_verdict":79},
+      {"case":"music_multiwindow","stem":"bass","mode":"full","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":5921,"passed":0,"max_abs":3.074854612350464e-05,"peak_ratio":2.659612594314375,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"bass","mode":"full","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":5810,"passed":0,"max_abs":3.097951412200928e-05,"peak_ratio":2.6702594677269533,"different_from_frozen_verdict":681},
+      {"case":"music_multiwindow","stem":"bass","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":5028,"passed":0,"max_abs":2.925097942352295e-05,"peak_ratio":1.9671695324582361,"different_from_frozen_verdict":1959},
+      {"case":"music_multiwindow","stem":"bass","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":580,"passed":0,"max_abs":2.240017056465149e-05,"peak_ratio":1.7716988099117563,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"bass","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":514,"passed":0,"max_abs":2.2217631340026855e-05,"peak_ratio":1.7587912598009352,"different_from_frozen_verdict":92},
+      {"case":"music_multiwindow","stem":"bass","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":214,"passed":0,"max_abs":1.8753111362457275e-05,"peak_ratio":1.504151549686176,"different_from_frozen_verdict":404},
+      {"case":"music_multiwindow","stem":"bass","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":5921,"passed":0,"max_abs":3.074854612350464e-05,"peak_ratio":2.659612594314375,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"bass","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":5810,"passed":0,"max_abs":3.097951412200928e-05,"peak_ratio":2.6702594677269533,"different_from_frozen_verdict":681},
+      {"case":"music_multiwindow","stem":"bass","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":5028,"passed":0,"max_abs":2.925097942352295e-05,"peak_ratio":1.9671695324582361,"different_from_frozen_verdict":1959},
+      {"case":"music_multiwindow","stem":"bass","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":580,"passed":0,"max_abs":2.240017056465149e-05,"peak_ratio":1.7716988099117563,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"bass","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":514,"passed":0,"max_abs":2.2217631340026855e-05,"peak_ratio":1.7587912598009352,"different_from_frozen_verdict":92},
+      {"case":"music_multiwindow","stem":"bass","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":214,"passed":0,"max_abs":1.8753111362457275e-05,"peak_ratio":1.504151549686176,"different_from_frozen_verdict":404},
+      {"case":"music_multiwindow","stem":"other","mode":"full","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":5.636364221572876e-06,"peak_ratio":0.4046014972619362,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"full","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":6.2175095081329346e-06,"peak_ratio":0.44632036748687315,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":5.595386028289795e-06,"peak_ratio":0.4010418366897471,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":4.61190938949585e-06,"peak_ratio":0.26808586966241893,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":4.380941390991211e-06,"peak_ratio":0.2567351871732216,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":4.127621650695801e-06,"peak_ratio":0.26094311791111086,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":5.636364221572876e-06,"peak_ratio":0.4046014972619362,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":6.2175095081329346e-06,"peak_ratio":0.44632036748687315,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":5.595386028289795e-06,"peak_ratio":0.4010418366897471,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":4.61190938949585e-06,"peak_ratio":0.26808586966241893,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":4.380941390991211e-06,"peak_ratio":0.2567351871732216,"different_from_frozen_verdict":0},
+      {"case":"music_multiwindow","stem":"other","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":2097426,"failed":0,"passed":1,"max_abs":4.127621650695801e-06,"peak_ratio":0.26094311791111086,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"full","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.0943040251731873e-07,"peak_ratio":0.010686950064954782,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"full","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.317821443080902e-07,"peak_ratio":0.012869819270510466,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.2689270079135895e-07,"peak_ratio":0.012392316550363547,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.1827796697616577e-07,"peak_ratio":0.011494892988979339,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.3597309589385986e-07,"peak_ratio":0.013195615056114959,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.2619420886039734e-07,"peak_ratio":0.012321277210775097,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.0943040251731873e-07,"peak_ratio":0.010686950064954782,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.317821443080902e-07,"peak_ratio":0.012869819270510466,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.2689270079135895e-07,"peak_ratio":0.012392316550363547,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.1827796697616577e-07,"peak_ratio":0.011494892988979339,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.3597309589385986e-07,"peak_ratio":0.013195615056114959,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"vocals","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.2619420886039734e-07,"peak_ratio":0.012321277210775097,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"full","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":5.122274160385132e-08,"peak_ratio":0.004980983988750134,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"full","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":6.938353180885315e-08,"peak_ratio":0.0067211887452758,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":6.798654794692993e-08,"peak_ratio":0.00658586270826053,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.67872416973114e-08,"peak_ratio":0.0035796461930083477,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":5.448237061500549e-08,"peak_ratio":0.005301502236664372,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":5.51808625459671e-08,"peak_ratio":0.005369470250552708,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":5.122274160385132e-08,"peak_ratio":0.004980983988750134,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":6.938353180885315e-08,"peak_ratio":0.0067211887452758,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":6.798654794692993e-08,"peak_ratio":0.00658586270826053,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.67872416973114e-08,"peak_ratio":0.0035796461930083477,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":5.448237061500549e-08,"peak_ratio":0.005301502236664372,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"piano","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":5.51808625459671e-08,"peak_ratio":0.005369470250552708,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"full","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.1385570764541626e-07,"peak_ratio":0.029968412164205527,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"full","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.7066638469696045e-07,"peak_ratio":0.03530613569701773,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.818422555923462e-07,"peak_ratio":0.036370638429269436,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.6694109439849854e-07,"peak_ratio":0.034992789871260754,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.23286110162735e-07,"peak_ratio":0.04036108387880057,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.3446198105812073e-07,"peak_ratio":0.0414267186425253,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.1385570764541626e-07,"peak_ratio":0.029968412164205527,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.7066638469696045e-07,"peak_ratio":0.03530613569701773,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.818422555923462e-07,"peak_ratio":0.036370638429269436,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.6694109439849854e-07,"peak_ratio":0.034992789871260754,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.23286110162735e-07,"peak_ratio":0.04036108387880057,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"drums","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.3446198105812073e-07,"peak_ratio":0.0414267186425253,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"full","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.387670636177063e-07,"peak_ratio":0.012750205955617095,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"full","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.3969838619232178e-07,"peak_ratio":0.01291300510013599,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.3224780559539795e-07,"peak_ratio":0.012224312336675976,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.423782229423523e-08,"peak_ratio":0.004273513144468028,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":6.51925802230835e-08,"peak_ratio":0.006148769383890075,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":5.960464477539063e-08,"peak_ratio":0.005621331655103505,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.387670636177063e-07,"peak_ratio":0.012750205955617095,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.3969838619232178e-07,"peak_ratio":0.01291300510013599,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":1.3224780559539795e-07,"peak_ratio":0.012224312336675976,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.423782229423523e-08,"peak_ratio":0.004273513144468028,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":6.51925802230835e-08,"peak_ratio":0.006148769383890075,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"bass","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":5.960464477539063e-08,"peak_ratio":0.005621331655103505,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"full","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.0547380447387695e-07,"peak_ratio":0.024105664789946656,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"full","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.427267074584961e-07,"peak_ratio":0.029148897887166618,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.557652235031128e-07,"peak_ratio":0.029860390630113334,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.501772880554199e-07,"peak_ratio":0.03131422789660905,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.0978193283081055e-07,"peak_ratio":0.036644328772438034,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.1350722312927246e-07,"peak_ratio":0.0375142270278612,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.0547380447387695e-07,"peak_ratio":0.024105664789946656,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.427267074584961e-07,"peak_ratio":0.029148897887166618,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.557652235031128e-07,"peak_ratio":0.029860390630113334,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":3.501772880554199e-07,"peak_ratio":0.03131422789660905,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.0978193283081055e-07,"peak_ratio":0.036644328772438034,"different_from_frozen_verdict":0},
+      {"case":"music_short","stem":"other","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":4000,"failed":0,"passed":1,"max_abs":4.1350722312927246e-07,"peak_ratio":0.0375142270278612,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"full","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"full","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"vocals","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"full","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"full","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"piano","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"full","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"full","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"drums","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"full","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"full","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"bass","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"full","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"full","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"silence","stem":"other","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":8194,"failed":0,"passed":1,"max_abs":0.0,"peak_ratio":0.0,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"full","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.5832483768463135e-08,"peak_ratio":0.0015744596833047603,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"full","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.2351741790771484e-08,"peak_ratio":0.0015464492663794824,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.4901161193847656e-08,"peak_ratio":0.0013950176120782504,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.618172973394394e-08,"peak_ratio":0.0016080939460033764,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.2351741790771484e-08,"peak_ratio":0.0016387576984715254,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.4901161193847656e-08,"peak_ratio":0.0014239598861877578,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.5832483768463135e-08,"peak_ratio":0.0015744596833047603,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.2351741790771484e-08,"peak_ratio":0.0015464492663794824,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.4901161193847656e-08,"peak_ratio":0.0013950176120782504,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.618172973394394e-08,"peak_ratio":0.0016080939460033764,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.2351741790771484e-08,"peak_ratio":0.0016387576984715254,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"vocals","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.4901161193847656e-08,"peak_ratio":0.0014239598861877578,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"full","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":7.787548383930698e-12,"peak_ratio":7.787480887512697e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"full","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":8.832046205498045e-12,"peak_ratio":8.832038727972602e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":9.514167231827741e-12,"peak_ratio":9.514159176859198e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":8.640199666842818e-12,"peak_ratio":8.640124780306059e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":6.622258297284134e-12,"peak_ratio":6.622252690643978e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":8.185452315956354e-12,"peak_ratio":8.185301214809422e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":7.787548383930698e-12,"peak_ratio":7.787480887512697e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":8.832046205498045e-12,"peak_ratio":8.832038727972602e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":9.514167231827741e-12,"peak_ratio":9.514159176859198e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":8.640199666842818e-12,"peak_ratio":8.640124780306059e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":6.622258297284134e-12,"peak_ratio":6.622252690643978e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"piano","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":8.185452315956354e-12,"peak_ratio":8.185301214809422e-07,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"full","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.5832483768463135e-08,"peak_ratio":0.0015740757370559407,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"full","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.5832483768463135e-08,"peak_ratio":0.001570991426694099,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.391163095831871e-08,"peak_ratio":0.0013840401859243746,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.6123522073030472e-08,"peak_ratio":0.0016030109528106455,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.7229467630386353e-08,"peak_ratio":0.0017096083172847547,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.414446160197258e-08,"peak_ratio":0.0014072040384084646,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.5832483768463135e-08,"peak_ratio":0.0015740757370559407,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.5832483768463135e-08,"peak_ratio":0.001570991426694099,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.391163095831871e-08,"peak_ratio":0.0013840401859243746,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.6123522073030472e-08,"peak_ratio":0.0016030109528106455,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.7229467630386353e-08,"peak_ratio":0.0017096083172847547,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"drums","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.414446160197258e-08,"peak_ratio":0.0014072040384084646,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"full","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.0954757928848267e-09,"peak_ratio":0.00020936322603907592,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"full","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.0954757928848267e-09,"peak_ratio":0.00020936322603907592,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.1245796233415604e-09,"peak_ratio":0.000212262640622907,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.1932570487260818e-09,"peak_ratio":0.00011922400978269895,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.1932570487260818e-09,"peak_ratio":0.00011921600367218764,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.1641532182693481e-09,"peak_ratio":0.00011630829623172986,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.0954757928848267e-09,"peak_ratio":0.00020936322603907592,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.0954757928848267e-09,"peak_ratio":0.00020936322603907592,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.1245796233415604e-09,"peak_ratio":0.000212262640622907,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.1932570487260818e-09,"peak_ratio":0.00011922400978269895,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.1932570487260818e-09,"peak_ratio":0.00011921600367218764,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"bass","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":1.1641532182693481e-09,"peak_ratio":0.00011630829623172986,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"full","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.874003257602453e-10,"peak_ratio":2.872714816489581e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"full","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":4.220055416226387e-10,"peak_ratio":4.21816446597234e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"full","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":3.5288394428789616e-10,"peak_ratio":3.5272582147984864e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"full","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":4.4019543565809727e-10,"peak_ratio":4.399981893770508e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"full","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":5.784386303275824e-10,"peak_ratio":5.781794397324156e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"full","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":5.093170329928398e-10,"peak_ratio":5.0908881450699805e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"bounded","device":"4090","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":2.874003257602453e-10,"peak_ratio":2.872714816489581e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"bounded","device":"4090","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":4.220055416226387e-10,"peak_ratio":4.21816446597234e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"bounded","device":"4090","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":3.5288394428789616e-10,"peak_ratio":3.5272582147984864e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"bounded","device":"blackwell","reference":"frozen","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":4.4019543565809727e-10,"peak_ratio":4.399981893770508e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"bounded","device":"blackwell","reference":"4090","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":5.784386303275824e-10,"peak_ratio":5.781794397324156e-05,"different_from_frozen_verdict":0},
+      {"case":"boundary_impulses","stem":"other","mode":"bounded","device":"blackwell","reference":"blackwell","channels_times_frames":16402,"failed":0,"passed":1,"max_abs":5.093170329928398e-10,"peak_ratio":5.0908881450699805e-05,"different_from_frozen_verdict":0}],
+      "comparison":{"local_tf_hash_matches":5,"rows":[
+      {"case":"music_original","stem":"vocals","local_tf_delta":{"max_absolute":1.7657876014709473e-06,"rms":1.5793874994248317e-07,"different_samples":926296},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":5.036592483520508e-06,"rms":5.120411188199532e-07,"different_samples":948632},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":5.036592483520508e-06,"rms":5.120411188199532e-07,"different_samples":948632},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"music_original","stem":"piano","local_tf_delta":{"max_absolute":4.112720489501953e-06,"rms":3.6765674542909005e-07,"different_samples":942989},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":1.3440847396850586e-05,"rms":1.412382201453093e-06,"different_samples":955156},"failed_both":0,"failed_4090_only":9,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":1.3440847396850586e-05,"rms":1.412382201453093e-06,"different_samples":955156},"failed_both":0,"failed_4090_only":9,"failed_blackwell_only":0}},
+      {"case":"music_original","stem":"drums","local_tf_delta":{"max_absolute":7.569789886474609e-06,"rms":5.543209358473932e-07,"different_samples":948175},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":2.9027462005615234e-05,"rms":2.5006683761400362e-06,"different_samples":957061},"failed_both":0,"failed_4090_only":4063,"failed_blackwell_only":7},"bounded":{"prediction_delta":{"max_absolute":2.9027462005615234e-05,"rms":2.5006683761400362e-06,"different_samples":957061},"failed_both":0,"failed_4090_only":4063,"failed_blackwell_only":7}},
+      {"case":"music_original","stem":"bass","local_tf_delta":{"max_absolute":4.901240572507959e-06,"rms":5.103383348374738e-07,"different_samples":941263},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":2.232193946838379e-05,"rms":2.410984238541059e-06,"different_samples":955549},"failed_both":0,"failed_4090_only":3608,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":2.232193946838379e-05,"rms":2.410984238541059e-06,"different_samples":955549},"failed_both":0,"failed_4090_only":3608,"failed_blackwell_only":0}},
+      {"case":"music_original","stem":"other","local_tf_delta":{"max_absolute":1.5515834093093872e-06,"rms":1.2755517193682944e-07,"different_samples":952257},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":6.463378667831421e-06,"rms":5.961803371166999e-07,"different_samples":957293},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":6.463378667831421e-06,"rms":5.961803371166999e-07,"different_samples":957293},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"music_multiwindow","stem":"vocals","local_tf_delta":{"max_absolute":2.384185791015625e-06,"rms":1.7111002771343112e-07,"different_samples":2029227},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":8.13603401184082e-06,"rms":6.243529518801362e-07,"different_samples":2074540},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":8.13603401184082e-06,"rms":6.243528697087647e-07,"different_samples":2074538},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"music_multiwindow","stem":"piano","local_tf_delta":{"max_absolute":4.306435585021973e-06,"rms":3.930035871435363e-07,"different_samples":2056301},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":1.634657382965088e-05,"rms":1.5506208801892123e-06,"different_samples":2085872},"failed_both":0,"failed_4090_only":439,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":1.634657382965088e-05,"rms":1.5506211138714257e-06,"different_samples":2085880},"failed_both":0,"failed_4090_only":439,"failed_blackwell_only":0}},
+      {"case":"music_multiwindow","stem":"drums","local_tf_delta":{"max_absolute":8.463859558105469e-06,"rms":6.117488098381974e-07,"different_samples":2070930},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":2.6911497116088867e-05,"rms":2.403452887656767e-06,"different_samples":2089996},"failed_both":57,"failed_4090_only":4093,"failed_blackwell_only":30},"bounded":{"prediction_delta":{"max_absolute":2.6911497116088867e-05,"rms":2.403452893970241e-06,"different_samples":2089996},"failed_both":57,"failed_4090_only":4093,"failed_blackwell_only":30}},
+      {"case":"music_multiwindow","stem":"bass","local_tf_delta":{"max_absolute":8.508563041687012e-06,"rms":6.112315316522847e-07,"different_samples":2062839},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":2.709031105041504e-05,"rms":2.388093403239629e-06,"different_samples":2088878},"failed_both":31,"failed_4090_only":5890,"failed_blackwell_only":549},"bounded":{"prediction_delta":{"max_absolute":2.709031105041504e-05,"rms":2.3880946518544075e-06,"different_samples":2088900},"failed_both":31,"failed_4090_only":5890,"failed_blackwell_only":549}},
+      {"case":"music_multiwindow","stem":"other","local_tf_delta":{"max_absolute":1.3262033462524414e-06,"rms":1.0873346591848144e-07,"different_samples":2073057},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":6.489455699920654e-06,"rms":4.902942048584681e-07,"different_samples":2088396},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":6.489455699920654e-06,"rms":4.902943122094192e-07,"different_samples":2088394},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"music_short","stem":"vocals","local_tf_delta":{"max_absolute":2.514570951461792e-08,"rms":5.866005971638844e-09,"different_samples":3955},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":5.541369318962097e-08,"rms":1.3505583582327076e-08,"different_samples":3982},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":5.541369318962097e-08,"rms":1.3505583582327076e-08,"different_samples":3982},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"music_short","stem":"piano","local_tf_delta":{"max_absolute":8.381903171539307e-09,"rms":2.600446398412185e-09,"different_samples":3959},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":2.561137080192566e-08,"rms":8.785967363336514e-09,"different_samples":3981},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":2.561137080192566e-08,"rms":8.785967363336514e-09,"different_samples":3981},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"music_short","stem":"drums","local_tf_delta":{"max_absolute":2.8870999813079834e-08,"rms":9.33360924539674e-09,"different_samples":3968},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":5.3085386753082275e-08,"rms":1.3439399401371123e-08,"different_samples":3988},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":5.3085386753082275e-08,"rms":1.3439399401371123e-08,"different_samples":3988},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"music_short","stem":"bass","local_tf_delta":{"max_absolute":8.847564458847046e-09,"rms":2.672217951097503e-09,"different_samples":3800},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":1.2479722499847412e-07,"rms":5.041078607143761e-08,"different_samples":3999},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":1.2479722499847412e-07,"rms":5.041078607143761e-08,"different_samples":3999},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"music_short","stem":"other","local_tf_delta":{"max_absolute":4.0978193283081055e-08,"rms":9.615038157472386e-09,"different_samples":3855},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":1.2479722499847412e-07,"rms":4.204563175138683e-08,"different_samples":3988},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":1.2479722499847412e-07,"rms":4.204563175138683e-08,"different_samples":3988},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"silence","stem":"vocals","local_tf_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"local_tf_same_hash":true,"full":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"silence","stem":"piano","local_tf_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"local_tf_same_hash":true,"full":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"silence","stem":"drums","local_tf_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"local_tf_same_hash":true,"full":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"silence","stem":"bass","local_tf_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"local_tf_same_hash":true,"full":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"silence","stem":"other","local_tf_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"local_tf_same_hash":true,"full":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":0.0,"rms":0.0,"different_samples":0},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"boundary_impulses","stem":"vocals","local_tf_delta":{"max_absolute":2.2351741790771484e-08,"rms":1.1819216950820871e-09,"different_samples":16266},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":5.587935447692871e-09,"rms":4.1306277095792e-10,"different_samples":16214},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":5.587935447692871e-09,"rms":4.1306277095792e-10,"different_samples":16214},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"boundary_impulses","stem":"piano","local_tf_delta":{"max_absolute":2.0463630789890885e-12,"rms":3.0750781964061954e-13,"different_samples":15574},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":6.366462912410498e-12,"rms":1.4738090274183354e-12,"different_samples":16203},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":6.366462912410498e-12,"rms":1.4738090274183354e-12,"different_samples":16203},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"boundary_impulses","stem":"drums","local_tf_delta":{"max_absolute":1.7113052308559418e-08,"rms":1.1594053479242748e-09,"different_samples":16343},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":1.3969838619232178e-09,"rms":1.972035021747224e-10,"different_samples":16219},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":1.3969838619232178e-09,"rms":1.972035021747224e-10,"different_samples":16219},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"boundary_impulses","stem":"bass","local_tf_delta":{"max_absolute":4.3655745685100555e-11,"rms":2.59290130447782e-12,"different_samples":15839},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":3.2887328416109085e-09,"rms":3.5838212775498656e-10,"different_samples":16379},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":3.2887328416109085e-09,"rms":3.5838212775498656e-10,"different_samples":16379},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}},
+      {"case":"boundary_impulses","stem":"other","local_tf_delta":{"max_absolute":8.913048077374697e-11,"rms":1.1241765569008868e-11,"different_samples":16086},"local_tf_same_hash":false,"full":{"prediction_delta":{"max_absolute":1.6007106751203537e-10,"rms":2.336220602370734e-11,"different_samples":16009},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0},"bounded":{"prediction_delta":{"max_absolute":1.6007106751203537e-10,"rms":2.336220602370734e-11,"different_samples":16009},"failed_both":0,"failed_4090_only":0,"failed_blackwell_only":0}}]},
+      "devices":{"4090":{"driver":"595.112.07","environment":{"cpu_model":"AMD Ryzen Threadripper PRO 3955WX 16-Cores","cuda":"12.8","tensorflow":"2.18.1","cpu_capability":"AVX2"},"modes_hash_matches":20},"blackwell":{"driver":"595.112.07","environment":{"cpu_model":"AMD EPYC 9554 64-Core Processor","cuda":"12.8","tensorflow":"2.18.1","cpu_capability":"AVX512"},"modes_hash_matches":20}},
+      "regions":[
+      {"selected_on":"music_original","range":[322560,324608],"synthesis_frames_inclusive":[316,320],"original":{"drums_lr":[281,531],"bass_lr":[462,844],"both":543,"either_lr":[604,971]},"repeated":{"drums_lr":[0,1],"bass_lr":[0,0],"both":0,"either_lr":[0,1]},"second_copy":{"drums_lr":[0,0],"bass_lr":[0,0],"both":0,"either_lr":[0,0]},"identical_stem_masks":false},
+      {"selected_on":"music_multiwindow","range":[201728,203776],"synthesis_frames_inclusive":[198,202],"original":{"drums_lr":[826,0],"bass_lr":[787,0],"both":469,"either_lr":[1144,0]},"repeated":{"drums_lr":[826,0],"bass_lr":[787,0],"both":469,"either_lr":[1144,0]},"second_copy":{"drums_lr":[0,0],"bass_lr":[0,0],"both":0,"either_lr":[0,0]},"identical_stem_masks":true}],"repeat_offset":479832,"sample_rate":44100}
+    </script>
+    <script>
+      'use strict'
+      const D = JSON.parse(document.getElementById('payload').textContent)
+      const devs = ['4090', 'blackwell'],
+        labels = ['RTX 4090', 'Blackwell MIG 24 GB'],
+        names = ['原始音乐', '重复音乐', '短音乐', '静音', '边界脉冲']
+      const el = (id) => document.getElementById(id),
+        n = (x) => x.toLocaleString('en-US'),
+        sum = (rows, f) => rows.reduce((a, r) => a + f(r), 0)
+      const fields = Object.keys(D.grid[0])
+      el('csv').href =
+        'data:text/csv;charset=utf-8,' +
+        encodeURIComponent(
+          [fields.join(','), ...D.grid.map((row) => fields.map((k) => row[k]).join(','))].join('\r\n') +
+            '\r\n',
+        )
+      let mode = 'full'
+      function render() {
+        const ref = el('ref').value,
+          chosen = (d) => (ref === 'local' ? d : ref)
+        const grid = devs.map((d) =>
+          D.grid.filter((r) => r.device === d && r.mode === mode && r.reference === chosen(d)),
+        )
+        const pass = grid.map((g) => sum(g, (r) => r.passed))
+        el('summary').innerHTML = grid
+          .map(
+            (g, i) =>
+              '<div class="device"><h3>' +
+              labels[i] +
+              '</h3><div class="score num">' +
+              pass[i] +
+              '<span> / 25 通过</span></div><div class="bar" aria-hidden="true">' +
+              Array.from(
+                { length: 25 },
+                (_, k) => '<span class="' + (k < pass[i] ? '' : 'bad') + '"></span>',
+              ).join('') +
+              '</div><div class="detail num">' +
+              n(sum(g, (r) => r.failed)) +
+              ' 点超差 · 峰值 ' +
+              Math.max(...g.map((r) => r.peak_ratio)).toFixed(2) +
+              ' 倍</div></div>',
+          )
+          .join('')
+        el('focus').textContent =
+          ref === 'frozen'
+            ? '两卡使用同一份 61,713,720 字节的 TF 波形评分。左右声道分开计数。'
+            : '相对冻结参考，4090 有 ' +
+              n(sum(grid[0], (r) => r.different_from_frozen_verdict)) +
+              ' 个采样点改变判定，Blackwell 有 ' +
+              n(sum(grid[1], (r) => r.different_from_frozen_verdict)) +
+              ' 个。'
+        el('matrix').innerHTML = D.cases
+          .map(
+            (c, i) =>
+              '<tr><th scope="row">' +
+              names[i] +
+              '</th>' +
+              D.instruments
+                .map(
+                  (s) =>
+                    '<td>' +
+                    grid
+                      .map((g, j) => {
+                        const r = g.find((v) => v.case === c && v.stem === s)
+                        return (
+                          '<span class="' +
+                          (r.passed ? 'ok' : 'fail') +
+                          '" data-d="' +
+                          'AB'[j] +
+                          '" title="' +
+                          labels[j] +
+                          ' · ' +
+                          r.peak_ratio.toFixed(4) +
+                          ' 倍">' +
+                          (r.passed ? '✓' : n(r.failed)) +
+                          '</span>'
+                        )
+                      })
+                      .join('') +
+                    '</td>',
+                )
+                .join('') +
+              '</tr>',
+          )
+          .join('')
+        const rows = D.comparison.rows
+        el('overlap').textContent =
+          ref === 'frozen'
+            ? '两卡共同超差 ' +
+              n(sum(rows, (r) => r[mode].failed_both)) +
+              ' 点，仅 4090 超差 ' +
+              n(sum(rows, (r) => r[mode].failed_4090_only)) +
+              ' 点，仅 Blackwell 超差 ' +
+              n(sum(rows, (r) => r[mode].failed_blackwell_only)) +
+              ' 点。'
+            : '两台主机生成的本机 TF 参考中，' +
+              D.comparison.local_tf_hash_matches +
+              '/25 条波形逐字节相同。'
+        document
+          .querySelectorAll('[data-mode]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(mode === b.dataset.mode)))
+      }
+      document.querySelectorAll('[data-mode]').forEach(
+        (b) =>
+          (b.onclick = () => {
+            mode = b.dataset.mode
+            render()
+          }),
+      )
+      el('ref').onchange = render
+
+      for (const [i, key] of devs.entries()) {
+        const x = D.devices[key],
+          card = document.createElement('div')
+        const heading = document.createElement('b')
+        heading.textContent = labels[i]
+        card.append(heading)
+        for (const line of [
+          x.environment.cpu_model + ' · ' + x.environment.cpu_capability,
+          '驱动 ' + x.driver + ' · CUDA ' + x.environment.cuda + ' · TF ' + x.environment.tensorflow,
+          '两种模式下逐字节相同的预测共 ' + x.modes_hash_matches + '/25',
+        ]) {
+          const span = document.createElement('span')
+          span.className = 'fine'
+          span.textContent = line
+          card.append(document.createElement('br'), span)
+        }
+        el('environment').append(card)
+      }
+      for (const [label, value] of [
+        ['参考 SHA-256', D.frozen_sha256],
+        ['Git 提交', D.commit],
+      ]) {
+        const p = document.createElement('p')
+        const code = document.createElement('span')
+        code.className = 'code'
+        code.textContent = value
+        p.append(label, document.createElement('br'), code)
+        el('hashes').append(p)
+      }
+      render()
+      const regions = [...D.regions].sort((a, b) => a.range[0] - b.range[0])
+      function regionCount(row) {
+        return row.either_lr.reduce((a, b) => a + b, 0)
+      }
+      const tracks = ['original', 'repeated', 'second_copy']
+      const scale = Math.max(...regions.flatMap((r) => tracks.map((k) => regionCount(r[k]))))
+      function renderRegion(index) {
+        const region = regions[index]
+        const start = region.range[0]
+        el('interval').textContent = '合成帧 ' + region.synthesis_frames_inclusive.join('–')
+        const plot = el('chart')
+        plot.replaceChildren()
+        const names = ['原曲', '重复输入首遍', '重复输入次遍']
+        for (const [i, field] of tracks.entries()) {
+          const bar = document.createElement('div')
+          bar.className = 'track'
+          const label = document.createElement('span')
+          label.textContent = names[i]
+          const tick = document.createElement('small')
+          tick.textContent =
+            ((start + (i === 2 ? D.repeat_offset : 0)) / D.sample_rate).toFixed(4) + ' 秒起'
+          label.append(tick)
+          const rail = document.createElement('span')
+          rail.className = 'rail'
+          rail.setAttribute('aria-hidden', 'true')
+          const item = document.createElement('i')
+          const count = regionCount(region[field])
+          item.style.width = String((count / scale) * 100) + '%'
+          if (count > 0) item.style.minWidth = '2px'
+          rail.append(item)
+          const value = document.createElement('b')
+          value.textContent = n(count)
+          bar.append(label, rail, value)
+          plot.append(bar)
+        }
+        el('reason').textContent = region.identical_stem_masks
+          ? '原曲和重复输入首遍的超差位置完全重合，全部在左声道。鼓有 826 个，贝斯有 787 个，其中 469 个位置两轨都超差。'
+          : '同一段音频换成长输入后，超差位置从 1,575 个降到 1 个。这里的模型输出能受后续音乐影响，需保留完整上下文。'
+        document
+          .querySelectorAll('[data-region]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(index === Number(b.dataset.region))))
+      }
+      document
+        .querySelectorAll('[data-region]')
+        .forEach((b) => (b.onclick = () => renderRegion(Number(b.dataset.region))))
+      renderRegion(0)
+    </script>
+  </body>
+</html>
