@@ -15,6 +15,8 @@ import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from gpu_profile import ADA, MIG24
+
 RESULT = {"status": "running"}
 TOKEN = os.environ.get("SPT_RESULT_TOKEN", "")
 RESTORE_LOCK = threading.Lock()
@@ -37,11 +39,77 @@ def progress(path=Path("/workspace/smoke.log")):
         return None
 
 
+def relay_role():
+    """Malformed relay settings must never fall back to a controller upload."""
+    env = os.environ
+    if "SPT_RELAY_COMMITMENT" not in env:
+        return None
+    gpu = env.get("SPT_GPU_ID")
+    if (
+        env.get("SPT_TASK") != "benchmark"
+        or env.get("SPT_BENCHMARK_PROFILE") != "paired"
+        or env.get("SPT_PRECISION_PAIR") != "true"
+        or not re.fullmatch(r"[0-9a-f]{64}", env["SPT_RELAY_COMMITMENT"])
+        or not re.fullmatch(r"[0-9]+-1", env.get("SPT_EXPERIMENT", ""))
+        or not re.fullmatch(r"[0-9a-f]{40}", env.get("SPT_COMMIT", ""))
+        or gpu not in (ADA, MIG24)
+        or (
+            gpu == MIG24
+            and not re.fullmatch(r"[0-9a-f]{64}", env.get("SPT_RELAY_IDENTITY_SHA256", ""))
+        )
+    ):
+        raise ValueError("Invalid precision relay configuration")
+    return gpu
+
+
+def upload_complete():
+    return RESTORE_FILE.with_name("precision-uploaded")
+
+
+def authorized(headers, *, upload=False):
+    value = headers.get("Authorization", "")
+    if not TOKEN or not value.isascii():
+        return False
+    if upload:
+        match = re.fullmatch(r"Bearer ([0-9a-f]{64})", value)
+        return match is not None and hmac.compare_digest(
+            hashlib.sha256(match[1].encode("ascii")).hexdigest(),
+            os.environ["SPT_RELAY_COMMITMENT"],
+        )
+    return hmac.compare_digest(value, "Bearer " + TOKEN)
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if not TOKEN or not hmac.compare_digest(
-            self.headers.get("Authorization", ""), "Bearer " + TOKEN
-        ):
+        try:
+            relay = relay_role()
+        except ValueError:
+            relay = None
+        if self.path == "/ready-upload" and relay == ADA:
+            if (
+                not TOKEN
+                or RESULT.get("status") != "running"
+                or upload_complete().exists()
+                or RESTORE_FILE.exists()
+                or RESTORE_FILE.with_suffix(".part").exists()
+            ):
+                self.send_error(409)
+                return
+            data = json.dumps(
+                {
+                    "commitment": os.environ["SPT_RELAY_COMMITMENT"],
+                    "experiment": os.environ["SPT_EXPERIMENT"],
+                    "commit": os.environ["SPT_COMMIT"],
+                }
+            ).encode()
+            self.send_response(200)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if not authorized(self.headers):
             self.send_error(401)
             return
         route = urllib.parse.urlsplit(self.path)
@@ -91,6 +159,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         result = dict(RESULT)
+        if relay == ADA and upload_complete().is_file():
+            result["precision_uploaded"] = True
         if result.get("status") == "running":
             result["progress"] = progress()
         data = json.dumps(result).encode()
@@ -103,9 +173,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self):
         from recovery_result import MAX_BUNDLE
 
-        if not TOKEN or not hmac.compare_digest(
-            self.headers.get("Authorization", ""), "Bearer " + TOKEN
-        ):
+        try:
+            relay = relay_role()
+        except ValueError:
+            self.send_error(403)
+            return
+        if not authorized(self.headers, upload=relay == ADA):
             self.send_error(401)
             return
         route = urllib.parse.urlsplit(self.path)
@@ -117,7 +190,17 @@ class Handler(BaseHTTPRequestHandler):
         with RESTORE_LOCK:
             temporary = RESTORE_FILE.with_suffix(".part")
             try:
-                if paired:
+                if relay and (
+                    RESULT.get("status") != "running"
+                    or upload_complete().exists()
+                    or temporary.is_symlink()
+                    or RESTORE_FILE.is_symlink()
+                ):
+                    self.send_error(409)
+                    return
+                if relay == MIG24:
+                    spec = {"bytes": 74, "sha256": os.environ["SPT_RELAY_IDENTITY_SHA256"]}
+                elif paired:
                     if os.environ.get("SPT_PRECISION_PAIR") == "true":
                         from precision_transfer import descriptor
                     else:
@@ -156,6 +239,9 @@ class Handler(BaseHTTPRequestHandler):
                         temporary.unlink()
                         raise ValueError("Upload checksum mismatch")
                     os.replace(temporary, RESTORE_FILE)
+                    if relay:
+                        # The consumer removes the restore slot before it finishes inference.
+                        upload_complete().touch(mode=0o600, exist_ok=False)
                     reply["sha256"] = h.hexdigest()
                 data = json.dumps(reply).encode()
                 self.send_response(201)
@@ -410,6 +496,8 @@ def run():
                 ]
                 if profile == "paired":
                     commands[2][commands[2].index(".")] = ".[verify]"
+                    if relay_role():
+                        commands[2].append("pyrage==1.3.0")
                     commands[-1][1] = (
                         "runpod/precision_worker.py"
                         if env.get("SPT_PRECISION_PAIR") == "true"

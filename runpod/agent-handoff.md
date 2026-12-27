@@ -5,6 +5,10 @@ Reviewed against main `bf6398f0cfa5d4850615b596d71657c827a0f771` on
 This guide preserves the operating method, not a live resource inventory or a
 paid-run authorization.
 
+For the private five-stem precision workflow, see the
+[Global Volume handoff](precision-relay.md) before dispatch. The sender must
+be ready when the first paid worker starts.
+
 ## How the connection works
 
 The reusable path is **GitHub Actions → repository controller → RunPod API →

@@ -94,6 +94,9 @@ def launch(api):
     precision_pair = precision_flag == "true"
     if precision_flag not in ("true", "false"):
         raise ValueError("Unknown precision replay selection")
+    relay = bool(os.getenv("SPT_RELAY_COMMITMENT"))
+    if relay and not precision_pair:
+        raise ValueError("Global relay requires the private precision pair")
     if precision_pair and (
         not paired
         or attempt != "1"
@@ -135,12 +138,16 @@ def launch(api):
                 or (precision_pair and first.get("measurement_verified") is not True)
             ):
                 raise RuntimeError("First device not cleaned up or inputs changed")
+    experiment = run + "-" + attempt
+    if relay:
+        import precision_relay
+
+        relay_env, relay_meta = precision_relay.provision(target, reference, experiment)
     output.mkdir(mode=0o700, exist_ok=not paired)
     token = secrets.token_urlsafe(32)
     print("::add-mask::" + token, flush=True)
     started = time.time()
     expiry = int(started) + LEASE_SECONDS
-    experiment = run + "-" + attempt
     name = f"spt-{repo_id}-{run}-{attempt}-{expiry}"
     meta = {
         "commit": sha,
@@ -171,6 +178,8 @@ def launch(api):
     def save():
         (output / "provision.json").write_text(json.dumps(meta, indent=2, allow_nan=False) + "\n")
 
+    if relay:
+        meta.update(relay_meta)
     if paired:
         from paired_pcm import PIN
 
@@ -233,6 +242,8 @@ def launch(api):
 
     if precision_pair:
         payload["env"]["SPT_PRECISION_PAIR"] = "true"
+    if relay:
+        payload["env"].update(relay_env)
     if profile == "convergence":
         payload["env"]["SPT_SNAPSHOT_SHA256"] = (
             "172c50e5310b22ceab3d4813a4ba1146c682db682c8aebc4c03ad235de376964"
@@ -271,13 +282,42 @@ def launch(api):
         last = None
         last_phase = None
         delivered = False
+        relay_probe = False
         while time.time() < expiry - 120:
+            if relay and not delivered and time.time() > started + 600:
+                raise BenchmarkDeadline("No verified relay transfer within ten minutes")
             try:
                 result = request(url, token=token)
             except RuntimeError:
                 time.sleep(15)
                 continue
-            if paired and not delivered and result.get("status") == "running":
+            if relay and not delivered and result.get("status") in {"running", "passed"}:
+                if not relay_probe:
+                    from transfer import probe_transfer
+
+                    probe_transfer(url.removesuffix("result") + "checkpoint", token)
+                    relay_probe = True
+                    if target == "4090":
+                        print("Ready for the private calibration upload", flush=True)
+                if target == "4090":
+                    if result.get("precision_uploaded") is not True:
+                        if result.get("status") != "running":
+                            raise RuntimeError("No verified relay input")
+                        time.sleep(5)
+                        continue
+                else:
+                    if result.get("status") != "running":
+                        raise RuntimeError("Receiver exited before key exchange")
+                    precision_relay.send_identity(
+                        url.removesuffix("result") + "restore",
+                        token,
+                        reference,
+                        relay_env["SPT_RELAY_IDENTITY_SHA256"],
+                    )
+                delivered = meta["relay_transfer_confirmed"] = True
+                save()
+                print("Relay transfer confirmed", flush=True)
+            elif paired and not delivered and result.get("status") == "running":
                 from transfer import probe_transfer
 
                 probe_transfer(url.removesuffix("result") + "checkpoint", token)
@@ -298,6 +338,8 @@ def launch(api):
                         from precision_transfer import retrieve
 
                         retrieve(result, output, meta, experiment)
+                        if relay:
+                            precision_relay.receipt(target, result, relay_env, meta)
                         meta["measurement_verified"] = True
                     else:
                         from paired_control import retrieve

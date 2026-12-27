@@ -67,7 +67,7 @@ def upload_reference(url, token, path):
     _upload(url, token, path, descriptor())
 
 
-def _upload(url, token, path, descriptor):
+def _upload(url, token, path, descriptor, *, connect=http.client.HTTPSConnection):
     parsed = urllib.parse.urlsplit(url)
     if (
         parsed.scheme != "https"
@@ -79,7 +79,7 @@ def _upload(url, token, path, descriptor):
         or parsed.netloc != parsed.hostname
     ):
         raise RuntimeError("Unexpected restore destination")
-    connection = http.client.HTTPSConnection(parsed.hostname, timeout=120)
+    connection = connect(parsed.hostname, timeout=120)
     try:
         offset = 0
         with Path(path).open("rb") as stream:
