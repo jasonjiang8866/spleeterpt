@@ -220,6 +220,13 @@ float WAV stems incrementally and publishes the directory after successful compl
 It does not perform implicit resampling. The default path remains available and
 unchanged, including its automatic resampling and full-length spectral allocations.
 
+For closer agreement with full-file overlap-add, append `--overlap-add frames`
+to the bounded command. It retains three windowed synthesis frames per stem and
+channel. The default `tail` retains their summed waveform instead. Only the join
+changes. FFT and network differences can still affect the result.
+[See the synthetic CPU comparison](docs/results/frame-history-20261228/overlap-add.html)
+(download and open the HTML locally).
+
 For batch services, load one model and call `spleeterpt.streaming.separate_file`
 sequentially with a unique output directory per job. `separate_iter` is available
 for CPU tensors and sinks that consume output blocks immediately. These are

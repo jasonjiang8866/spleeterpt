@@ -82,6 +82,11 @@ def parser():
         action="store_true",
         help="stream file blocks at the model sample rate into a new output directory",
     )
+    infer.add_argument(
+        "--overlap-add",
+        choices=["tail", "frames"],
+        help="with --bounded-memory, carry the summed tail (default) or three synthesis frames",
+    )
     download = commands.add_parser("download", help="fetch and verify released inference weights")
     download.add_argument("--stems", type=int, choices=[2, 4], required=True)
     download.add_argument("--cache-dir")
@@ -134,6 +139,8 @@ def main(argv=None):
 
         print(download_model(f"{args.stems}stems", args.cache_dir))
     elif args.command == "separate":
+        if args.overlap_add is not None and not args.bounded_memory:
+            raise ValueError("--overlap-add requires --bounded-memory")
         if args.five_stem_cpu_precision and (args.model or torch.device(args.device).type != "cpu"):
             raise ValueError("use --checkpoint with a five-stem model and --device cpu")
         if args.five_stem_cuda_precision and (
@@ -156,7 +163,13 @@ def _write_stems(args, model):
     if args.bounded_memory:
         from .streaming import separate_file
 
-        separate_file(model, args.input, args.output, wide_fft=args.five_stem_cuda_precision)
+        separate_file(
+            model,
+            args.input,
+            args.output,
+            wide_fft=args.five_stem_cuda_precision,
+            overlap_add=args.overlap_add or "tail",
+        )
         return
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)

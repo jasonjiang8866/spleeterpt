@@ -37,8 +37,42 @@ def _block_stft(samples, config, start, actual, pad_tail, analysis_stft):
     return analysis_stft(samples, config)
 
 
-def _separate_blocks(model, length, read, fft_batch_policy, *, wide_fft=False):
+def _fold(frames, hop):
+    width, count = frames.shape[-2:]
+    return F.fold(
+        frames,
+        output_size=(1, (count - 1) * hop + width),
+        kernel_size=(1, width),
+        stride=(1, hop),
+    ).flatten(1)
+
+
+def _synthesize(frames, hop, carry, overlap_add, *, last):
+    """Fold [stem * channel, FFT sample, frame] and return the next compact carry."""
+    overlap = frames.shape[1] - hop
+    audio = _fold(frames, hop)
+    if overlap_add == "tail":
+        if carry is not None:
+            audio[:, :overlap] += carry
+        return audio, None if last else audio[:, -overlap:].clone()
+
+    # Only the first N-H output samples can see a previous block. Folding
+    # the original frames together preserves the full-file addition order
+    # without concatenating a second copy of the entire network window.
+    context = overlap // hop
+    if carry is not None:
+        seam = torch.cat((carry, frames[..., :context]), dim=-1)
+        audio[:, :overlap] = _fold(seam, hop)[:, overlap : 2 * overlap]
+    # Only the final block can be shorter than context. Copy the last
+    # windowed frames so a suspended iterator cannot keep the whole block.
+    history = None if last else frames[..., -context:].clone(memory_format=torch.contiguous_format)
+    return audio, history
+
+
+def _separate_blocks(model, length, read, fft_batch_policy, *, wide_fft=False, overlap_add="tail"):
     """read(start, stop) returns CPU stereo samples at the model sample rate."""
+    if overlap_add not in ("tail", "frames"):
+        raise ValueError(f"unknown overlap-add policy: {overlap_add}")
     if length <= 0:
         raise ValueError("audio must not be empty")
     config = model.config
@@ -48,8 +82,7 @@ def _separate_blocks(model, length, read, fft_batch_policy, *, wide_fft=False):
     model.eval()
     n_fft, hop = config.n_fft, config.hop_length
     frames = math.ceil((length + n_fft) / hop)
-    overlap = n_fft - hop
-    tail = None
+    carry = None
     for start in range(0, frames, config.segment_frames):
         # Scope inference_mode to computation: a context around yield would leak
         # thread-local inference mode into the consumer's unrelated operations.
@@ -78,17 +111,10 @@ def _separate_blocks(model, length, read, fft_batch_policy, *, wide_fft=False):
             time_frames = torch.fft.irfft(estimated, n=n_fft, dim=-1)
             window = torch.hann_window(n_fft, device=device, dtype=time_frames.dtype)
             time_frames = (time_frames * window).reshape(-1, actual, n_fft).transpose(1, 2)
-            audio = F.fold(
-                time_frames,
-                output_size=(1, actual * hop + overlap),
-                kernel_size=(1, n_fft),
-                stride=(1, hop),
-            ).reshape(len(config.instruments), 2, -1)
-            if tail is not None:
-                audio[..., :overlap] += tail
-            # Future frames cannot affect samples before the next frame origin.
-            # Clone so this tiny carry does not retain the entire block storage.
-            tail = audio[..., actual * hop :].clone()
+            audio, carry = _synthesize(
+                time_frames, hop, carry, overlap_add, last=start + actual == frames
+            )
+            audio = audio.reshape(len(config.instruments), 2, -1)
             begin = max(n_fft - origin, 0)
             end = min(actual * hop, n_fft + length - origin)
             block = None
@@ -102,7 +128,7 @@ def _separate_blocks(model, length, read, fft_batch_policy, *, wide_fft=False):
     # overlap tail is wholly outside the original audio and must be discarded.
 
 
-def separate_iter(model, waveform: torch.Tensor, *, fft_batch_policy="auto"):
+def separate_iter(model, waveform: torch.Tensor, *, fft_batch_policy="auto", overlap_add="tail"):
     """Yield consecutive CPU float32 stereo stem blocks, without collecting them.
 
     Accepts CPU [samples], [1, samples], or [2, samples] already at the model
@@ -110,6 +136,8 @@ def separate_iter(model, waveform: torch.Tensor, *, fft_batch_policy="auto"):
     still O(duration); use separate_file() to bound end-to-end host memory too.
     Auto pads partial multi-window CUDA FFT tails for five-stem models. Explicit
     "native" and "pad-long-tail" policies are available for comparison.
+    overlap_add="tail" carries the summed waveform tail. "frames" carries
+    three windowed synthesis frames to reproduce full-file overlap ordering.
     Consume and release blocks instead of list()/cat() for bounded output memory.
     """
     if waveform.device.type != "cpu":
@@ -123,14 +151,20 @@ def separate_iter(model, waveform: torch.Tensor, *, fft_batch_policy="auto"):
     if waveform.shape[0] == 1:
         waveform = waveform.expand(2, -1)
     yield from _separate_blocks(
-        model, waveform.shape[-1], lambda lo, hi: waveform[:, lo:hi], fft_batch_policy
+        model,
+        waveform.shape[-1],
+        lambda lo, hi: waveform[:, lo:hi],
+        fft_batch_policy,
+        overlap_add=overlap_add,
     )
 
 
-def separate_file(model, input_path, output_dir, *, fft_batch_policy="auto", wide_fft=False):
+def separate_file(
+    model, input_path, output_dir, *, fft_batch_policy="auto", wide_fft=False, overlap_add="tail"
+):
     """Separate a seekable file with bounded CPU/GPU memory into float WAV stems.
 
-    FFT batch policy follows separate_iter.
+    FFT batch and overlap-add policies follow separate_iter.
     Requires the model sample rate (no implicit full-file resampling). output_dir
     must not exist. Publish the directory only after every stem closes cleanly;
     an error removes temporary files. RF64 is used when a stem would exceed 4 GiB.
@@ -177,7 +211,12 @@ def separate_file(model, input_path, output_dir, *, fft_batch_policy="auto", wid
                     for name in config.instruments
                 }
                 for block in _separate_blocks(
-                    model, len(source), read, fft_batch_policy, wide_fft=wide_fft
+                    model,
+                    len(source),
+                    read,
+                    fft_batch_policy,
+                    wide_fft=wide_fft,
+                    overlap_add=overlap_add,
                 ):
                     for name, samples in block.items():
                         writers[name].write(samples.numpy().T)
