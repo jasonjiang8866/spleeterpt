@@ -1,4 +1,4 @@
-"""Audit both CUDA calibration reports. Hash formats and score consistency only, no PCM."""
+"""Audit both CUDA calibration reports from hashes, counts and scores, without PCM."""
 
 import argparse
 import hashlib
@@ -9,8 +9,8 @@ import sys
 from itertools import product
 from pathlib import Path
 
-from compare_five_stem_reference import MODES, ROOT, STEMS, checked_manifest
-from five_stem_precision import POLICIES
+from compare_five_stem_reference import ROOT, STEMS, checked_manifest
+from five_stem_precision import MODES, OVERLAP_ADD, POLICIES, STUDY, boundaries
 from parity_metrics import ATOL, RTOL
 from study_frame_logits import CORE, GUARDS, SUPPORT
 
@@ -126,11 +126,69 @@ def _summarize(cases, policy, mode, ref):
     }
 
 
+def _same_prediction(a, b, original):
+    """Fixed/new are relative to a mode-specific baseline. Failed/peak are absolute."""
+    for ref in REFS:
+        pairs = [(a[ref], b[ref])]
+        if original:
+            pairs.extend(
+                (left, b[ref]["windows"][name]) for name, left in a[ref]["windows"].items()
+            )
+        if any(x[k] != y[k] for x, y in pairs for k in ("failed", "peak")):
+            raise ValueError("Identical PCM has contradictory reference scores")
+
+
+def _full_agreement(cases, policy):
+    """Reconcile per-waveform bit changes with PCM hashes and finite join lengths."""
+    summary = {mode: {"exact": 0, "at_joins": 0, "elsewhere": 0} for mode in OVERLAP_ADD}
+    restored = lost = 0
+    for name, case in cases.items():
+        original = name == "music_original"
+        length = case["samples"]
+        inside = 2 * sum(b - a for a, b in boundaries(length))
+        limits = {"at_joins": inside, "elsewhere": 2 * length - inside}
+        modes = case["policies"][policy]
+        for stem in STEMS:
+            full = modes["full"][stem]
+            if "vs_full" in full:
+                raise ValueError("Full predictions cannot include bounded counters")
+            exact = {}
+            for mode, totals in summary.items():
+                row = modes[mode][stem]
+                counts = row["vs_full"]
+                _coverage(counts, limits)
+                if any(
+                    type(counts[k]) is not int or not 0 <= counts[k] <= n for k, n in limits.items()
+                ):
+                    raise ValueError("Invalid overlap change count")
+                changed = sum(counts.values())
+                same = full["hash"] == row["hash"]
+                exact[mode] = same
+                if same != (changed == 0):
+                    raise ValueError("Overlap counts disagree with PCM hashes")
+                if same:
+                    _same_prediction(full, row, original)
+                elif any(abs(full[r]["failed"] - row[r]["failed"]) > changed for r in REFS):
+                    raise ValueError("Overlap counts disagree with reference scores")
+                totals["exact"] += int(same)
+                for key, count in counts.items():
+                    totals[key] += count
+            tail, frames = modes["bounded"][stem], modes["bounded_frames"][stem]
+            if tail["hash"] == frames["hash"]:
+                if tail["vs_full"] != frames["vs_full"]:
+                    raise ValueError("Identical bounded outputs disagree on change counts")
+                _same_prediction(tail, frames, original)
+            restored += int(not exact["bounded"] and exact["bounded_frames"])
+            lost += int(exact["bounded"] and not exact["bounded_frames"])
+    return {**summary, "restored": restored, "lost": lost}
+
+
 def validate(report, expected_gpu):
     """Recompute the device screen without trusting any precomputed verdict."""
     spec, _ = checked_manifest()
     pins = {
-        "study": "five-stem-cuda-precision-v1",
+        "study": STUDY,
+        "overlap_add": OVERLAP_ADD,
         "device": "cuda",
         "torch": "2.8.0+cu128",
         "cuda": "12.8",
@@ -184,18 +242,14 @@ def validate(report, expected_gpu):
         for p, m, ref in product(POLICIES, MODES, REFS):
             results[p][m][ref] = _summarize(cases, p, m, ref)
             windows[p][m][ref] = _original_windows(cases["music_original"], p, m, ref)
+        agreement = {p: _full_agreement(cases, p) for p in POLICIES}
     except (KeyError, AttributeError, TypeError, OverflowError) as exc:
         raise ValueError("Malformed CUDA calibration report") from exc
     return {
         "expected_gpu": expected_gpu,
-        "matching_full_bounded_hashes": {
-            p: sum(
-                c["policies"][p]["full"][s]["hash"] == c["policies"][p]["bounded"][s]["hash"]
-                for c in cases.values()
-                for s in STEMS
-            )
-            for p in POLICIES
-        },
+        "matching_full_bounded_hashes": {p: agreement[p]["bounded"]["exact"] for p in POLICIES},
+        "full_agreement": agreement,
+        "candidate_frames_exact": agreement[CANDIDATE]["bounded_frames"]["exact"] == 25,
         "policies": results,
         "original_windows": windows,
         "candidate_passed": all(
@@ -211,7 +265,8 @@ def compare(ada, blackwell):
     if ada["source_commit"] != blackwell["source_commit"]:
         raise ValueError("CUDA reports came from different commits")
     return {
-        "study": "five-stem-cuda-precision-pair-v1",
+        "study": "five-stem-cuda-precision-pair-v2",
+        "overlap_add": dict(OVERLAP_ADD),
         "source_commit": ada["source_commit"],
         "script_sha256": ada["script_sha256"],
         "frozen_sha256": ada["frozen_sha256"],
@@ -233,6 +288,7 @@ def compare(ada, blackwell):
             }
             for p in POLICIES
         },
+        "candidate_frames_exact": all(d["candidate_frames_exact"] for d in devices.values()),
         "candidate_passed": all(d["candidate_passed"] for d in devices.values()),
         "holdout_opened": False,
         "release_eligible": False,

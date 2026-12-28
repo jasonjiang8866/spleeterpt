@@ -120,10 +120,48 @@ and the ciphertext checksum when available. On a later authorized mount,
 verify the receipt before using `precision_volume.cleanup`. Do not use wildcard
 deletion, guess a missing checksum, or create extra compute for cleanup.
 
+## Three-path calibration (v2)
+
+[Interactive protocol in Chinese](../docs/results/frame-history-20261228/cuda-pair.html)
+(download the HTML and open locally).
+
+The existing worker calls `study_cuda_precision.py` once per device. In that
+invocation each of five cases runs all three precision policies through:
+
+| Mode | Inference | Reference for bit comparisons |
+| --- | --- | --- |
+| `full` | Full input | The same device and policy |
+| `bounded` | Float WAV, summed tail | `full` |
+| `bounded_frames` | Float WAV, three windowed frames | `full` |
+
+Each device produces 225 stereo predictions in memory or temporary files
+and 450 comparisons with frozen and local TF references. The worker retains
+the current case's full CPU predictions for comparison. This study does not
+measure peak streaming memory. The added work stays within the existing
+deadline and uses the same leases and private handoff. No automatic retries.
+
+The worker and runner both require v2 coverage and the exact mode mapping.
+The comparator exports the following aggregate evidence:
+
+* `devices.<gpu>.full_agreement.<policy>` counts exact waveforms, changed
+  FP32 values inside and outside the cropped overlap intervals, and waveforms
+  restored or lost when moving from `bounded` to `bounded_frames`. Each stereo
+  channel is counted separately, including changes in the sign of zero.
+* `candidate_frames_exact` checks all 25 three-frame predictions against
+  the full predictions for `d6_piano_drums` on each device. Device-to-device
+  and local TF hash matches are separate diagnostics.
+* `candidate_passed` requires all 25 waveforms to meet the TF tolerance on
+  every mode, reference and device for that candidate. Calibration keeps
+  `release_eligible` and `holdout_opened` false regardless of either flag.
+
+The v1 two-mode reports remain historical evidence and cannot be mixed with
+v2 measurements. The existing manual main-only workflow, input checks, GPU
+order, cleanup checks and published-model defaults are unchanged.
+
 ## Separate CPU diagnostic
 
-The [overlap probe](../scripts/study_cpu_overlap.py) compares the two
-inference modes on the same CPU. Run it outside the paid workflow with local
+The [overlap probe](../scripts/study_cpu_overlap.py) compares `full` and
+the historical `bounded` mode on the same CPU. Run it outside the paid workflow with local
 inputs and a fresh output path, all outside the checkout. Use a working
 environment for the existing precision study. The probe captures intermediate
 tensors in memory, so it does not measure streaming memory consumption.

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>五轨 CUDA 三路对照 · SpleeterPT</title>
+<style>
+:root{--ink:#122e35;--soft:#46616a;--bg:#f5f4ee;--paper:#fffefa;--teal:#056858;--orange:#a4421b;--line:#d9ded7;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.74 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1050px;padding:26px 38px 38px;margin:auto}
+header,footer,.pair,.stats,.row,nav{display:flex;align-items:center;gap:16px;justify-content:space-between}
+header,footer{font:600 12px/1.6 var(--mono);letter-spacing:.06em;color:var(--soft)}
+header{margin:0 0 22px}
+header strong{font-size:16px;color:var(--ink);letter-spacing:0}
+header i{display:inline-block;background:var(--teal);width:5px;height:17px;vertical-align:middle;box-shadow:8px -4px #309684,16px 3px #e58450;margin-right:24px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(31px,4.5vw,52px);font-weight:790;letter-spacing:-.038em;line-height:1.28;margin:10px 0 15px}
+h2{font-size:25px;line-height:1.35;letter-spacing:-.025em;margin:5px 0 12px}
+h3{font-size:17px;margin-bottom:6px}
+p{color:var(--soft)}
+p+p{margin-top:12px}
+code,pre,.num,td,.tag,small{font-family:var(--mono);font-variant-numeric:tabular-nums}
+code{font-size:.93em}
+.hero{padding:34px 38px 27px;background:#102f37;color:#f5f5eb;border-radius:20px}
+.hero p{color:#d3e1de;max-width:780px;font-size:16px}
+.hero .tag,.stats b{color:#8ae2c9}
+.tag,small{font-size:12px;font-weight:700;line-height:1.6;letter-spacing:.08em;color:var(--teal)}
+.stats{margin-top:25px;align-items:stretch;border-top:1px solid #3b5559;padding-top:21px}
+.stats div{flex:1;font-size:14px;color:#dae5e2;line-height:1.45}
+.stats b{display:block;font:600 33px/1.2 var(--mono);letter-spacing:-.04em;margin-bottom:5px}
+.stats div:first-child b{color:#ffb78a}
+section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 30px;margin-top:18px}
+.pair{align-items:flex-start;gap:30px}
+.pair>*{flex:1;min-width:0}
+.pair>figure{flex:1.1}
+.tag{display:block}
+.row{gap:8px}
+.note,figcaption{font-size:14px;color:var(--soft);margin-top:12px}
+.good{color:var(--teal);font-weight:700}
+.warn{color:var(--orange);font-weight:700}
+.table{margin:15px 0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:right;padding:9px 12px;border-bottom:1px solid #e2e5df;line-height:1.5}
+th{font-weight:620;font-size:14px;background:#eef1eb}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{border:0}
+tr:nth-child(even) td{background:#faf9f3}
+summary{color:var(--teal);cursor:pointer;font-weight:700;font-size:15px}
+summary:focus-visible,nav a:focus-visible{outline:3px solid #f4a373;outline-offset:3px}
+details p{margin-top:10px;font-size:15px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;background:#edf2ec;border-radius:9px;padding:13px 15px;margin:12px 0;font-size:14px}
+footer{margin-top:20px}
+.mark{margin-top:14px;background:#eef5ef;border-left:4px solid #248576;border-radius:0 10px 10px 0;color:#19524e;padding:13px 15px;font-size:15px}
+.chart{padding:15px 18px;background:#f2f3ed;border-radius:12px}
+.rail{height:10px;background:#dce5df;border-radius:4px;overflow:hidden;margin:5px 0 13px}
+.rail>i{display:block;height:100%;background:#147461}
+.rail .amber{background:#ce7042}
+.toggle{position:absolute;height:1px;width:1px;opacity:0}
+nav{gap:4px;background:#e1e9e4;padding:4px;border-radius:11px;margin-bottom:12px}
+nav label{flex:1;cursor:pointer;text-align:center;font-weight:650;color:var(--soft);font-size:14px;border-radius:8px;padding:6px 2px}
+#tail:checked~nav [for=tail],#frames:checked~nav [for=frames]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #002d3918}
+#tail:focus-visible~nav [for=tail],#frames:focus-visible~nav [for=frames]{outline:3px solid #da7e47}
+#tail:checked~.new,#frames:checked~.old{display:none}
+@media(max-width:730px){
+ main{padding:18px 12px}
+ header,footer{font-size:10px;gap:8px;letter-spacing:0}
+ header{margin-bottom:14px}
+ header strong{font-size:14px}
+ .hero,section{border-radius:15px;padding:21px 17px}
+ .hero p,body{font-size:15px}
+ .stats{gap:10px;flex-wrap:wrap}
+ .stats div{font-size:12px;min-width:70px}
+ .stats b{font-size:clamp(17px,4.9vw,25px)}
+ .pair{display:block}
+ .pair>*+*{margin-top:18px}
+ .chart{padding:12px 10px}
+ th,td{padding:8px 4px;font-size:12px}
+ h2{font-size:22px}
+ .tag,small{font-size:11px}
+ pre{font-size:12px}
+ .note,figcaption{font-size:13px}
+}
+@media print{body{background:white}section,.hero{break-inside:avoid}main{padding:0}.hero,nav,.grid,.rail{print-color-adjust:exact}}
+
+td:first-child{font-family:inherit}
+.line{padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border:0}
+nav{max-width:480px}
+.lane{margin-top:16px}
+.lane b{font-weight:700;display:block}
+.band{height:13px;border-radius:7px;background:#cedbd6;display:flex;overflow:hidden;margin:8px 0}
+.band i{background:#2e8a74;display:block}
+.band i.gap{background:#cd6633}
+.hero .stats b{font-size:clamp(22px,3.4vw,35px)}
+@media(max-width:730px){.hero .stats b{font-size:clamp(18px,4.7vw,24px)}th,td{font-size:12px;padding:9px 3px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong><i></i>SpleeterPT</strong><span>PROTOCOL V2 / 2026.12.28</span></header>
+<div class="hero">
+<span class="tag">五轨验证　 /　 实验方案　 /　 尚无本轮 GPU 数据</span>
+<h1>分块结果一致，模型也合格吗？</h1>
+<p>两个问题需要分开回答。比较整段与分块波形，检查接缝处的舍入差异。再用冻结和本机两份 TensorFlow 参考，检查分离结果的数值误差。</p>
+<div class="stats">
+<div><b>3 × 3</b>精度策略 × 推理路径</div>
+<div><b>225</b>每张卡的双声道输出</div>
+<div><b>450</b>每张卡的参考比较</div>
+</div>
+</div>
+<section>
+<span class="tag">01　/　固定输入</span>
+<h2>三条路径跑同一批五轨输入</h2>
+<p>每条路径都跑 5 组输入和 3 种精度策略，逐轨评分。选定候选加宽五轨的第六级解码卷积，并加宽钢琴与鼓的输出卷积。其余两组分别只加宽分析 FFT，或在此基础上加宽全部五轨的末级解码与输出卷积。</p>
+<div class="table">
+<table aria-label="推理模式与跨块状态">
+<thead><tr><th>推理路径</th><th>跨块状态</th><th>每卡输出数</th></tr></thead>
+<tbody>
+<tr><td>整段 <code>full</code></td><td>单次折叠</td><td>75</td></tr>
+<tr><td>分块 <code>bounded</code></td><td>尾波形</td><td>75</td></tr>
+<tr><td>分块 <code>bounded_frames</code></td><td>三帧历史</td><td>75</td></tr>
+</tbody></table>
+</div>
+<p class="note">每张卡只需一次执行。先验证 RTX 4090 的报告并确认删除实例，再进入 Blackwell MIG 24 GB。新模式增加了测量工作量，租用时限和清理规则不变。</p>
+</section>
+<section class="pair">
+<div>
+<span class="tag">02　/　两个判定</span>
+<h2>同一个候选，两个独立结论</h2>
+<div class="line"><h3>与整段逐位一致吗？</h3>
+<p>对照同卡、同策略的整段输出。候选的三帧模式必须逐位复现每张卡的 25 份波形，才会得到 <code>candidate_frames_exact</code>。</p></div>
+<div class="line"><h3>与两份 TF 参考都足够接近吗？</h3>
+<p>候选在两张卡的全部路径与参考上，每组 25 份输出都满足容差，才能得到 <code>candidate_passed</code>。两个判定都通过也不会自动发布。</p></div>
+</div>
+<figure class="chart">
+<span class="tag">切换合成测试情形</span>
+<h3>如果只改变一个数值</h3>
+<input type="radio" class="toggle" name="scenario" id="frames" checked>
+<input type="radio" class="toggle" name="scenario" id="tail">
+<nav aria-label="选择合成示例"><label for="frames">容差内</label><label for="tail">超出容差</label></nav>
+<div class="new">
+<div class="row"><b>误差 / 容差</b><code>0.50</code></div>
+<div class="band"><i style="width:25%"></i></div>
+<div class="row"><small>0</small><small>1 · 阈值</small><small>2</small></div>
+<p class="line">与整段逐位一致　<b class="warn">否</b></p>
+<p class="line">与参考对照　　　<b class="good">通过</b></p>
+</div>
+<div class="old">
+<div class="row"><b>误差 / 容差</b><code>1.50</code></div>
+<div class="band"><i style="width:50%"></i><i class="gap" style="width:25%"></i></div>
+<div class="row"><small>0</small><small>1 · 阈值</small><small>2</small></div>
+<p class="line">与整段逐位一致　<b class="warn">否</b></p>
+<p class="line">与参考对照　　　<b class="warn">未通过</b></p>
+</div>
+<figcaption>教学示例，假定整段和两份 TF 的该数值都为零，其他值完全一致。容差为 1e-5 + 1e-4 × |参考值|。此图没有使用实机数据。</figcaption>
+</figure>
+</section>
+<section>
+<span class="tag">03　/　定位分歧</span>
+<h2>先看接缝，再看鼓和贝斯</h2>
+<p>每个分块交界处最多有 3,072 个采样位置同时接收前后两块的贡献。按左右声道计数，分别报告交界内外与整段不一致的 FP32 数值。正零和负零也会按位区分。</p>
+<div class="mark">若差异落在接缝外，单靠拼接次序无法解释。需要复核 FFT 批次、网络计算与设备后端。差异只在接缝内时，仍需固定合成帧做独立对照才能归因。</div>
+<p class="note">帧 198–202 的误差另行记录。对原始片段逐轨保留核心区、完整影响区和对照区的超差数、修复数、新增数和最大误差比。每种精度策略均与同一路径的 FFT64 基准比较。</p>
+</section>
+<section>
+<span class="tag">04　/　复核</span>
+<h2>无需租卡即可检查报告逻辑</h2>
+<pre>uv run --no-sync pytest -q tests/test_study_cuda_precision.py tests/test_compare_cuda_precision.py tests/test_cuda_precision_policy.py</pre>
+<details><summary>查看报告字段与隐私边界</summary>
+<p>每卡的 <code>full_agreement</code> 按策略列出逐位相同的波形数量、接缝内外差异数，以及从尾波形换成三帧历史后恢复和丢失的一致输出数。跨卡预测和本机 TF 的一致性另计。</p>
+<p>汇总仅新增固定计数、选项与布尔值。无音频、原始报告、逐轨波形哈希或具体误差坐标。旧的两路径报告不满足 v2 三路覆盖要求。</p>
+</details>
+</section>
+<footer><span>SPLEETERPT / CALIBRATION</span><span>DESIGN · NO GPU CLAIM</span></footer>
+</main>
+</body>
+</html>
