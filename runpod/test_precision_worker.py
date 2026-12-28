@@ -201,8 +201,9 @@ class PrecisionWorkerTest(unittest.TestCase):
         def observe(*args, **kwargs):
             stages.append(status.current(self.root, boot))
 
-        def hardware(*args):
+        def hardware(*args, progress):
             observe()
+            progress("cuda-driver")
             return {}, "driver"
 
         def private_inputs(work, deadline):
@@ -233,6 +234,37 @@ class PrecisionWorkerTest(unittest.TestCase):
                 worker.run(self.root / "result")
             self.assertEqual(status.current(self.root, boot), "graph")
             self.assertEqual(stages.count("await-input"), 1)
+            with (
+                patch.object(worker.tempfile, "TemporaryDirectory", side_effect=OSError),
+                self.assertRaises(OSError),
+            ):
+                worker.run(self.root / "result")
+            self.assertEqual(status.current(self.root, boot), "workspace")
+            self.assertEqual(stages.count("await-input"), 1)
+
+    def test_cuda_failure_cannot_open_upload(self):
+        def reject(device, target, *, progress):
+            progress("cuda-driver-exit")
+            raise RuntimeError("untrusted diagnostic text")
+
+        with (
+            patch.dict(os.environ, SPT_RELAY_COMMITMENT="e" * 64),
+            patch.dict(
+                sys.modules,
+                {"study_cuda_precision": Mock(hardware=reject), "compare_cuda_precision": Mock()},
+            ),
+            patch.object(sys, "path", sys.path.copy()),
+            patch.object(worker, "snapshot_hash"),
+            patch.object(worker, "private_inputs") as private,
+            patch.object(worker.subprocess, "run") as command,
+            self.assertRaises(RuntimeError),
+        ):
+            worker.run(self.root / "result")
+        private.assert_not_called()
+        command.assert_not_called()
+        self.assertEqual(
+            status.current(self.root, {"precision_boot": "start-study"}), "cuda-driver-exit"
+        )
 
     def test_private_cleanup_and_bound_report(self):
         hardware = Mock(return_value=({}, "driver"))
@@ -265,7 +297,7 @@ class PrecisionWorkerTest(unittest.TestCase):
         ):
             worker.run(output)
             self.assertEqual(commands.call_count, 3)
-            hardware.assert_called_once_with("cuda", "4090")
+            hardware.assert_called_once_with("cuda", "4090", progress=worker.step)
             validate.assert_called_once_with(json.loads(output.read_text()), worker.ADA)
             self.assertEqual(
                 json.loads(output.read_text()),

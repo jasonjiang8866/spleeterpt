@@ -40,7 +40,7 @@ from spleeterpt.cli import _cuda_precision
 from spleeterpt.streaming import separate_file
 
 sys.path.insert(0, str(ROOT / "runpod"))
-from gpu_profile import ADA, MIG24, validate_runtime
+from gpu_profile import ADA, MIG24, GPUProfileMismatch, validate_runtime
 
 
 def measure(base, prediction, reference):
@@ -113,34 +113,64 @@ def score_case(probes, wave, frozen, local):
     return results
 
 
-def hardware(device, expected):
+def hardware(device, expected, *, progress=lambda stage: None):
+    """Emit only fixed check names. Standalone studies do not write relay state."""
     if device == "cpu":
         if expected:
             raise ValueError("No GPU target for CPU replay")
         return {}, None
 
-    if (
-        not torch.cuda.is_available()
-        or torch.__version__ != "2.8.0+cu128"
-        or torch.version.cuda != "12.8"
-    ):
-        raise RuntimeError("Require real CUDA and the pinned PyTorch build")
-    runtime = {
-        "requested_gpu": {"4090": ADA, "blackwell": MIG24}[expected],
-        "name": torch.cuda.get_device_name(),
-        "device_count": torch.cuda.device_count(),
-        "capability": list(torch.cuda.get_device_capability()),
-        "total_memory_bytes": torch.cuda.get_device_properties().total_memory,
-    }
-    validate_runtime(runtime, runtime["requested_gpu"])
-    driver = (
-        subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"], text=True
-        )
-        .strip()
-        .splitlines()[0]
-    )
-    return runtime, driver
+    progress("cuda-torch")
+    if torch.__version__ != "2.8.0+cu128":
+        raise RuntimeError("Require the pinned PyTorch build for real CUDA")
+    progress("cuda-runtime")
+    if torch.version.cuda != "12.8":
+        raise RuntimeError("Require the pinned CUDA runtime")
+    progress("cuda-available")
+    if not torch.cuda.is_available():
+        raise RuntimeError("Require real CUDA")
+
+    progress("cuda-target")
+    gpu = {"4090": ADA, "blackwell": MIG24}[expected]
+    runtime = {"requested_gpu": gpu}
+    progress("cuda-count")
+    runtime["device_count"] = torch.cuda.device_count()
+    # Avoid a misleading device-name error if no device can be selected.
+    if runtime["device_count"] != 1:
+        progress("cuda-count-mismatch")
+        raise GPUProfileMismatch("count")
+    progress("cuda-name")
+    runtime["name"] = torch.cuda.get_device_name()
+    progress("cuda-capability")
+    runtime["capability"] = list(torch.cuda.get_device_capability())
+    progress("cuda-memory")
+    runtime["total_memory_bytes"] = torch.cuda.get_device_properties().total_memory
+    try:
+        validate_runtime(runtime, gpu)
+    except GPUProfileMismatch as error:
+        progress(f"cuda-{error.field}-mismatch")
+        raise
+
+    progress("cuda-driver")
+    try:
+        driver = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+            text=True,
+            timeout=15,
+        ).strip()
+    except FileNotFoundError:
+        progress("cuda-driver-missing")
+        raise
+    except subprocess.TimeoutExpired:
+        progress("cuda-driver-timeout")
+        raise
+    except subprocess.CalledProcessError:
+        progress("cuda-driver-exit")
+        raise
+    if not driver:
+        progress("cuda-driver-empty")
+        raise RuntimeError("Missing CUDA driver version")
+    return runtime, driver.splitlines()[0]
 
 
 def cpu_model():

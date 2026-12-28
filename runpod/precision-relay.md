@@ -1,7 +1,8 @@
 # Private calibration via the existing Global Volume
 
 [Three 4090 starts and cleanup (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html) ·
-[Attempts 4 and 5 and the regional availability checks](../docs/results/precision-relay-20261228/capacity.html)
+[Attempts 4 and 5 and the regional availability checks](../docs/results/precision-relay-20261228/capacity.html) ·
+[Attempt 7 and the CUDA checks](../docs/results/precision-relay-20261229/cuda-preflight.html)
 
 The [CUDA precision pair](../.github/workflows/runpod-cuda-precision.yml)
 can accept one upload from the operator. The 4090 writes an encrypted object
@@ -94,6 +95,24 @@ after the attempt. If transfer fails, stop and verify cleanup. Never re-run
 a paid job to recover this handoff.
 
 ## Evidence and recovery
+
+On [attempt 7](https://github.com/jasonjiang8866/spleeterpt/actions/runs/52407309041)
+the 4090 passed snapshot verification and imports, then stopped at
+`cuda (signal unknown)`. At `d710541`, the worker had one marker from the
+start of the hardware check through creation of the temporary workspace.
+The original failure cannot be attributed to a specific check. No private
+upload or Blackwell lease followed. The [independent inventory](https://github.com/jasonjiang8866/spleeterpt/actions/runs/52407976675)
+reported zero Pods after deletion.
+
+For subsequent relay runs the authenticated failure response keeps the
+`cuda` stage and identifies the last check with a fixed signal. A
+`cuda-name`, `cuda-capability` or `cuda-memory` query failure differs from
+a returned value rejected by the profile (`-mismatch`). Check the pinned
+build and runtime for `cuda-torch` and `cuda-runtime`, and device visibility
+for `cuda-available` and `cuda-count`. The `cuda-driver` query has a 15-second
+timeout and separate signals for missing executable, nonzero exit, timeout
+and empty output. The next stage, `workspace`, starts after hardware validation.
+These labels do not authorize an upload. Keep logs and exception text local.
 
 Check the last `Precision stage` printed by the controller. A failure before
 `await-input` is a startup failure. The service rejects uploads during setup

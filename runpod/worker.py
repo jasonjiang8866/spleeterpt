@@ -16,7 +16,16 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from gpu_profile import ADA, MIG24
-from precision_status import BOOT, CONFLICTS, PREFLIGHT, READY, classify, current, failure
+from precision_status import (
+    BOOT,
+    CONFLICTS,
+    CUDA_CHECKS,
+    PREFLIGHT,
+    READY,
+    classify,
+    current,
+    failure,
+)
 
 RESULT = {"status": "running"}
 TOKEN = os.environ.get("SPT_RESULT_TOKEN", "")
@@ -163,6 +172,11 @@ class Handler(BaseHTTPRequestHandler):
         result = dict(RESULT)
         if relay:
             result["precision_stage"] = current(RESTORE_FILE.parent, result)
+            # Keep the top-level CUDA phase stable on failure. The marker is
+            # allowlisted independently of all subprocess output and logs.
+            if result.get("status") == "failed" and result["precision_stage"] in CUDA_CHECKS:
+                result["precision_signal"] = result["precision_stage"]
+                result["precision_stage"] = "cuda"
             result.pop("precision_boot", None)
         if relay == ADA and upload_complete().is_file():
             result["precision_uploaded"] = True

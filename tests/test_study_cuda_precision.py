@@ -1,7 +1,9 @@
 """Keep CPU, CUDA and per-waveform scoring independent."""
 
 import importlib
+import subprocess
 from pathlib import Path
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -21,6 +23,86 @@ def test_reject_fallback(runner, monkeypatch):
         runner.hardware("cpu", "4090")
     with pytest.raises(RuntimeError, match="real CUDA"):
         runner.hardware("cuda", "blackwell")
+
+
+@pytest.fixture
+def gpu(runner, monkeypatch):
+    cuda = Mock()
+    cuda.is_available.return_value = True
+    cuda.device_count.return_value = 1
+    cuda.get_device_name.return_value = runner.ADA
+    cuda.get_device_capability.return_value = (8, 9)
+    cuda.get_device_properties.return_value.total_memory = 24 << 30
+    probes = Mock(cuda=cuda)
+    probes.__version__ = "2.8.0+cu128"
+    probes.version.cuda = "12.8"
+    probes.smi.return_value = "  580.00\n"
+    monkeypatch.setattr(runner, "torch", probes)
+    monkeypatch.setattr(runner.subprocess, "check_output", probes.smi)
+    return probes
+
+
+@pytest.mark.parametrize("target", ["4090", "blackwell"])
+def test_cuda_preflight_both_devices(runner, gpu, target):
+    from precision_status import CUDA_CHECKS
+
+    cuda, driver = gpu.cuda, gpu.smi
+    if target == "blackwell":
+        cuda.get_device_name.return_value = runner.MIG24
+        cuda.get_device_capability.return_value = (12, 0)
+    stages = []
+    runtime, version = runner.hardware("cuda", target, progress=stages.append)
+    assert runtime == {
+        "requested_gpu": cuda.get_device_name.return_value,
+        "name": cuda.get_device_name.return_value,
+        "device_count": 1,
+        "capability": list(cuda.get_device_capability.return_value),
+        "total_memory_bytes": 24 << 30,
+    }
+    assert version == "580.00"
+    assert set(stages) <= set(CUDA_CHECKS)
+    assert stages[-1] == "cuda-driver"
+    driver.assert_called_once_with(
+        ["nvidia-smi", "--query-gpu=driver_version", "--format=csv,noheader"],
+        text=True,
+        timeout=15,
+    )
+    assert runner.hardware("cuda", target) == (runtime, version)
+
+
+@pytest.mark.parametrize(
+    "override, value, expected",
+    [
+        ("__version__", "2.8.0+cpu", "cuda-torch"),
+        ("version.cuda", "12.7", "cuda-runtime"),
+        ("cuda.is_available.return_value", False, "cuda-available"),
+        ("cuda.device_count.return_value", 0, "cuda-count-mismatch"),
+        ("cuda.device_count.return_value", 2, "cuda-count-mismatch"),
+        ("cuda.get_device_name.return_value", "other", "cuda-name-mismatch"),
+        ("cuda.get_device_capability.return_value", (12, 0), "cuda-capability-mismatch"),
+        ("cuda.get_device_properties.return_value.total_memory", 26 << 30, "cuda-memory-mismatch"),
+        ("cuda.get_device_properties.side_effect", RuntimeError("private"), "cuda-memory"),
+        ("cuda.get_device_capability.side_effect", RuntimeError("private"), "cuda-capability"),
+        ("cuda.get_device_name.side_effect", RuntimeError("private"), "cuda-name"),
+        ("cuda.device_count.side_effect", RuntimeError("private"), "cuda-count"),
+        ("smi.side_effect", FileNotFoundError("private"), "cuda-driver-missing"),
+        ("smi.side_effect", subprocess.CalledProcessError(1, "private"), "cuda-driver-exit"),
+        ("smi.side_effect", subprocess.TimeoutExpired("private", 15), "cuda-driver-timeout"),
+        ("smi.side_effect", PermissionError("private"), "cuda-driver"),
+        ("smi.return_value", "  \n", "cuda-driver-empty"),
+    ],
+)
+def test_cuda_failure_keeps_only_the_failed_check(runner, gpu, override, value, expected):
+    from precision_status import CUDA_CHECKS
+
+    gpu.configure_mock(**{override: value})
+    stages = []
+    with pytest.raises((RuntimeError, ValueError, OSError, subprocess.SubprocessError)):
+        runner.hardware("cuda", "4090", progress=stages.append)
+    assert stages[-1] == expected
+    assert set(stages) <= set(CUDA_CHECKS)
+    if not expected.startswith("cuda-driver"):
+        gpu.smi.assert_not_called()
 
 
 def test_waveform_deltas_and_guards(runner):
