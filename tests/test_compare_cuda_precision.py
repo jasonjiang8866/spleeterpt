@@ -18,7 +18,8 @@ def audit(monkeypatch):
 def report(audit, gpu):
     spec, _ = audit.checked_manifest()
     data = {
-        "study": "five-stem-cuda-precision-v1",
+        "study": "five-stem-cuda-precision-v2",
+        "overlap_add": {"bounded": "tail", "bounded_frames": "frames"},
         "device": "cuda",
         "runtime": {
             "requested_gpu": gpu,
@@ -89,6 +90,8 @@ def report(audit, gpu):
                             for ref in audit.REFS
                         },
                     }
+                    if m != "full":
+                        stems[s]["vs_full"] = {"at_joins": 0, "elsewhere": 1}
     return data
 
 
@@ -131,7 +134,7 @@ def test_original_mix_windows_only_retain_numeric_aggregates(audit):
         windows = result["devices"][device]["original_windows"]
         assert set(windows) == set(audit.POLICIES)
         for policy, modes in windows.items():
-            assert set(modes) == {"full", "bounded"}
+            assert set(modes) == {"full", "bounded", "bounded_frames"}
             for mode, refs in modes.items():
                 assert set(refs) == {"local", "frozen"}
                 for ref, tracks in refs.items():
@@ -310,3 +313,114 @@ def test_pair_cli_exclusive_write(audit, tmp_path, monkeypatch):
     a.write_text('{"study": "first", "study": "second"}')
     with pytest.raises(ValueError, match="Duplicate"):
         audit.main()
+
+
+def make_exact(modes, mode, stem):
+    import copy
+
+    modes[mode][stem] = copy.deepcopy(modes["full"][stem])
+    modes[mode][stem]["vs_full"] = {"at_joins": 0, "elsewhere": 0}
+
+
+def test_exact_replay_is_independent_of_tf_and_cross_gpu_agreement(audit):
+    a, b = report(audit, audit.ADA), report(audit, audit.MIG24)
+    for raw in (a, b):
+        for case in raw["cases"].values():
+            modes = case["policies"][audit.CANDIDATE]
+            for stem in audit.STEMS:
+                make_exact(modes, "bounded_frames", stem)
+        modes = raw["cases"]["music_multiwindow"]["policies"][audit.CANDIDATE]
+        modes["bounded"]["bass"]["vs_full"] = {"at_joins": 2, "elsewhere": 0}
+        make_exact(modes, "bounded", "piano")
+    result = audit.compare(a, b)
+    assert result["study"] == "five-stem-cuda-precision-pair-v2"
+    assert result["candidate_passed"] and result["candidate_frames_exact"]
+    assert result["matching_device_hashes"][audit.CANDIDATE]["bounded_frames"] == 0
+    counts = result["devices"]["4090"]["full_agreement"][audit.CANDIDATE]
+    assert counts == {
+        "bounded": {"exact": 1, "at_joins": 2, "elsewhere": 23},
+        "bounded_frames": {"exact": 25, "at_joins": 0, "elsewhere": 0},
+        "restored": 24,
+        "lost": 0,
+    }
+    # A tolerated difference on the second GPU must still count as lost agreement.
+    modes = b["cases"]["music_multiwindow"]["policies"][audit.CANDIDATE]
+    piano = modes["bounded_frames"]["piano"]
+    piano.update(hash="1" * 64, vs_full={"at_joins": 0, "elsewhere": 1})
+    b["candidate_frames_exact"] = True
+    result = audit.compare(a, b)
+    assert not result["candidate_frames_exact"] and result["candidate_passed"]
+    assert result["devices"]["blackwell"]["full_agreement"][audit.CANDIDATE]["lost"] == 1
+    piano["frozen"].update(failed=1, new=1, peak=1.01)
+    assert not audit.compare(a, b)["candidate_passed"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "v1",
+        "routing",
+        "missing_mode",
+        "counts",
+        "extra",
+        "negative",
+        "bool",
+        "float",
+        "no_join",
+        "oversize",
+        "equal_hash",
+        "equal_count",
+        "full",
+        "peak",
+        "failures",
+        "conflict",
+    ],
+)
+def test_reject_inconsistent_frame_evidence(audit, fault):
+    raw = report(audit, audit.ADA)
+    modes = raw["cases"]["music_short"]["policies"][audit.CANDIDATE]
+    row = modes["bounded_frames"]["piano"]
+    counts = row["vs_full"]
+    if fault == "v1":
+        raw["study"] = "five-stem-cuda-precision-v1"
+    elif fault == "routing":
+        raw["overlap_add"]["bounded_frames"] = "tail"
+    elif fault == "missing_mode":
+        del modes["bounded_frames"]
+    elif fault == "counts":
+        del row["vs_full"]
+    elif fault == "extra":
+        counts["pcm"] = "private"
+    elif fault == "no_join":
+        counts["at_joins"] = 1
+    elif fault == "equal_hash":
+        row["hash"] = modes["full"]["piano"]["hash"]
+    elif fault == "full":
+        modes["full"]["piano"]["vs_full"] = counts
+    elif fault == "peak":
+        make_exact(modes, "bounded_frames", "piano")
+        modes["bounded_frames"]["piano"]["local"]["peak"] = 0.86
+    elif fault == "failures":
+        row["local"].update(failed=2, new=2, peak=1.05)
+    elif fault == "conflict":
+        row["hash"] = modes["bounded"]["piano"]["hash"]
+        counts["elsewhere"] = 2
+    else:
+        counts["elsewhere"] = {
+            "negative": -1,
+            "bool": True,
+            "float": 1.0,
+            "oversize": 2**30,
+            "equal_count": 0,
+        }[fault]
+    with pytest.raises(ValueError):
+        audit.validate(raw, audit.ADA)
+
+
+def test_same_output_must_reproduce_original_window_scores(audit):
+    data = report(audit, audit.MIG24)
+    modes = data["cases"]["music_original"]["policies"][audit.CANDIDATE]
+    make_exact(modes, "bounded_frames", "bass")
+    modes["bounded_frames"]["bass"]["local"]["windows"]["core"]["peak"] = 0.1
+    with pytest.raises(ValueError, match="Identical PCM"):
+        audit.validate(data, audit.MIG24)

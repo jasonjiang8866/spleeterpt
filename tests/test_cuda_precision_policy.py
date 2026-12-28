@@ -93,7 +93,10 @@ def test_exact_operator_selection(probe, model, policy):
         ),
     ],
 )
-def test_full_and_bounded_against_independent_bindings(tmp_path, model, probe, policy, device):
+@pytest.mark.parametrize("overlap_add", ["tail", "frames"])
+def test_full_and_bounded_against_independent_bindings(
+    tmp_path, model, probe, policy, device, overlap_add
+):
     # Exercise two complete windows, overlap-add and a partial FFT tail.
     c = model.config
     wave = torch.randn(
@@ -105,7 +108,9 @@ def test_full_and_bounded_against_independent_bindings(tmp_path, model, probe, p
     p = probe(model, policy)
     with _cuda_precision() if device == "cuda" else nullcontext():
         actual = separate(p, wave, wide_fft=True)
-        files = separate_file(p, source, tmp_path / "actual", wide_fft=True)
+        files = separate_file(
+            p, source, tmp_path / "actual", wide_fft=True, overlap_add=overlap_add
+        )
         with ExitStack() as bindings:
             # Same selection as the earlier CPU study via independent forward bindings.
             for stem, net in model.unets.items():
@@ -123,7 +128,9 @@ def test_full_and_bounded_against_independent_bindings(tmp_path, model, probe, p
                         patch.object(layer, "forward", partial(layer.forward, wide=True))
                     )
             expected = separate(model, wave, wide_fft=True)
-            refs = separate_file(model, source, tmp_path / "reference", wide_fft=True)
+            refs = separate_file(
+                model, source, tmp_path / "reference", wide_fft=True, overlap_add=overlap_add
+            )
     assert set(files) == set(actual) == set(c.instruments)
     for stem in c.instruments:
         assert actual[stem].shape == wave.shape and torch.isfinite(actual[stem]).all()

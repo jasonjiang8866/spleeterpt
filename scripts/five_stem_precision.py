@@ -8,6 +8,21 @@ from torch import nn
 from spleeterpt.config import ModelConfig
 
 POLICIES = ("fft64", "d6_piano_drums", "all_tail")
+STUDY = "five-stem-cuda-precision-v2"
+# Keep the historical bounded arm and leave the shared two-mode CLI study alone.
+OVERLAP_ADD = {"bounded": "tail", "bounded_frames": "frames"}
+MODES = ("full", *OVERLAP_ADD)
+
+
+def boundaries(length):
+    """Half-open overlap intervals in the unpadded five-stem output."""
+    config = ModelConfig.preset(5)
+    hop, width = config.hop_length, config.n_fft
+    stride = config.segment_frames * hop
+    return [
+        (origin - width, min(origin - hop, length))
+        for origin in range(stride, length + width, stride)
+    ]
 
 
 def _widen(_module, args, kwargs):

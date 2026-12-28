@@ -71,3 +71,48 @@ def test_score_all_paths_and_track_changes(runner, monkeypatch):
             assert path["vocals"]["frozen"]["failed"] == 0
             assert path["bass"]["frozen"]["fixed"] == int(p != "fft64")
             assert path["other"]["local"]["new"] == int(m == "bounded" and p == "all_tail")
+
+
+def test_replay_routes_each_file_mode_and_keeps_cli_defaults(runner, monkeypatch):
+    # Use a real WAV round trip for the mixture and each output, including signed zero.
+    import soundfile as sf
+    import verify_cuda_cli
+
+    wave = torch.tensor([[0.0, 0.25], [-0.0, -0.5]])
+    calls = []
+
+    def write(probe, source, destination, *, wide_fft, overlap_add):
+        assert probe == "probe" and wide_fft
+        calls.append((destination.name, overlap_add))
+        destination.mkdir()
+        for stem in runner.STEMS:
+            (destination / f"{stem}.wav").write_bytes(source.read_bytes())
+        assert sf.info(source).subtype == "FLOAT"
+
+    monkeypatch.setattr(runner, "separate_file", write)
+    for mode in ("bounded", "bounded_frames"):
+        stems = runner.predict("probe", wave, mode)
+        assert set(stems) == set(runner.STEMS)
+        for tensor in stems.values():
+            assert torch.equal(tensor.view(torch.int32), wave.view(torch.int32))
+    with pytest.raises(ValueError, match="inference mode"):
+        runner.predict("probe", wave, "frames")
+    assert calls == [("bounded", "tail"), ("bounded_frames", "frames")]
+    assert runner.MODES == ("full", "bounded", "bounded_frames")
+    assert verify_cuda_cli.MODES == ("full", "bounded")
+
+
+def test_join_counts_are_bitwise_half_open_and_trimmed(runner):
+    full = torch.zeros(2, 1_044_481)
+    other = full.clone()
+    # A signed zero in the first join and one sample at the final, cropped join.
+    other[0, 520192] = -0.0
+    other[1, 523263] = 0.1
+    other[0, -1] = 0.1
+    other[1, 520191] = 0.1
+    other[0, 523264] = 0.1
+    assert runner.differences(full, other) == {"at_joins": 3, "elsewhere": 2}
+    assert runner.differences(full, full) == {"at_joins": 0, "elsewhere": 0}
+    other[0, 1] = torch.inf
+    with pytest.raises(ValueError, match="finite"):
+        runner.differences(full, other)

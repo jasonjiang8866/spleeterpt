@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
+from five_stem_precision import boundaries
 from study_cuda_precision import (
     CONFIG,
     POLICIES,
@@ -89,15 +90,6 @@ def capture(probe, wave):
     ):
         raise ValueError("Modes already differ before overlap-add")
     return frames, full, bounded
-
-
-def boundaries(length):
-    hop, width = CONFIG.hop_length, CONFIG.n_fft
-    stride = CONFIG.segment_frames * hop
-    return [
-        (origin - width, min(origin - hop, length))
-        for origin in range(stride, length + width, stride)
-    ]
 
 
 def measure(probe, wave, expected):

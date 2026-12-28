@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 import torch
-from five_stem_precision import POLICIES, FiveStemPrecision
+from five_stem_precision import MODES, OVERLAP_ADD, POLICIES, STUDY, FiveStemPrecision, boundaries
 from study_frame_grid import (
     ATOL,
     CONFIG,
@@ -34,7 +34,7 @@ from study_frame_grid import (
 )
 from study_frame_logits import GUARDS, checked
 from study_output_heads import SAMPLES
-from verify_cuda_cli import MODES, ROOT, read_outputs
+from verify_cuda_cli import ROOT, read_outputs
 
 from spleeterpt.cli import _cuda_precision
 from spleeterpt.streaming import separate_file
@@ -64,7 +64,7 @@ def measure(base, prediction, reference):
 def predict(probe, wave, mode):
     if mode == "full":
         return audio.separate(probe, wave, wide_fft=True)
-    if mode != "bounded":
+    if mode not in OVERLAP_ADD:
         raise ValueError("Unknown inference mode")
     with tempfile.TemporaryDirectory() as path:
         root = Path(path)
@@ -72,11 +72,24 @@ def predict(probe, wave, mode):
         sf.write(wav, wave.numpy().T, CONFIG.sample_rate, subtype="FLOAT")
         if pcm_hash(audio.read_audio(wav, CONFIG.sample_rate).numpy()) != pcm_hash(wave.numpy()):
             raise ValueError("Bounded input changed")
-        separate_file(probe, wav, root / mode, wide_fft=True)
+        separate_file(probe, wav, root / mode, wide_fft=True, overlap_add=OVERLAP_ADD[mode])
         return read_outputs(root, mode, wave.shape[-1])
 
 
+def differences(full, bounded):
+    """Count changed stereo FP32 values including signed zero, without recording positions."""
+    length = full.shape[-1]
+    before = checked(full.numpy(), length)
+    after = checked(bounded.numpy(), length)
+    changed = before.view(np.uint32) != after.view(np.uint32)
+    inside = sum(int(changed[:, a:b].sum()) for a, b in boundaries(length))
+    return {"at_joins": inside, "elsewhere": int(changed.sum()) - inside}
+
+
 def score_case(probes, wave, frozen, local):
+    # The diagnostic keeps full CPU predictions only for this calibration case.
+    # The bounded paths still read and write real float files independently.
+    full = {}
     results = {policy: {} for policy in POLICIES}
     for mode in MODES:
         baseline = predict(probes["fft64"], wave, mode)
@@ -84,6 +97,8 @@ def score_case(probes, wave, frozen, local):
             out = baseline if policy == "fft64" else predict(probes[policy], wave, mode)
             if set(out) != set(STEMS):
                 raise ValueError("Incomplete five-stem output")
+            if mode == "full":
+                full[policy] = out
             track = results[policy][mode] = {}
             for stem in STEMS:
                 track[stem] = {
@@ -91,6 +106,8 @@ def score_case(probes, wave, frozen, local):
                     "frozen": measure(baseline[stem], out[stem], frozen[stem]),
                     "local": measure(baseline[stem], out[stem], local[stem]),
                 }
+                if mode in OVERLAP_ADD:
+                    track[stem]["vs_full"] = differences(full[policy][stem], out[stem])
             del out
         del baseline
     return results
@@ -172,7 +189,8 @@ def run(args):
         raise ValueError("Unexpected five-stem configuration")
     probes = {k: FiveStemPrecision(model, k) for k in POLICIES}
     result = {
-        "study": "five-stem-cuda-precision-v1",
+        "study": STUDY,
+        "overlap_add": dict(OVERLAP_ADD),
         "device": args.device,
         "runtime": runtime,
         "driver": driver,
