@@ -5,6 +5,26 @@
 PREFLIGHT = "check-environment"
 BOOT = ("install-uv", "create-venv", "install-torch", "install-study", "check-deps", "start-study")
 READY = "await-input"
+CUDA_CHECKS = (
+    "cuda-torch",
+    "cuda-runtime",
+    "cuda-available",
+    "cuda-target",
+    "cuda-count",
+    "cuda-name",
+    "cuda-capability",
+    "cuda-memory",
+    "cuda-target-mismatch",
+    "cuda-count-mismatch",
+    "cuda-name-mismatch",
+    "cuda-capability-mismatch",
+    "cuda-memory-mismatch",
+    "cuda-driver",
+    "cuda-driver-missing",
+    "cuda-driver-timeout",
+    "cuda-driver-exit",
+    "cuda-driver-empty",
+)
 STUDY = (
     "environment",
     "snapshot",
@@ -14,6 +34,8 @@ STUDY = (
     "snapshot-digest",
     "imports",
     "cuda",
+    *CUDA_CHECKS,
+    "workspace",
     "policy-tests",
     "graph",
     "weights",
@@ -83,6 +105,7 @@ def classify(log):
 FAILURE_SIGNALS = frozenset(
     {
         *SIGNALS,
+        *CUDA_CHECKS,
         "env-credentials",
         "env-profile",
         "env-numerics",

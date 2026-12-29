@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>五轨校准 #07 · 4090 通过快照检查，停在 CUDA 阶段</title>
+<style>
+:root{--ink:#102f37;--bg:#f3f5f0;--teal:#006956;--warn:#ad441b;--muted:#52676c;--rule:#d7e2dd;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.72 system-ui,"Noto Sans CJK SC",sans-serif}
+main{width:min(1080px,92%);margin:auto;padding:28px 0 42px}
+header,footer,.head,.brand,.signal,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand,.signal{flex-wrap:nowrap;font:bold 18px var(--mono)}.signal{gap:3px}
+.signal i{width:4px;height:11px;border-radius:3px;background:var(--teal)}
+.signal i:nth-child(2){height:24px}.signal i:nth-child(3){height:17px}.signal i:nth-child(4){height:29px}
+.kicker,small{font:600 12px/1.6 var(--mono);letter-spacing:.055em;color:var(--muted)}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--warn)}:focus-visible{outline:3px solid #ac4c15;outline-offset:4px}
+section,article{background:#fff;border:1px solid var(--rule);margin-top:20px;padding:clamp(20px,3vw,36px);border-radius:16px}
+.hero{border:0;color:white;background:#10363c;padding:clamp(24px,4vw,46px)}
+.hero .kicker{color:#94e8cd}.badge{font-size:13px;letter-spacing:.04em;font-weight:700;color:#ffce94;border:1px solid #936d4b;padding:3px 12px;border-radius:25px}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+h1{text-wrap:balance;font-size:clamp(30px,4.25vw,50px);line-height:1.28;letter-spacing:-.035em;margin:20px 0 13px}
+h2{font-size:clamp(21px,2.5vw,28px);letter-spacing:-.025em;line-height:1.4}
+h3{font-size:17px}.hero p{max-width:780px;color:#d1e3e2;font-size:17px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:26px;padding-top:23px;border-top:1px solid #406166}
+dt{font-size:14px;color:#c6ddda}.stats dd{font:650 clamp(21px,3vw,34px)/1.4 var(--mono);color:#9aefd5;margin-top:4px}
+.k{color:var(--teal);font:700 14px var(--mono);display:inline-block;margin-right:12px}
+.head{margin-bottom:18px}.track{display:grid;grid-template-columns:repeat(5,1fr);list-style:none;gap:5px;padding:0;margin:26px 0 18px}
+.track li{border-top:6px solid currentColor;padding:10px 5px 0;color:var(--teal);font-weight:680}
+.track span{display:block;font-size:13px;font-weight:500}
+.track .stop{color:var(--warn);background:#fff3e9;padding:10px}
+.track .later{color:var(--muted);border-color:#dae2e0}
+p.note,.note{font-size:14px;color:var(--muted)}
+code,time,.money{font:600 .93em var(--mono);overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.events{list-style:none;padding:0;margin:14px 0}
+.events li{display:grid;grid-template-columns:80px 1fr;align-items:baseline;gap:12px;border-bottom:1px solid #e6eeea;padding:9px 0}
+time{color:var(--teal);font-size:14px}.events .warn,.warn time{color:var(--warn);font-weight:700}
+.row{border-bottom:1px solid var(--rule);padding:10px 0;gap:5px}
+.row dt{color:var(--muted)}.row dd{font:600 16px var(--mono)}
+.row.total{color:var(--teal);border-bottom:2px solid var(--teal)}.total dt{font-weight:700;color:inherit}
+.cost{margin:12px 0 18px}.note+.note{margin-top:12px}
+details{border-top:1px solid var(--rule);margin-top:18px;padding-top:14px}
+summary{color:var(--teal);font-weight:700;cursor:pointer}
+dl.checks>div{padding:14px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+dl.checks{margin-top:12px}.checks dt{color:var(--ink);font:bold 14px/1.65 var(--mono);overflow-wrap:anywhere}.checks dd{font-size:14px}
+footer{font-size:14px;margin:24px 0 0}footer nav{display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:810px){.grid{grid-template-columns:1fr;gap:0}.track{grid-template-columns:1fr;gap:6px;margin:16px 0}.track li,.track .stop{display:flex;justify-content:space-between;align-items:center;border-top:0;border-left:5px solid currentColor;padding:6px 12px}.track .later{border-color:#dae2e0}dl.checks>div{grid-template-columns:1fr;gap:5px}}
+@media(max-width:580px){h1{font-size:clamp(23px,7.5vw,30px)}h1 span{display:block}main{padding-top:18px}.hero p{font-size:15px}.stats{grid-template-columns:1fr;gap:10px;padding-top:18px}.stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.stats dd{font-size:19px;margin:0}.events li{grid-template-columns:69px 1fr;font-size:14px}time{font-size:13px}.row dd{font-size:14px}header{gap:9px}.brand{font-size:16px}}
+@media print{body{background:white;font-size:11pt}main{width:100%;padding:0}section,article{break-inside:avoid}*{print-color-adjust:exact}footer{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>SpleeterPT</div>
+<small>2026.12.29 &nbsp;·&nbsp; SGT / UTC+8</small></header>
+<article class="hero">
+<div class="head"><span class="kicker">FIVE-STEM &nbsp;/&nbsp; CUDA &nbsp;/&nbsp; RUN 07</span><span class="badge">测量未开始</span></div>
+<h1>4090 通过快照检查，<span>停在 CUDA 阶段</span></h1>
+<p>第 7 次任务已拿到 RTX 4090。工作进程完成了验证集快照检查和模块导入，随后在开放上传前退出。原始音频和冻结参考都没有发往 GPU。Blackwell MIG 未启动。</p>
+<dl class="stats">
+<div><dt>4090 工作流步骤</dt><dd>3m 25s</dd></div>
+<div><dt>本次计算费估算</dt><dd>US$0.05041</dd></div>
+<div><dt>清理后账户实例数</dt><dd>0 Pods</dd></div>
+</dl>
+</article>
+<section>
+<div class="head"><h2><span class="k">01</span>这次能确定什么</h2><small>main · d710541</small></div>
+<ol class="track">
+<li>双卡预检<span>报价与预算通过</span></li>
+<li>快照与导入<span>已通过</span></li>
+<li class="stop">CUDA 检查<span>失败位置待细分</span></li>
+<li class="later">私密交接<span>未开放</span></li>
+<li class="later">五轨测量<span>未执行</span></li>
+</ol>
+<p class="note">日志最后记录了 <code>cuda (signal unknown)</code>。按该提交的执行顺序，工作进程此前已核验含 50 个文件的验证集清单、回执和摘要。旧版标记覆盖硬件检查及临时工作目录创建，无法据此确定是哪一项出错。</p>
+</section>
+<div class="grid">
+<section>
+<div class="head"><h2><span class="k">02</span>运行时间线</h2><small>新加坡时间</small></div>
+<ol class="events">
+<li><time>07:20:16</time><span>两卡有报价，账户无实例</span></li>
+<li><time>07:21:07</time><span>4090 创建成功，每小时 US$0.89</span></li>
+<li><time>07:22:56</time><span>开始收到安装阶段的状态</span></li>
+<li><time>07:24:23</time><span>进入模块导入阶段</span></li>
+<li class="warn"><time>07:24:28</time><span>收到 CUDA 阶段失败信号</span></li>
+<li><time>07:24:29</time><span>控制器确认已删除 4090</span></li>
+<li><time>07:25:08</time><span>独立库存查询确认 0 个 Pod</span></li>
+</ol>
+<p class="note">时间来自工作流轮询记录和两次只读查询，精度取到秒。步骤耗时包含申请与清理。</p>
+</section>
+<section>
+<div class="head"><h2><span class="k">03</span>七次尝试的费用</h2></div>
+<dl class="cost">
+<div class="row"><dt>第 1–3 次</dt><dd>US$0.08465</dd></div>
+<div class="row"><dt>第 4–6 次，未创建实例</dt><dd>US$0</dd></div>
+<div class="row"><dt>第 7 次，仅 4090</dt><dd>US$0.05041</dd></div>
+<div class="row total"><dt>累计计算费估算</dt><dd>US$0.13506</dd></div>
+</dl>
+<p class="note">总预算 US$3 包含存储、传输与清理。上表仅累计计算费估算，其他费用以账单为准。</p>
+<p class="note">本轮没有发布加密文件，保留原有全局卷。没有自动重试。</p>
+</section>
+</div>
+<section>
+<div class="head"><h2><span class="k">04</span>下一次如何定位</h2><small>离线验证 · 尚未实机验证</small></div>
+<p>新的诊断只回传预先定义的检查名称。获取设备属性失败与读到的属性不符合要求会给出不同信号。查询驱动版本的命令限时 15 秒，失败仍会阻止上传。</p>
+<details>
+<summary>展开检查名称与含义</summary>
+<dl class="checks">
+<div><dt>cuda-torch / cuda-runtime</dt><dd>验证 PyTorch 构建版本和容器内 CUDA 版本。</dd></div>
+<div><dt>cuda-available / cuda-count</dt><dd>检查 CUDA 是否可用、能否读取设备数量。设备数必须为 1。</dd></div>
+<div><dt>cuda-name / cuda-capability / cuda-memory</dt><dd>分别读取设备名称、计算能力和可见显存。带有 -mismatch 后缀的信号表示读到的值不符合要求。</dd></div>
+<div><dt>cuda-driver</dt><dd>调用 nvidia-smi。命令缺失、非零退出、超时与空输出均有单独标记。</dd></div>
+<div><dt>workspace</dt><dd>硬件检查通过后，单独标记临时工作目录的创建。</dd></div>
+</dl>
+</details>
+<details open>
+<summary>与五轨发布目标的关系</summary>
+<p class="note">本轮尚无第 198–202 帧的鼓、贝斯或其他三轨新评分，也无法判断三帧重叠相加能否逐位复现全长推理。下一次测量仍需分别检查与全长推理的一致性，以及全部五轨对冻结和本机 TensorFlow 参考的误差。保留集未打开，发布状态不变。</p>
+</details>
+</section>
+<footer>
+<span class="kicker">EVIDENCE &nbsp;/&nbsp; GITHUB ACTIONS</span>
+<nav aria-label="核验链接">
+<a href="https://github.com/jasonjiang8866/spleeterpt/blob/d7105412e6126869c3de2466cb9b905bce06ec24/docs/results/precision-relay-20261228/4090-startup.html">第 1–3 次</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/blob/d7105412e6126869c3de2466cb9b905bce06ec24/docs/results/precision-relay-20261228/capacity.html">第 4–5 次</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52320282251">第 6 次</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52407229806">库存</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52407309041/job/162110418287">第 7 次日志</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52407976675">清理复查</a>
+</nav>
+</footer>
+</main>
+</body>
+</html>

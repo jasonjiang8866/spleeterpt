@@ -10,22 +10,34 @@ def profile(task):
     return (MIG24, 0.69) if task in {"bn", "frozen"} else (ADA, 1.0)
 
 
+class GPUProfileMismatch(ValueError):
+    """Identify the rejected field without including device or provider data."""
+
+    def __init__(self, field):
+        self.field = field
+        super().__init__(f"Unexpected GPU {field}")
+
+
 def validate_runtime(runtime, expected):
     if expected not in {ADA, MIG24}:
         raise ValueError("Unapproved GPU profile")
-    if runtime.get("requested_gpu") != expected or runtime.get("device_count") != 1:
-        raise ValueError("GPU selection mismatch")
+    if runtime.get("requested_gpu") != expected:
+        raise GPUProfileMismatch("target")
+    if runtime.get("device_count") != 1:
+        raise GPUProfileMismatch("count")
     names = {BLACKWELL, MIG24} if expected == MIG24 else {ADA}
     capability = [12, 0] if expected == MIG24 else [8, 9]
+    if runtime.get("name") not in names:
+        raise GPUProfileMismatch("name")
+    if runtime.get("capability") != capability:
+        raise GPUProfileMismatch("capability")
     memory = runtime.get("total_memory_bytes", 0)
     if (
-        runtime.get("name") not in names
-        or runtime.get("capability") != capability
-        or isinstance(memory, bool)
+        isinstance(memory, bool)
         or not isinstance(memory, int)
         or not 22 * 1024**3 <= memory <= 25 * 1024**3
     ):
-        raise ValueError("Unexpected GPU identity, architecture or visible memory")
+        raise GPUProfileMismatch("memory")
 
 
 def baseline_tolerance(expected):

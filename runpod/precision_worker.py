@@ -198,11 +198,12 @@ def run(output):
     from study_cuda_precision import hardware
 
     step("cuda")
-    runtime, driver = hardware("cuda", target)
+    runtime, driver = hardware("cuda", target, progress=step)
 
     def command(*args):
         subprocess.run([sys.executable, *args], cwd=ROOT, check=True, timeout=remaining(deadline))
 
+    step("workspace")
     with tempfile.TemporaryDirectory(dir=WORKSPACE) as tmp:
         work = Path(tmp)
         weights, upstream, path = work / "weights", work / "upstream", work / "report.json"

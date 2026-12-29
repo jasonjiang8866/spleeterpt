@@ -104,6 +104,22 @@ class RelayServiceTests(unittest.TestCase):
         self.request("/ready-upload", 409)
         self.assertFalse(self.slot.exists())
 
+    def test_failed_cuda_only_forwards_known_markers(self):
+        with patch.dict(worker.RESULT, status="failed"):
+            for phase in status.CUDA_CHECKS:
+                with self.subTest(phase=phase):
+                    status.mark(self.root, phase)
+                    result = self.request("/result", 200, CONTROL)
+                    self.assertEqual(result["precision_stage"], "cuda")
+                    self.assertEqual(result["precision_signal"], phase)
+                    self.assertEqual(status.failure(phase), phase)
+                    self.assertNotIn("log_tail", result)
+                    self.request("/ready-upload", 409)
+            (self.root / "precision.stage").write_text("cuda-" + CONTROL)
+            result = self.request("/result", 200, CONTROL)
+            self.assertEqual(result["precision_stage"], "unknown")
+            self.assertNotIn("precision_signal", result)
+
     def test_failed_bootstrap_reports_only_bounded_labels(self):
         (self.root / "precision.stage").unlink()
 

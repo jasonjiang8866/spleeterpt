@@ -168,6 +168,22 @@ class RelayTests(unittest.TestCase):
         self.assertNotIn("untrusted-secret", text)
         self.assertNotIn("Ready for the private", text)
 
+    def test_failed_cuda_probe_is_reported_before_transfer_and_cleanup(self):
+        first = Fake(gpu=ADA)
+        with self.assertRaisesRegex(RuntimeError, "worker stopped"):
+            self.run_device(first, fail_at="cuda", signal="cuda-memory-mismatch")
+        self.probe.assert_not_called()
+        self.upload.assert_not_called()
+        self.assertEqual([call[1] for call in first.calls], ["POST", "GET", "DELETE"])
+        self.assertFalse(first.items)
+        with redirect_stdout(self.log):
+            relay.summarize()
+        text = self.log.getvalue()
+        self.assertIn("failed at cuda (signal cuda-memory-mismatch)", text)
+        self.assertNotIn("untrusted-secret", text)
+        self.assertNotIn("Ready for the private", text)
+        self.assertIn("deletion confirmed True", text)
+
     def test_blackwell_boot_failure_preserves_pending_cleanup_warning(self):
         self.run_device(Fake(gpu=ADA))
         second = Fake(gpu=MIG24)
