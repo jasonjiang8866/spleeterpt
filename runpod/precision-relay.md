@@ -2,7 +2,8 @@
 
 [Three 4090 starts and cleanup (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html) ·
 [Attempts 4 and 5 and the regional availability checks](../docs/results/precision-relay-20261228/capacity.html) ·
-[Attempt 7 and the CUDA checks](../docs/results/precision-relay-20261229/cuda-preflight.html)
+[Attempt 7 and the CUDA checks](../docs/results/precision-relay-20261229/cuda-preflight.html) ·
+[Run 8 and the synthetic inverse FFT control](../docs/results/precision-relay-20261229/cuda-pair-8.html)
 
 The [CUDA precision pair](../.github/workflows/runpod-cuda-precision.yml)
 can accept one upload from the operator. The 4090 writes an encrypted object
@@ -176,6 +177,28 @@ The comparator exports the following aggregate evidence:
 The v1 two-mode reports remain historical evidence and cannot be mixed with
 v2 measurements. The existing manual main-only workflow, input checks, GPU
 order, cleanup checks and published-model defaults are unchanged.
+
+## Synthetic inverse FFT control
+
+[Run 8](https://github.com/jasonjiang8866/spleeterpt/actions/runs/52428380728)
+completed both GPU measurements and cleanup. The candidate missed the TF
+tolerance and the three-frame bitwise check on both GPUs. Differences remained
+outside the joins. The holdout stayed closed.
+
+The [batch probe](../scripts/probe_synthesis_batches.py) was added after the run.
+From the locked CPU environment, run it independently with
+
+```sh
+uv run --no-sync python scripts/probe_synthesis_batches.py
+```
+
+It uses only the multiwindow length and seeded synthetic spectra. It compares
+full inverse FFT frames with native blocks of 512, 512 and 5 frames and with
+the last block zero-padded to 512 and trimmed back to 5. Each arm feeds both
+overlap methods. The counters compare FP32 bits against the same full synthesis.
+The probe retains full tensors and provides no streaming memory measurement.
+The optional `--device cuda` uses a local GPU. The CPU counts in the report
+do not establish the source of the CUDA differences.
 
 ## Separate CPU diagnostic
 

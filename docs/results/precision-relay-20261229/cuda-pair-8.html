@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>五轨校准 #08 · 双卡实测与合成对照</title>
+<style>
+:root{--ink:#102f37;--bg:#f3f5f0;--teal:#006956;--warn:#ad441b;--muted:#52676c;--rule:#d7e2dd;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.72 system-ui,"Noto Sans CJK SC",sans-serif}
+main{width:min(1080px,92%);margin:auto;padding:28px 0 42px}
+header,footer,.head,.brand,.signal,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand,.signal{flex-wrap:nowrap;font:bold 18px var(--mono)}.signal{gap:3px}
+.signal i{width:4px;height:11px;border-radius:3px;background:var(--teal)}
+.signal i:nth-child(2){height:24px}.signal i:nth-child(3){height:17px}.signal i:nth-child(4){height:29px}
+.kicker,small{font:600 12px/1.6 var(--mono);letter-spacing:.055em;color:var(--muted)}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--warn)}:focus-visible{outline:3px solid #ac4c15;outline-offset:4px}
+section,article{background:#fff;border:1px solid var(--rule);margin-top:20px;padding:clamp(20px,3vw,36px);border-radius:16px}
+.hero{border:0;color:white;background:#10363c;padding:clamp(24px,4vw,46px)}
+.hero .kicker{color:#94e8cd}.badge{font-size:13px;letter-spacing:.04em;font-weight:700;color:#ffce94;border:1px solid #936d4b;padding:3px 12px;border-radius:25px}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+h1{text-wrap:balance;font-size:clamp(30px,4.25vw,50px);line-height:1.28;letter-spacing:-.035em;margin:20px 0 13px}
+h2{font-size:clamp(21px,2.5vw,28px);letter-spacing:-.025em;line-height:1.4}
+h3{font-size:17px}.hero p{max-width:780px;color:#d1e3e2;font-size:17px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:26px;padding-top:23px;border-top:1px solid #406166}
+dt{font-size:14px;color:#c6ddda}.stats dd{font:650 clamp(21px,3vw,34px)/1.4 var(--mono);color:#9aefd5;margin-top:4px}
+.k{color:var(--teal);font:700 14px var(--mono);display:inline-block;margin-right:12px}
+.head{margin-bottom:18px}p.note,.note{font-size:14px;color:var(--muted)}
+code,time,.money{font:600 .93em var(--mono);overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.row{border-bottom:1px solid var(--rule);padding:10px 0;gap:5px}
+.row dt{color:var(--muted)}.row dd{font:600 16px var(--mono)}
+.row.total{color:var(--teal);border-bottom:2px solid var(--teal)}.total dt{font-weight:700;color:inherit}
+.cost{margin:12px 0 18px}.note+.note{margin-top:12px}
+details{border-top:1px solid var(--rule);margin-top:18px;padding-top:14px}
+summary{color:var(--teal);font-weight:700;cursor:pointer}
+footer{font-size:14px;margin:24px 0 0}footer nav{display:flex;gap:14px;flex-wrap:wrap}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}
+.card{background:#f3f7f5;border-radius:10px;padding:20px}
+.card p{font-size:15px;margin-top:8px}
+.pass,.bad{display:inline-block;font-weight:700;font-size:14px}
+.pass{color:var(--teal)}.bad{color:var(--warn)}
+.marker{font-weight:700;color:var(--warn);background:#fff6e9;padding:15px 20px;border-left:4px solid #d57c36;margin-top:18px}
+ul{padding-left:20px}li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0 16px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--rule);text-align:right}
+th{font-size:13px;color:var(--muted);background:#f3f7f5}
+td{font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+.triplet{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin:18px 0 12px}
+.triplet span{background:#136d62;color:white;border-radius:5px;padding:10px;text-align:center;font:600 15px var(--mono)}
+.triplet span:nth-child(2){background:#275962}.triplet span:last-child{background:#ad481c}
+details>p{margin:10px 0}section>p+p{margin-top:12px}
+@media(max-width:800px){.cards,.grid{grid-template-columns:1fr}.grid{gap:0}.card{padding:14px}}
+@media(max-width:580px){main{padding-top:18px}h1{font-size:clamp(22px,7.1vw,30px)}h1 span{display:block}.hero p{font-size:15px}
+.stats{grid-template-columns:1fr;gap:10px;padding-top:18px}.stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stats dd{font-size:19px;margin:0}.row dd{font-size:14px}header{gap:9px}.brand{font-size:16px}
+th,td{padding:10px 3px;font-size:12px}th{font-size:11px}.triplet span{font-size:13px;padding:9px 4px}}
+@media print{body{background:white;font-size:11pt}main{width:100%;padding:0}section,article{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>SpleeterPT</div>
+<small>2026.12.29 &nbsp;·&nbsp; SGT / UTC+8</small></header>
+<article class="hero">
+<div class="head"><span class="kicker">FIVE-STEM &nbsp;/&nbsp; CUDA &nbsp;/&nbsp; RUN 08</span><span class="badge">保留集未开启</span></div>
+<h1>双卡实测完成，<span>五轨候选仍未达标</span></h1>
+<p>RTX 4090 和 Blackwell MIG 24 GB 已用同一份输入完成校准。候选方案消除了原始片段第 198–202 帧核心区的超差，但全套波形仍有超差，分块推理也未能逐位复现全长结果。</p>
+<dl class="stats">
+<div><dt>完成测量的设备</dt><dd>2 / 2</dd></div>
+<div><dt>每卡波形比较</dt><dd>450</dd></div>
+<div><dt>清理后账户实例</dt><dd>0 Pods</dd></div>
+</dl>
+</article>
+<section>
+<div class="head"><h2><span class="k">01</span>两项验收分别看</h2><small>main · b9a59fe</small></div>
+<p>候选在 FFT64 基础上提高全部五轨最后一个解码块和钢琴、鼓输出层的计算精度。每台设备都用 5 个输入、5 条音轨、3 种精度策略和 3 种推理路径，分别对照冻结及本机 TensorFlow 参考。</p>
+<div class="cards">
+<div class="card"><div class="row"><h3>参考容差</h3><span class="bad">未通过</span></div>
+<p>每个设备、路径和参考的组合，都要求全部 25 条波形通过。容差为 10⁻⁵ 加参考幅值的 10⁻⁴ 倍。局部窗口通过无法保证整条波形通过。</p></div>
+<div class="card"><div class="row"><h3>逐位一致</h3><span class="bad">未通过</span></div>
+<p>保留三帧后，接缝处的差异减少。接缝之外仍然存在差异，且完全一致的波形数没有增加。需要继续检查重叠相加之前的计算。</p></div>
+</div>
+<p class="note">两卡的本机 TF 参考在全部 25 条波形上逐位一致。冻结参考来自此前的独立运行，仍然单独计分。此轮比较三种精度策略，没有重新执行逐层 logits 替换。</p>
+</section>
+<section>
+<div class="head"><h2><span class="k">02</span>用同一份合成频谱隔离逆变换</h2><small>CPU · SYNTHETIC</small></div>
+<p>在 CPU 上生成固定随机频谱，复用生产代码的逆变换、加窗、裁剪和增益规则。选用与多窗口校准相同的长度，观察末块批量大小是否改变输出。</p>
+<div class="triplet" aria-label="三个分块分别为 512 帧、512 帧和 5 帧，示意图不按比例"><span>512 帧</span><span>512 帧</span><span>5 帧</span></div>
+<p class="note">共 1,029 帧。第三块可直接逆变换，也可先补至 512 帧，再丢弃补齐的帧。两种路径都只向合成阶段提交原有的 5 帧。</p>
+<table>
+<thead><tr><th>逆变换方式</th><th>逆变换差异</th><th>尾波形差异</th><th>三帧差异</th></tr></thead>
+<tbody>
+<tr><td>固定全长帧</td><td>0</td><td>13,496</td><td>0</td></tr>
+<tr><td>直接分块</td><td>0</td><td>13,496</td><td>0</td></tr>
+<tr><td>补齐末块</td><td>0</td><td>13,496</td><td>0</td></tr>
+</tbody>
+</table>
+<p class="note">每行分别比较 42,147,840 个逆变换标量和 10,487,130 个输出标量。尾波形差异全部落在接缝内。三帧方案在该 CPU 对照中逐位一致。两次独立进程的计数相同。</p>
+<details><summary>复现 CPU 对照</summary>
+<p>在仓库中安装锁定的 CPU 环境后运行下列命令。脚本仅使用测试长度与随机张量，不读取音频或模型，也不会创建云端实例。</p>
+<code>uv run --no-sync python scripts/probe_synthesis_batches.py</code>
+<p class="note">PyTorch 2.8.0+cpu · 2 线程 · 种子 20261229 · FP32 · 5 轨 × 双声道 · 窗长 4,096 · 步长 1,024。脚本保留整段张量，不用于测量流式峰值内存。</p>
+</details>
+</section>
+<div class="grid">
+<section><div class="head"><h2><span class="k">03</span>下一个可检验的问题</h2></div>
+<p>给 CUDA 逆变换完全相同的输入频谱，只改变分批方式。先比较每块加窗前的 FP32 位型，再固定合成帧，分别复测两种拼接方法。</p>
+<p>如果差异在逆变换前已经存在，就继续检查分析频谱、网络估计和掩码。若差异从逆变换开始，再单独验证末块补齐。</p>
+<p class="marker">本轮未在 GPU 上运行上述隔离对照。现有证据无法把残差归因于某个 CUDA 算子。</p>
+</section>
+<section><div class="head"><h2><span class="k">04</span>费用与清理</h2></div>
+<dl class="cost">
+<div class="row"><dt>RTX 4090</dt><dd>US$0.03161</dd></div>
+<div class="row"><dt>Blackwell MIG</dt><dd>US$0.03748</dd></div>
+<div class="row total"><dt>本次计算费估算</dt><dd>US$0.06909</dd></div>
+<div class="row"><dt>累计计算费估算</dt><dd>US$0.20415</dd></div>
+</dl>
+<p class="note">两台实例已分别删除。接收端确认中转密文已清除，全局卷保留。上述估算不含存储与传输，以账单为准。</p></section>
+</div>
+<footer><span class="kicker">GITHUB ACTIONS &nbsp;/&nbsp; 52428380728</span>
+<nav aria-label="运行证据">
+<a href="https://github.com/jasonjiang8866/spleeterpt/pull/96">启动检查</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52427963860">主分支 CI</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52428380728">双卡结果</a>
+<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52429186356">清理复核</a>
+</nav></footer>
+</main>
+</body>
+</html>
