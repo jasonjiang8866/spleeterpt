@@ -38,7 +38,15 @@ def select_gpu(api, profile, *, block6_4090=False):
 def launch(api):
     repo, repo_id = identity()
     profile = os.environ.get("SPT_BENCHMARK_PROFILE", "four-stem")
-    if profile not in ("four-stem", "vocal", "convergence", "bounded", "five-stem", "paired"):
+    if profile not in (
+        "four-stem",
+        "vocal",
+        "convergence",
+        "bounded",
+        "five-stem",
+        "paired",
+        "synthesis",
+    ):
         raise RuntimeError("Unknown benchmark profile; refusing compute")
     fft_policy = (
         "pad-long-tail"
@@ -90,6 +98,7 @@ def launch(api):
     if os.environ.get("SPT_CONFIRM_BENCHMARK") != "true":
         raise RuntimeError("Explicit paid benchmark dispatch required")
     paired = profile == "paired"
+    synthesis = profile == "synthesis"
     precision_flag = os.environ.get("SPT_PRECISION_PAIR", "false")
     precision_pair = precision_flag == "true"
     if precision_flag not in ("true", "false"):
@@ -105,6 +114,12 @@ def launch(api):
         or os.environ.get("SPT_FFT_BATCH_STUDY", "false") != "false"
     ):
         raise ValueError("Precision replay requires a first-attempt manual paired target")
+    if synthesis:
+        import synthesis_pair
+
+        if cli_acceptance or cli_profile != "default" or any(experiments):
+            raise ValueError("Do not mix synthesis with model studies")
+        target = synthesis_pair.target_from_env()
     if paired:
         if cli_acceptance or cli_profile != "default" or any(experiments):
             raise ValueError("Do not mix paired replay with other studies")
@@ -119,12 +134,20 @@ def launch(api):
         raise RuntimeError("A managed Pod already exists; refusing another paid launch")
     global_volume = ensure_global(api, create=False)
     gpu_id, rate_cap, regions = select_gpu(
-        api, profile, block6_4090=block6_4090 or (paired and target == "4090")
+        api, profile, block6_4090=block6_4090 or ((paired or synthesis) and target == "4090")
     )
     budget = check(api)
     budget["gpu_rate_cap_usd_per_hour"] = rate_cap
     image = resolve_image()
     output = Path("runpod-results")
+    experiment = run + "-" + attempt
+    if synthesis:
+        if image != synthesis_pair.IMAGE:
+            raise RuntimeError("Unexpected CUDA image digest")
+        output = synthesis_pair.folder(target)
+        budget["lease_seconds"] = synthesis_pair.LEASE
+        if target == "blackwell":
+            synthesis_pair.receipt("4090", sha, experiment, global_volume["id"])
     if paired:
         output = reference.parent / ("paired-" + target)
         if target == "blackwell" and os.environ.get("SPT_PAIR_BOTH") == "true":
@@ -138,17 +161,17 @@ def launch(api):
                 or (precision_pair and first.get("measurement_verified") is not True)
             ):
                 raise RuntimeError("First device not cleaned up or inputs changed")
-    experiment = run + "-" + attempt
     if relay:
         import precision_relay
         import precision_status
 
         relay_env, relay_meta = precision_relay.provision(target, reference, experiment)
-    output.mkdir(mode=0o700, exist_ok=not paired)
+    output.mkdir(mode=0o700, exist_ok=not (paired or synthesis))
     token = secrets.token_urlsafe(32)
     print("::add-mask::" + token, flush=True)
     started = time.time()
-    expiry = int(started) + LEASE_SECONDS
+    lease = synthesis_pair.LEASE if synthesis else LEASE_SECONDS
+    expiry = int(started) + lease
     name = f"spt-{repo_id}-{run}-{attempt}-{expiry}"
     meta = {
         "commit": sha,
@@ -209,7 +232,7 @@ def launch(api):
         "cmd": [
             "set -eu; "
             # RunPod adds a Pod-scoped key independently of the controller payload.
-            + ("unset RUNPOD_API_KEY; " if precision_pair else "")
+            + ("unset RUNPOD_API_KEY; " if precision_pair or synthesis else "")
             + "mkdir -p /workspace; cd /workspace; git clone https://github.com/"
             + repo
             + ".git source; cd source; git checkout --detach "
@@ -281,7 +304,8 @@ def launch(api):
             raise RuntimeError("Actual GPU identity/rate not approved; releasing immediately")
         meta["cost_per_hour"] = rate
         save()
-        print(f"Created {pod_id}: ${rate}/hour, {gpu_id}, 60-minute lease", flush=True)
+        label = "synthesis worker" if synthesis else pod_id
+        print(f"Created {label}: ${rate}/hour, {gpu_id}, {lease // 60}-minute lease", flush=True)
         url = f"https://{pod_id}-8888.proxy.runpod.net/result"
         last = None
         last_phase = None
@@ -350,6 +374,16 @@ def launch(api):
                 save()
                 print("Verified frozen PCM delivery", PIN, flush=True)
             if result.get("status") in {"passed", "failed"}:
+                if synthesis:
+                    if result["status"] != "passed":
+                        raise RuntimeError("Synthesis worker failed")
+                    synthesis_pair.validate(result["report"], meta, experiment)
+                    (output / "measurement.json").write_text(
+                        json.dumps(result["report"], allow_nan=False)
+                    )
+                    meta["measurement_verified"] = True
+                    save()
+                    return
                 if paired:
                     if not delivered:
                         raise RuntimeError("Worker stopped before reference delivery")
@@ -463,6 +497,12 @@ def launch(api):
                 "wall-clock at quoted rate; excludes persistent storage/request charges; not invoice"
             )
             save()
+            if synthesis and rate:
+                print(
+                    f"{target} compute estimate ${meta['compute_cost_upper_estimate_usd']:.5f}, "
+                    f"deletion confirmed {meta.get('cleanup_confirmed') is True}",
+                    flush=True,
+                )
 
 
 if __name__ == "__main__":

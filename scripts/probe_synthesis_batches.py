@@ -5,6 +5,7 @@ output in memory. It does not measure streaming memory or model accuracy.
 """
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -19,6 +20,24 @@ from spleeterpt.streaming import _fold, _synthesize
 
 CONFIG = ModelConfig.preset(5)
 SEED = 20261229
+
+
+def digest(tensor):
+    return hashlib.sha256(memoryview(tensor.contiguous().cpu().numpy()).cast("B")).hexdigest()
+
+
+def spectrum(count, portable):
+    """Use exactly representable integer multiples for the portable dual-GPU fixture."""
+    generator = torch.Generator().manual_seed(SEED)
+    shape = (len(CONFIG.instruments), 2, count, CONFIG.n_fft // 2 + 1)
+    if portable:
+        pair = torch.randint(-(2**23), 2**23, (*shape, 2), generator=generator, dtype=torch.int32)
+        spec = torch.view_as_complex(pair.float().mul_(2**-23))
+    else:
+        spec = torch.randn(shape, generator=generator, dtype=torch.complex64)
+    spec.imag[..., 0] = 0
+    spec.imag[..., -1] = 0
+    return spec
 
 
 def changes(a, b, intervals=()):
@@ -55,24 +74,24 @@ def synthesize(windowed, samples, mode):
 
 
 @torch.inference_mode()
-def run(samples, device):
+def run(samples, device, *, portable=False):
     if samples <= 0:
         raise ValueError("Require positive length")
     width, hop, size = CONFIG.n_fft, CONFIG.hop_length, CONFIG.segment_frames
     count = math.ceil((samples + width) / hop)
     # Generate once on CPU, with real DC and Nyquist, then move to the test device.
-    spec = torch.randn(
-        (len(CONFIG.instruments), 2, count, width // 2 + 1),
-        generator=torch.Generator().manual_seed(SEED),
-        dtype=torch.complex64,
-    )
-    spec.imag[..., 0] = 0
-    spec.imag[..., -1] = 0
+    spec = spectrum(count, portable)
+    input_sha256 = digest(spec)
     spec = spec.to(device)
     full = torch.fft.irfft(spec, n=width)
     window = torch.hann_window(width, dtype=full.dtype, device=device)
-    reference = _fold((full * window).flatten(0, 1).transpose(1, 2), hop)
-    reference = reference[:, width : width + samples] * (2.0 / 3.0)
+
+    def fold_all(windowed):
+        audio = _fold(windowed.flatten(0, 1).transpose(1, 2), hop)
+        return audio[:, width : width + samples] * (2.0 / 3.0)
+
+    full_windowed = full * window
+    reference = fold_all(full_windowed)
     # Ensure the full control itself reproduces the production synthesis.
     if changes(reference, istft(spec, CONFIG, samples).flatten(0, 1))["elsewhere"]:
         raise ValueError("Full synthesis did not reproduce")
@@ -84,17 +103,32 @@ def run(samples, device):
             changes(a, b)["elsewhere"]
             for a, b in zip(full.split(size, dim=-2), frames.split(size, dim=-2), strict=True)
         ]
-        windowed = frames * window
+        windowed = full_windowed if label == "fixed" else frames * window
+        own = reference if label == "fixed" else fold_all(windowed)
         results[label] = {
             "inverse_changes": sum(before),
             "inverse_by_block": before,
-            **{
-                mode: changes(reference, synthesize(windowed, samples, mode), intervals)
-                for mode in ("tail", "frames")
-            },
+            "windowed_by_block": [
+                changes(a, b)["elsewhere"]
+                for a, b in zip(
+                    full_windowed.split(size, dim=-2), windowed.split(size, dim=-2), strict=True
+                )
+            ],
+            "refold": changes(reference, own, intervals),
         }
+        for mode in ("tail", "frames"):
+            output = synthesize(windowed, samples, mode)
+            results[label][mode] = changes(reference, output, intervals)
+            results[label][mode + "_vs_refold"] = changes(own, output, intervals)
         del windowed, frames
+    if digest(spec) != input_sha256:
+        raise ValueError("Spectrum changed during synthesis")
     return {
+        "fixture": "uniform-q23" if portable else "gaussian",
+        "input_sha256": input_sha256,
+        "inverse_sha256": digest(full),
+        "window_sha256": digest(window),
+        "output_sha256": digest(reference),
         "torch": str(torch.__version__),
         "threads": torch.get_num_threads(),
         "device": str(device),
@@ -111,8 +145,9 @@ def run(samples, device):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--portable", action="store_true", help="Use the cross-host Q23 fixture")
     args = parser.parse_args()
     torch.set_num_threads(2)
     manifest = json.loads(Path(__file__).with_name("five_stem_reference.json").read_text())
     length = manifest["cases"]["music_multiwindow"]["samples"]
-    print(json.dumps(run(length, args.device), indent=2, allow_nan=False))
+    print(json.dumps(run(length, args.device, portable=args.portable), indent=2, allow_nan=False))

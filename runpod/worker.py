@@ -506,7 +506,7 @@ def run():
                     ["python", "-m", "uv", "pip", "check", "--python", python],
                     [python, "runpod/convergence.py", "--output", str(report)],
                 ]
-            elif profile in {"bounded", "five-stem", "paired"}:
+            elif profile in {"bounded", "five-stem", "paired", "synthesis"}:
                 commands = commands[1:3] + [
                     [
                         "python",
@@ -527,7 +527,9 @@ def run():
                     ["python", "-m", "uv", "pip", "check", "--python", python],
                     [python, "runpod/bounded.py", "--output", str(report)],
                 ]
-                if profile == "paired":
+                if profile == "synthesis":
+                    commands[-1][1] = "runpod/synthesis_pair.py"
+                elif profile == "paired":
                     commands[2][commands[2].index(".")] = ".[verify]"
                     if relay_role():
                         commands[2].append("pyrage==1.3.0")
@@ -608,7 +610,7 @@ def run():
         result["precision_boot"] = boot
         if result["status"] == "failed" and boot in BOOT[:-1]:
             result["precision_signal"] = classify(log)
-    if env.get("SPT_BENCHMARK_PROFILE") != "paired":
+    if env.get("SPT_BENCHMARK_PROFILE") not in {"paired", "synthesis"}:
         result["log_tail"] = log.read_text(errors="replace")[-100_000:] if log.exists() else ""
     RESULT = result
 

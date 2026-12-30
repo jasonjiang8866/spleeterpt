@@ -45,6 +45,7 @@ class WorkerDependencyTests(unittest.TestCase):
             ("benchmark", "bounded"),
             ("benchmark", "five-stem"),
             ("benchmark", "paired"),
+            ("benchmark", "synthesis"),
         ]:
             with self.subTest(task=task, profile=profile):
                 commands = self.commands(task, profile)
