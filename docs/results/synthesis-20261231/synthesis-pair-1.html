@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>SpleeterPT · CUDA 固定频谱实验 #01</title>
+<style>
+:root{--ink:#102f37;--bg:#f3f5f0;--teal:#006956;--warn:#ad441b;--muted:#52676c;--rule:#d7e2dd;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.72 system-ui,"Noto Sans CJK SC",sans-serif}
+main{width:min(1080px,92%);margin:auto;padding:28px 0 42px}
+header,footer,.head,.brand,.signal,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand,.signal{flex-wrap:nowrap;font:bold 18px var(--mono)}.signal{gap:3px}
+.signal i{width:4px;height:11px;border-radius:3px;background:var(--teal)}
+.signal i:nth-child(2){height:24px}.signal i:nth-child(3){height:17px}.signal i:nth-child(4){height:29px}
+.kicker,small{font:600 12px/1.6 var(--mono);letter-spacing:.055em;color:var(--muted)}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--warn)}:focus-visible{outline:3px solid #ac4c15;outline-offset:4px}
+section,article{background:#fff;border:1px solid var(--rule);margin-top:20px;padding:clamp(20px,3vw,36px);border-radius:16px}
+.hero{border:0;color:white;background:#10363c;padding:clamp(24px,4vw,46px)}
+.hero .kicker{color:#94e8cd}.badge{font-size:13px;letter-spacing:.04em;font-weight:700;color:#ffce94;border:1px solid #936d4b;padding:3px 12px;border-radius:25px}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+h1{text-wrap:balance;font-size:clamp(30px,4.25vw,50px);line-height:1.28;letter-spacing:-.035em;margin:20px 0 13px}
+h2{font-size:clamp(21px,2.5vw,28px);letter-spacing:-.025em;line-height:1.4}
+h3{font-size:17px}.hero p{max-width:780px;color:#d1e3e2;font-size:17px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:26px;padding-top:23px;border-top:1px solid #406166}
+dt{font-size:14px;color:#c6ddda}.stats dd{font:650 clamp(21px,3vw,34px)/1.4 var(--mono);color:#9aefd5;margin-top:4px}
+.k{color:var(--teal);font:700 14px var(--mono);display:inline-block;margin-right:12px}
+.head{margin-bottom:18px}p.note,.note{font-size:14px;color:var(--muted)}
+code,time,.money{font:600 .93em var(--mono);overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.row{border-bottom:1px solid var(--rule);padding:10px 0;gap:5px}
+.row dt{color:var(--muted)}.row dd{font:600 16px var(--mono)}
+.row.total{color:var(--teal);border-bottom:2px solid var(--teal)}.total dt{font-weight:700;color:inherit}
+.cost{margin:12px 0 18px}.note+.note{margin-top:12px}
+details{border-top:1px solid var(--rule);margin-top:18px;padding-top:14px}
+summary{color:var(--teal);font-weight:700;cursor:pointer}
+footer{font-size:14px;margin:24px 0 0}footer nav{display:flex;gap:14px;flex-wrap:wrap}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}
+.card{background:#f3f7f5;border-radius:10px;padding:20px}
+.card p{font-size:15px;margin-top:8px}
+.pass,.bad{display:inline-block;font-weight:700;font-size:14px}
+.pass{color:var(--teal)}.bad{color:var(--warn)}
+.marker{font-weight:700;color:var(--warn);background:#fff6e9;padding:15px 20px;border-left:4px solid #d57c36;margin-top:18px}
+ul{padding-left:20px}li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0 16px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--rule);text-align:right}
+th{font-size:13px;color:var(--muted);background:#f3f7f5}
+td{font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+.triplet{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin:18px 0 12px}
+.triplet span{background:#136d62;color:white;border-radius:5px;padding:10px;text-align:center;font:600 15px var(--mono)}
+.triplet span:nth-child(2){background:#275962}.triplet span:last-child{background:#ad481c}
+details>p{margin:10px 0}section>p+p{margin-top:12px}
+@media(max-width:800px){.cards,.grid{grid-template-columns:1fr}.grid{gap:0}.card{padding:14px}}
+@media(max-width:580px){main{padding-top:18px}h1{font-size:clamp(22px,7.1vw,30px)}h1 span{display:block}.hero p{font-size:15px}
+.stats{grid-template-columns:1fr;gap:10px;padding-top:18px}.stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stats dd{font-size:19px;margin:0}.row dd{font-size:14px}header{gap:9px}.brand{font-size:16px}
+th,td{padding:10px 3px;font-size:12px}th{font-size:11px}.triplet span{font-size:13px;padding:9px 4px}}
+@media print{body{background:white;font-size:11pt}main{width:100%;padding:0}section,article{break-inside:avoid}*{print-color-adjust:exact}}
+
+.badge.good{border-color:#70b59e;color:#a2f4d7}.hero h1{max-width:980px}section .kicker{color:var(--teal)}
+.gpurow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 14px}
+.gpurow>div{border:1px solid #d4e3df;border-radius:12px;padding:18px 22px}
+.gpurow p{color:var(--muted);font-size:14px}.num{font:650 16px var(--mono)}.zero{color:var(--teal);font-weight:700}
+.trace{padding:14px 16px;border-radius:10px;background:#f4f8f7;font-size:14px;margin:10px 0}.trace code{font-size:13px}
+.panel{font-variant-numeric:tabular-nums}tr.start td{border-top:2px solid var(--teal)}
+table.compact th,table.compact td{padding-top:9px;padding-bottom:9px}.pairs{font-size:14px}
+.ink{font-weight:730;color:var(--teal)}summary{font-size:15px}
+@media(max-width:660px){.gpurow{grid-template-columns:1fr}.triplet{grid-template-columns:1fr 1fr auto}.gpurow>div{padding:13px}
+.compact th,.compact td,.pairs th,.pairs td{padding:9px 2px;font-size:11px}.compact td:first-child{max-width:60px}.num{font-size:12px}.hero{padding:22px}.trace{padding:12px}
+tr.start td{border-top:1px solid var(--teal)}.hero .badge{font-size:12px}}
+
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.choice{border-radius:12px;padding:18px 22px;background:#f3f6f4;border:1px solid #e0e7e2}
+.choice h3{font-size:15px;color:#31515a}.choice strong{font:680 clamp(26px,4vw,38px)/1.45 var(--mono);letter-spacing:-.035em;display:block}
+.choice p{font-size:14px;line-height:1.55;color:var(--muted)}.choice.win{background:#d2f3e7;border-color:#77c9ac}
+.choice.win h3,.choice.win strong,.choice.win p{color:#005040}
+.track{height:7px;margin:12px 0 0;background:#e0e8e6;border-radius:5px;overflow:hidden}.track span{display:block;height:100%;background:#a84e2e;border-radius:5px}
+.win .track{background:#8ed4b8}.mini{font-size:13px;color:#607579}
+@media(max-width:540px){.matrix{gap:8px}.choice{padding:13px 10px}.choice p,.choice h3{font-size:12px}.choice strong{font-size:24px}
+.choice p{min-height:2.8em}.compact{table-layout:fixed}.compact th:first-child,.compact td:first-child{width:15%}.compact th:nth-child(2),.compact td:nth-child(2){width:19%}
+.compact th,.compact td{overflow-wrap:anywhere;line-height:1.6;vertical-align:middle}.pairs td{font-size:11px}.k{margin-right:7px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>SpleeterPT</div>
+<small>2026.12.31 &nbsp;·&nbsp; SGT / UTC+8</small></header>
+<article class="hero"><div class="head"><span class="kicker">SPLEETERPT &nbsp; / &nbsp; 05 STEM &nbsp; • &nbsp; CUDA 01</span><span class="badge good">已完成 · 2 张真卡</span></div>
+<h1>补齐尾批，保留原帧<br>两卡均与整段逐位一致</h1>
+<p>固定同一份五轨频谱后，RTX 5090 和 RTX PRO 6000 Blackwell MIG 24 GB 都复现了两类差异。分别处理最后 5 帧的逆变换和分块接缝后，两张卡各自的 10,487,130 个输出标量全部匹配。</p>
+<dl class="stats"><div><dt>原始处理的差异数 / 卡</dt><dd>36,785</dd></div><div><dt>组合处理的差异数 / 卡</dt><dd>0</dd></div><div><dt>双卡计算费估算</dt><dd>US$0.08240</dd></div></dl></article><section><div class="head"><h2><span class="k">01</span>只改变两个处理步骤</h2><small>2 × 2 · 每张卡的差异数</small></div>
+<p>只补齐尾批，仍有 13,573 个接缝差异。只保留原帧，仍有 29,599 个差异。两步都做，才能在这份频谱上把所有差异消除。</p>
+<div class="matrix"><div class="choice"><h3>原始尾批 ＋ 尾部求和</h3><strong>36,785</strong><p>两种处理都维持原样</p>
+<div class="track" aria-hidden="true"><span style="width:100.0000%"></span></div></div><div class="choice"><h3>原始尾批 ＋ 保留原帧</h3><strong>29,599</strong><p>仍保留逆变换差异</p>
+<div class="track" aria-hidden="true"><span style="width:80.4649%"></span></div></div><div class="choice"><h3>补齐尾批 ＋ 尾部求和</h3><strong>13,573</strong><p>只剩接缝内的差异</p>
+<div class="track" aria-hidden="true"><span style="width:36.8982%"></span></div></div><div class="choice win"><h3>补齐尾批 ＋ 保留原帧</h3><strong>0</strong><p>整段输出逐位一致</p>
+<div class="track" aria-hidden="true"><span style="width:0.0000%"></span></div></div></div>
+<p class="note">比较的是各设备上分块结果与整段结果的 FP32 位模式，包含带符号的零。条长按原始处理的差异数量归一化。两项处理可能影响相同的输出位置，不能把单独处理后剩下的差异数相加。</p>
+<p class="marker">实验使用固定的合成频谱，没有运行五轨模型或读取真实音频。五轨模型的发布门槛保持不变。</p></section><section><div class="head"><h2><span class="k">02</span>逆变换差异只出现在最后 5 帧</h2><small>IRFFT · 1,029 帧</small></div>
+<p>前两块各 512 帧都能与整段逆变换逐位对齐。单独处理末块 5 帧时，两张卡都出现 <strong>174,251</strong> 个差异，加窗后剩 171,285 个。补齐尾批后两项都归零。</p><div class="triplet" aria-label="两块各五百一十二帧，末块五帧。末块标记已放大。"><span>512 帧</span><span>512 帧</span><span>5 帧</span></div>
+<p class="note">五轨 × 双声道，Hann 窗长 4,096，步长 1,024。末块标记已放大。每个单元格按顺序列出 3 个分块的差异数，每组共比较 42,147,840 个 FP32 标量。</p>
+<table class="compact"><thead><tr><th>设备</th><th>逆变换</th><th>加窗前</th><th>加窗后</th></tr></thead><tbody><tr class="start"><td>5090</td><td>固定帧</td><td><span class="zero">0</span> · <span class="zero">0</span> · <span class="zero">0</span></td><td><span class="zero">0</span> · <span class="zero">0</span> · <span class="zero">0</span></td></tr><tr><td>5090</td><td>原始 5 帧</td><td><span class="zero">0</span> · <span class="zero">0</span> · 174,251</td><td><span class="zero">0</span> · <span class="zero">0</span> · 171,285</td></tr><tr><td>5090</td><td>补至 512</td><td><span class="zero">0</span> · <span class="zero">0</span> · <span class="zero">0</span></td><td><span class="zero">0</span> · <span class="zero">0</span> · <span class="zero">0</span></td></tr><tr class="start"><td>MIG</td><td>固定帧</td><td><span class="zero">0</span> · <span class="zero">0</span> · <span class="zero">0</span></td><td><span class="zero">0</span> · <span class="zero">0</span> · <span class="zero">0</span></td></tr><tr><td>MIG</td><td>原始 5 帧</td><td><span class="zero">0</span> · <span class="zero">0</span> · 174,251</td><td><span class="zero">0</span> · <span class="zero">0</span> · 171,285</td></tr><tr><td>MIG</td><td>补至 512</td><td><span class="zero">0</span> · <span class="zero">0</span> · <span class="zero">0</span></td><td><span class="zero">0</span> · <span class="zero">0</span> · <span class="zero">0</span></td></tr></tbody></table>
+<p class="note">固定帧复用一次整段逆变换，作为零差异对照。另两组先各自变换前两块。末块分别仅处理实际的 5 帧，或补零到 512 帧、逆变换后截回 5 帧。补齐的帧不进入重叠相加。</p>
+<details><summary>CPU 对照为什么保留两份？</summary>
+<p>本地与 GitHub CPU 使用了相同的输入字节和窗函数，两者的整段逆变换及输出指纹不同。各自在三种分块方式下，逆变换都没有引入差异。先对尾部求和时，本地有 13,606 处差异，GitHub 有 13,669 处，全部位于接缝。保留原帧后两者各自归零。</p>
+<p class="note">因此，验收固定输入，分别以每台设备的整段合成为参考。此次未定位两个 CPU 环境产生不同指纹的底层原因。</p></details></section><section><div class="head"><h2><span class="k">03</span>拼接误差和逆变换误差可以分开</h2><small>OVERLAP-ADD · 每台设备</small></div>
+<p>每个数对都按「接缝内 / 接缝外」排列，统计与同一台设备整段合成相比，多少个 FP32 标量的位模式不同。每次共比较 10,487,130 个输出，其中 61,440 个在接缝内。</p>
+<table class="compact pairs"><thead><tr><th>设备</th><th>逆变换</th><th>整段重叠相加</th><th>尾部求和</th><th>保留原帧</th></tr></thead><tbody><tr class="start"><td>5090</td><td>固定帧</td><td><span class="zero">0</span> / <span class="zero">0</span></td><td>13,573 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr><tr><td>5090</td><td>原始 5 帧</td><td>19,847 / 9,752</td><td>27,033 / 9,752</td><td>19,847 / 9,752</td></tr><tr><td>5090</td><td>补至 512</td><td><span class="zero">0</span> / <span class="zero">0</span></td><td>13,573 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr><tr class="start"><td>MIG</td><td>固定帧</td><td><span class="zero">0</span> / <span class="zero">0</span></td><td>13,573 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr><tr><td>MIG</td><td>原始 5 帧</td><td>19,847 / 9,752</td><td>27,033 / 9,752</td><td>19,847 / 9,752</td></tr><tr><td>MIG</td><td>补至 512</td><td><span class="zero">0</span> / <span class="zero">0</span></td><td>13,573 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr></tbody></table>
+<p class="note">「尾部求和」先把上一块末尾求和，再与下一块相加。「保留原帧」保留末尾 3 帧，在接缝处与新帧一起重建。数值大小是差异个数，不能表示听感或误差幅度。</p>
+<details><summary>只看拼接本身引入的差异</summary>
+<p class="note">改用每组自己的加窗帧做整段重叠相加，再逐位比较两种拼接。这样可以排除从逆变换继承的差异。</p>
+<table class="compact"><thead><tr><th>设备</th><th>逆变换</th><th>尾部求和</th><th>保留原帧</th></tr></thead><tbody><tr class="start"><td>5090</td><td>固定帧</td><td>13,573 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr><tr><td>5090</td><td>原始 5 帧</td><td>13,577 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr><tr><td>5090</td><td>补至 512</td><td>13,573 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr><tr class="start"><td>MIG</td><td>固定帧</td><td>13,573 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr><tr><td>MIG</td><td>原始 5 帧</td><td>13,577 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr><tr><td>MIG</td><td>补至 512</td><td>13,573 / <span class="zero">0</span></td><td><span class="zero">0</span> / <span class="zero">0</span></td></tr></tbody></table></details>
+<p class="marker">只比较拼接方式时，保留原帧在两卡的全部三组实验中都能逐位复现本组的整段重建结果。原始尾批仍有 9,752 个接缝外差异，这些差异在拼接前已出现。</p></section><section><div class="head"><h2><span class="k">04</span>设备、费用与复核</h2><small>PyTorch 2.8.0+cu128</small></div>
+<div class="gpurow"><div><h3>RTX 5090</h3><p>SM 12.0 · 31.36 GiB · 驱动 595.112.13</p>
+<p>时价 US$1.39 · 173.32 秒</p><p>计算费估算 <strong class="ink">US$0.06692</strong> · 已删除</p></div><div><h3>Blackwell MIG</h3><p>SM 12.0 · 23.62 GiB · 驱动 595.112.13</p>
+<p>时价 US$0.69 · 80.76 秒</p><p>计算费估算 <strong class="ink">US$0.01548</strong> · 已删除</p></div></div>
+<p>在<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52837781269">本轮首次配齐的库存快照</a>中，4090 还有 3 个区域。创建前复查时已明确缺货，工作流选用了授权的 5090。首卡测量和删除确认完成后才启动 MIG。<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52839027037">05:01:01 的独立复查</a> 确认账户有 0 个 Pod。</p>
+<p>两张卡按控制器计时合计约 <strong>US$0.08240</strong>。计时覆盖启动、环境准备、测量与释放。存储、传输和请求费用需另按账单核算。</p>
+<details><summary>查看固定输入、产物与哈希核验</summary><p>同一输入在两卡上的逆变换指纹相同，窗函数指纹相同，整段输出指纹相同。总数相同不足以证明变化位置相同。</p>
+<div class="trace">实验提交<br><code>fa8e8803667aee9af10867840eaee8c40941073e</code><br>频谱 SHA-256 · Q23 · 种子 20261229<br><code>41973e0b2f8a0964f6bd96577a645a0318ffc8f96886991cdda4bf846f358574</code><br>脚本 SHA-256<br><code>85a1831c31eb9fc568e45d7eb4a4390e7dbd8ce35e376750989522dbd69d5ce4</code><br>镜像<br><code>runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853</code><br>GitHub 归档 18277965079 · 2,043 字节 · SHA-256<br><code>d02d28a54ee91c2fa858647ffd1ecb37d17ce9ed895ea57e160e6480ef343e3d</code></div>
+<p class="note">输入指纹在本地 CPU、GitHub CPU、两台 GPU 上均一致。验收复核了设备型号、算力、可见显存、Torch 构建、输入形状、分块计数、计时上限、费用和清理回执。</p></details></section><section><div class="head"><h2><span class="k">05</span>下一步要在真实推理中验证什么？</h2><small>尚未验证 · 不改变默认值</small></div>
+<p><a href="https://github.com/jasonjiang8866/spleeterpt/blob/fa8e8803667aee9af10867840eaee8c40941073e/src/spleeterpt/streaming.py">当前分块推理</a>会在分析端补齐短尾批。合成端则只对有效帧做逆变换。因此，下一步可以在已计算好掩码和估计频谱之后补零，再在加窗前截回原帧数，避免改变模型上下文。</p>
+<ol><li>在同一份真实输入和冻结参考上，交叉比较是否补齐逆变换尾批、是否保留 3 帧。记录每条音轨接缝内外的差异，并测量峰值显存和耗时。</li>
+<li>分开检验分块与整段是否逐位一致，以及对 TensorFlow 参考是否在容差内。保留五轨和第 198–202 帧的独立观察。</li></ol>
+<p class="note">此前<a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52428380728">第 8 次真实音频校准</a>仍有接缝外残差。合成实验不足以证明它们全部来自同一机制。本轮两卡计算能力均为 12.0，未取得 RTX 4090 对照。</p></section><footer><span class="kicker">SPLEETERPT &nbsp; / &nbsp; CUDA • 52837993386</span>
+<nav><a href="https://github.com/jasonjiang8866/spleeterpt/pull/98">固定频谱</a><a href="https://github.com/jasonjiang8866/spleeterpt/pull/99">选卡规则</a><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52836139065">主分支 CI</a><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52837993386">双卡实验</a><a href="https://github.com/jasonjiang8866/spleeterpt/actions/runs/52839027037">清理复核</a><a href="https://github.com/jasonjiang8866/spleeterpt/blob/fa8e8803667aee9af10867840eaee8c40941073e/scripts/probe_synthesis_batches.py">实验代码</a></nav></footer></main></body></html>
