@@ -40,7 +40,7 @@ from spleeterpt.cli import _cuda_precision
 from spleeterpt.streaming import separate_file
 
 sys.path.insert(0, str(ROOT / "runpod"))
-from gpu_profile import ADA, MIG24, GPUProfileMismatch, validate_runtime
+from gpu_profile import ADA, MIG24, RTX5090, GPUProfileMismatch, validate_runtime
 
 
 def measure(base, prediction, reference):
@@ -113,7 +113,7 @@ def score_case(probes, wave, frozen, local):
     return results
 
 
-def hardware(device, expected, *, progress=lambda stage: None):
+def hardware(device, expected, *, progress=lambda stage: None, synthesis=False):
     """Emit only fixed check names. Standalone studies do not write relay state."""
     if device == "cpu":
         if expected:
@@ -131,7 +131,12 @@ def hardware(device, expected, *, progress=lambda stage: None):
         raise RuntimeError("Require real CUDA")
 
     progress("cuda-target")
-    gpu = {"4090": ADA, "blackwell": MIG24}[expected]
+    targets = {"4090": ADA, "blackwell": MIG24}
+    if synthesis:
+        targets["5090"] = RTX5090
+    if expected not in targets:
+        raise ValueError("Unexpected CUDA target")
+    gpu = targets[expected]
     runtime = {"requested_gpu": gpu}
     progress("cuda-count")
     runtime["device_count"] = torch.cuda.device_count()
@@ -146,7 +151,7 @@ def hardware(device, expected, *, progress=lambda stage: None):
     progress("cuda-memory")
     runtime["total_memory_bytes"] = torch.cuda.get_device_properties().total_memory
     try:
-        validate_runtime(runtime, gpu)
+        validate_runtime(runtime, gpu, synthesis=synthesis)
     except GPUProfileMismatch as error:
         progress(f"cuda-{error.field}-mismatch")
         raise

@@ -198,3 +198,25 @@ def test_join_counts_are_bitwise_half_open_and_trimmed(runner):
     other[0, 1] = torch.inf
     with pytest.raises(ValueError, match="finite"):
         runner.differences(full, other)
+
+
+def test_5090_is_scoped_to_synthetic_spectra(runner, gpu):
+    gpu.cuda.get_device_name.return_value = runner.RTX5090
+    gpu.cuda.get_device_capability.return_value = (12, 0)
+    gpu.cuda.get_device_properties.return_value.total_memory = 32 << 30
+    with pytest.raises(ValueError):
+        runner.hardware("cuda", "5090")
+    actual, _ = runner.hardware("cuda", "5090", synthesis=True)
+    assert actual["name"] == runner.RTX5090
+    for prop, value in [
+        ("get_device_capability.return_value", (8, 9)),
+        ("get_device_name.return_value", runner.MIG24),
+        ("get_device_properties.return_value.total_memory", 24 << 30),
+    ]:
+        original = gpu.cuda.get_device_properties.return_value.total_memory
+        gpu.cuda.configure_mock(**{prop: value})
+        with pytest.raises(ValueError):
+            runner.hardware("cuda", "5090", synthesis=True)
+        gpu.cuda.get_device_name.return_value = runner.RTX5090
+        gpu.cuda.get_device_capability.return_value = (12, 0)
+        gpu.cuda.get_device_properties.return_value.total_memory = original

@@ -2,6 +2,7 @@
 
 ADA = "NVIDIA GeForce RTX 4090"
 ADA_BLOCK6_RATE_CAP = 0.90
+RTX5090 = "NVIDIA GeForce RTX 5090"
 BLACKWELL = "NVIDIA RTX PRO 6000 Blackwell Server Edition"
 MIG24 = BLACKWELL + " MIG 1g.24gb"
 
@@ -18,24 +19,25 @@ class GPUProfileMismatch(ValueError):
         super().__init__(f"Unexpected GPU {field}")
 
 
-def validate_runtime(runtime, expected):
-    if expected not in {ADA, MIG24}:
+def validate_runtime(runtime, expected, *, synthesis=False):
+    if expected not in {ADA, MIG24} and not (synthesis and expected == RTX5090):
         raise ValueError("Unapproved GPU profile")
     if runtime.get("requested_gpu") != expected:
         raise GPUProfileMismatch("target")
     if runtime.get("device_count") != 1:
         raise GPUProfileMismatch("count")
-    names = {BLACKWELL, MIG24} if expected == MIG24 else {ADA}
-    capability = [12, 0] if expected == MIG24 else [8, 9]
+    names = {BLACKWELL, MIG24} if expected == MIG24 else {expected}
+    capability = [8, 9] if expected == ADA else [12, 0]
     if runtime.get("name") not in names:
         raise GPUProfileMismatch("name")
     if runtime.get("capability") != capability:
         raise GPUProfileMismatch("capability")
     memory = runtime.get("total_memory_bytes", 0)
+    low, high = (30, 33) if expected == RTX5090 else (22, 25)
     if (
         isinstance(memory, bool)
         or not isinstance(memory, int)
-        or not 22 * 1024**3 <= memory <= 25 * 1024**3
+        or not low * 1024**3 <= memory <= high * 1024**3
     ):
         raise GPUProfileMismatch("memory")
 

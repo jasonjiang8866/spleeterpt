@@ -133,9 +133,15 @@ def launch(api):
     if any(owned(p, repo, repo_id) for p in api.pods()):
         raise RuntimeError("A managed Pod already exists; refusing another paid launch")
     global_volume = ensure_global(api, create=False)
-    gpu_id, rate_cap, regions = select_gpu(
-        api, profile, block6_4090=block6_4090 or ((paired or synthesis) and target == "4090")
-    )
+    if synthesis and target == "4090":
+        if any(synthesis_pair.folder(k).exists() for k in synthesis_pair.GPUS):
+            raise RuntimeError("Synthesis attempt already started")
+        target, regions = synthesis_pair.choose_first(api, mig_regions)
+        gpu_id, rate_cap = synthesis_pair.GPUS[target], synthesis_pair.CAPS[target]
+    else:
+        gpu_id, rate_cap, regions = select_gpu(
+            api, profile, block6_4090=block6_4090 or (paired and target == "4090")
+        )
     budget = check(api)
     budget["gpu_rate_cap_usd_per_hour"] = rate_cap
     image = resolve_image()
@@ -145,9 +151,11 @@ def launch(api):
         if image != synthesis_pair.IMAGE:
             raise RuntimeError("Unexpected CUDA image digest")
         output = synthesis_pair.folder(target)
-        budget["lease_seconds"] = synthesis_pair.LEASE
+        budget["lease_seconds"] = synthesis_pair.LEASES[target]
         if target == "blackwell":
-            synthesis_pair.receipt("4090", sha, experiment, global_volume["id"])
+            synthesis_pair.receipt(
+                synthesis_pair.first_target(), sha, experiment, global_volume["id"]
+            )
     if paired:
         output = reference.parent / ("paired-" + target)
         if target == "blackwell" and os.environ.get("SPT_PAIR_BOTH") == "true":
@@ -170,7 +178,7 @@ def launch(api):
     token = secrets.token_urlsafe(32)
     print("::add-mask::" + token, flush=True)
     started = time.time()
-    lease = synthesis_pair.LEASE if synthesis else LEASE_SECONDS
+    lease = synthesis_pair.LEASES[target] if synthesis else LEASE_SECONDS
     expiry = int(started) + lease
     name = f"spt-{repo_id}-{run}-{attempt}-{expiry}"
     meta = {

@@ -109,6 +109,13 @@ def preflight():
         raise RuntimeError("Managed compute already present")
     ensure_global(reader, create=False)
     targets = os.environ["SPT_TARGETS"]
+    if os.environ.get("SPT_BENCHMARK_PROFILE") == "synthesis":
+        from synthesis_pair import choose_first
+
+        if targets != "pair":
+            raise ValueError("Synthesis requires both devices")
+        choose_first(reader, mig_regions)
+        targets = "blackwell"
     for target in GPUS if targets == "pair" else [targets]:
         cap = ADA_BLOCK6_RATE_CAP if target == "4090" else RATE_CAP
         mig_regions(reader, GPUS[target], rate_cap=cap)

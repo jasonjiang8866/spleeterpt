@@ -11,15 +11,16 @@ import sys
 from pathlib import Path
 
 from benchmark_budget import RATE_CAP
-from gpu_profile import ADA, ADA_BLOCK6_RATE_CAP, MIG24, validate_runtime
+from global_storage import NoGpuCapacity
+from gpu_profile import ADA, ADA_BLOCK6_RATE_CAP, MIG24, RTX5090, validate_runtime
 from paired_pcm import ROOT
 from precision_transfer import VALIDATION_SNAPSHOT_SHA256
 
 STUDY = "five-stem-synthesis-pair-v1"
 IMAGE = "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853"
-GPUS = {"4090": ADA, "blackwell": MIG24}
-CAPS = {"4090": ADA_BLOCK6_RATE_CAP, "blackwell": RATE_CAP}
-LEASE = 1200
+GPUS = {"4090": ADA, "5090": RTX5090, "blackwell": MIG24}
+CAPS = {"4090": ADA_BLOCK6_RATE_CAP, "5090": 1.39, "blackwell": RATE_CAP}
+LEASES = {"4090": 1200, "5090": 720, "blackwell": 1200}
 PROBE = ROOT / "scripts/probe_synthesis_batches.py"
 FIXTURE = {
     "fixture": "uniform-q23",
@@ -40,10 +41,37 @@ def require(condition):
         raise ValueError("Fixed-spectrum evidence or launch guard failed")
 
 
+def fallback_enabled():
+    flag = os.environ.get("SPT_SYNTHESIS_ALLOW_5090", "false")
+    require(flag in {"true", "false"})
+    return flag == "true"
+
+
+def choose_first(api, quote):
+    """Resolve before creation only. Price, transport and malformed quotes must fail closed."""
+    allow = fallback_enabled()
+    try:
+        return "4090", quote(api, ADA, rate_cap=CAPS["4090"])
+    except NoGpuCapacity:
+        if not allow:
+            raise
+    print("No 4090 capacity. Checking the authorized RTX 5090.", flush=True)
+    return "5090", quote(api, RTX5090, rate_cap=CAPS["5090"])
+
+
+def first_target():
+    candidates = [key for key in ("4090", "5090") if folder(key).exists()]
+    if not candidates:
+        raise FileNotFoundError("Missing first synthesis receipt")
+    require(len(candidates) == 1 and (candidates[0] == "4090" or fallback_enabled()))
+    return candidates[0]
+
+
 def target_from_env():
     env = os.environ
     target = env.get("SPT_PAIRED_TARGET")
-    require(target in GPUS and env.get("SPT_TARGETS") == "pair")
+    # The dispatch can authorize a fallback but cannot force a direct 5090 lease.
+    require(target in {"4090", "blackwell"} and env.get("SPT_TARGETS") == "pair")
     require(
         env.get("GITHUB_EVENT_NAME") == "workflow_dispatch" and env.get("GITHUB_RUN_ATTEMPT") == "1"
     )
@@ -120,7 +148,7 @@ def validate(report, meta, experiment):
     )
     require(type(rt["device_count"]) is int and type(rt["total_memory_bytes"]) is int)
     require(isinstance(rt["capability"], list) and all(type(v) is int for v in rt["capability"]))
-    validate_runtime(rt, meta["gpu_id"])
+    validate_runtime(rt, meta["gpu_id"], synthesis=True)
     require(re.fullmatch(r"[0-9]{2,4}(?:\.[0-9]{1,5}){1,3}", report["driver"]))
     validate_measurement(report["measurement"])
 
@@ -142,7 +170,7 @@ def worker(output):
 
     target = next(k for k, v in GPUS.items() if v == env["SPT_GPU_ID"])
     torch.set_num_threads(2)
-    runtime, driver = hardware("cuda", target)
+    runtime, driver = hardware("cuda", target, synthesis=True)
     report = provenance(
         commit, env["SPT_EXPERIMENT"], env["RUNPOD_POD_ID"], env["SPT_GLOBAL_VOLUME_ID"]
     )
@@ -177,11 +205,14 @@ def receipt(target, commit, experiment, volume):
     validate(report, meta, experiment)
     rate, elapsed = meta["cost_per_hour"], meta["controller_elapsed_seconds"]
     require(type(rate) in (int, float) and 0 < rate <= CAPS[target])
-    require(type(elapsed) in (int, float) and 0 < elapsed <= LEASE)
+    require(meta["budget"]["lease_seconds"] == LEASES[target])
+    require(meta["gpu_rate_cap_usd_per_hour"] == CAPS[target])
+    require(type(elapsed) in (int, float) and 0 < elapsed <= LEASES[target])
     cost = rate * elapsed / 3600
     require(math.isclose(meta["compute_cost_upper_estimate_usd"], cost))
     return {key: report[key] for key in ("runtime", "driver", "measurement")} | {
         "hourly_usd": rate,
+        "lease_seconds": LEASES[target],
         "controller_seconds": elapsed,
         "compute_estimate_usd": cost,
         "cleanup_confirmed": True,
@@ -192,8 +223,9 @@ def summarize():
     env = os.environ
     experiment = env["GITHUB_RUN_ID"] + "-1"
     commit = env["GITHUB_SHA"]
-    volume = json.loads((folder("4090") / "provision.json").read_bytes())["global_volume_id"]
-    devices = {k: receipt(k, commit, experiment, volume) for k in GPUS}
+    first = first_target()
+    volume = json.loads((folder(first) / "provision.json").read_bytes())["global_volume_id"]
+    devices = {k: receipt(k, commit, experiment, volume) for k in (first, "blackwell")}
     summary = {
         "study": STUDY,
         "source_commit": commit,
@@ -201,7 +233,8 @@ def summarize():
         "image": IMAGE,
         "script_sha256": hashlib.sha256(PROBE.read_bytes()).hexdigest(),
         "cuda": "12.8",
-        "lease_seconds": LEASE,
+        "lease_seconds": max(LEASES[k] for k in devices),
+        "first_target": first,
         "devices": devices,
         "holdout_opened": False,
         "release_eligible": False,
