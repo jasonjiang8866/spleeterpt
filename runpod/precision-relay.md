@@ -231,10 +231,20 @@ that the same positions changed.
 With a separate paid authorization, select the reviewed main SHA in
 `expected_sha` and set `confirm_paid` once. First-attempt manual dispatch only.
 The job checks both quotes, monthly headroom and the existing volume. It
-resolves and checks the pinned image before each lease. The 4090 must report
-valid measurements and confirmed deletion before the Blackwell MIG can start.
-Each lease uses a 20-minute deadline. At the hourly caps of US$0.90 and US$0.69,
-the planned compute ceiling is US$0.53 before ancillary charges. Check
+resolves and checks the pinned image before each lease. The first GPU must
+report valid measurements and confirmed deletion before the Blackwell MIG
+can start.
+
+The first slot prefers the RTX 4090 at US$0.90/hour for up to 20 minutes.
+Only enable `allow_5090` when the substitute is authorized. An explicit
+no-capacity response for the 4090 before provisioning then permits one
+RTX 5090 at US$1.39/hour for up to 12 minutes. Pricing errors, ambiguous
+catalog replies and failed creates never trigger a substitute. The second
+slot remains a Blackwell MIG 24 GB at US$0.69/hour for up to 20 minutes.
+The planned compute ceilings are US$0.53 with a 4090 and US$0.508 with a
+5090 before ancillary charges. Use `first_target` and the per-device
+`lease_seconds` in the report. Both devices in a 5090 pair use Blackwell,
+so this pair cannot reproduce an Ada versus Blackwell comparison. Check
 cumulative project spend against the US$3 authorization before dispatch.
 Controller estimates exclude storage and transfers. Check the read-only
 inventory after cleanup.
