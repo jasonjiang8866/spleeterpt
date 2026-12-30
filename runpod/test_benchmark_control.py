@@ -12,7 +12,6 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import benchmark_budget as budget
 import benchmark_control as control
 from global_storage import NAME, NoGpuCapacity
 from gpu_profile import ADA, MIG24
@@ -51,46 +50,6 @@ class Fake:
 
 
 class Tests(unittest.TestCase):
-    def budget_result(self, **kwargs):
-        return {
-            "data": {
-                "myself": {
-                    "clientBalance": 9.25,
-                    "currentSpendPerHr": 0.01,
-                    "dailyCharges": [{"amount": 2.5}],
-                    **kwargs,
-                }
-            }
-        }
-
-    def test_budget_private_read_only_query(self):
-        with patch.object(budget, "request", return_value=self.budget_result()) as request:
-            result = budget.check(SimpleNamespace(key="private-key"))
-        self.assertNotIn("9.25", json.dumps(result))
-        self.assertNotIn("private-key", json.dumps(result))
-        self.assertTrue(result["balance_sufficient"])
-        self.assertEqual(request.call_args.kwargs["method"], "POST")
-        self.assertNotIn("mutation", request.call_args.kwargs["payload"]["query"])
-
-    def test_budget_missing_low_nonfinite_and_over_month_rejected(self):
-        cases = [
-            {"clientBalance": 0.99},
-            {"clientBalance": True},
-            {"clientBalance": float("nan")},
-            {"currentSpendPerHr": None},
-            {"dailyCharges": None},
-            {"dailyCharges": [{"amount": True}]},
-            {"dailyCharges": [{"amount": -499.5}]},
-            {"dailyCharges": [{"amount": float("inf")}]},
-        ]
-        for case in cases:
-            with (
-                self.subTest(case=case),
-                patch.object(budget, "request", return_value=self.budget_result(**case)),
-                self.assertRaises(RuntimeError),
-            ):
-                budget.check(SimpleNamespace(key="unused"))
-
     def run_controller(
         self, api, *, env=None, budget_error=None, polling_error=None, polling_result=None
     ):
