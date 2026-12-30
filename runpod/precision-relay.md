@@ -3,7 +3,9 @@
 [Three 4090 starts and cleanup (Chinese)](../docs/results/precision-relay-20261228/4090-startup.html) ·
 [Attempts 4 and 5 and the regional availability checks](../docs/results/precision-relay-20261228/capacity.html) ·
 [Attempt 7 and the CUDA checks](../docs/results/precision-relay-20261229/cuda-preflight.html) ·
-[Run 8 and the synthetic inverse FFT control](../docs/results/precision-relay-20261229/cuda-pair-8.html)
+[Run 8 and the synthetic inverse FFT control](../docs/results/precision-relay-20261229/cuda-pair-8.html) ·
+[CUDA synthesis 1](../docs/results/synthesis-20261231/synthesis-pair-1.html)
+([counters and provenance](../docs/results/synthesis-20261231/synthesis-pair-1.json))
 
 The [CUDA precision pair](../.github/workflows/runpod-cuda-precision.yml)
 can accept one upload from the operator. The 4090 writes an encrypted object
@@ -251,6 +253,36 @@ inventory after cleanup.
 
 Only the CPU counters and the validated pair summary are uploaded. Nonzero
 differences are observations. No diagnostic result changes model release gates.
+
+### Fixed-spectrum run 1 on 2026-12-31 (SGT)
+
+[Run 52837993386](https://github.com/jasonjiang8866/spleeterpt/actions/runs/52837993386)
+used the authorized RTX 5090 fallback after a fresh 4090 capacity check
+returned no stock. Both the 5090 and the RTX PRO 6000 Blackwell MIG 24 GB
+reported compute capability 12.0. The [report](../docs/results/synthesis-20261231/synthesis-pair-1.html)
+and [machine-readable results](../docs/results/synthesis-20261231/synthesis-pair-1.json)
+record the first attempt on `fa8e8803667aee9af10867840eaee8c40941073e`.
+
+Both GPUs produced the following counts against their own full synthesis.
+Each cell counts bit differences among 10,487,130 cropped FP32 scalars.
+
+| Inverse FFT on the last five frames | Summed tail | Three retained frames |
+| --- | ---: | ---: |
+| Native | 36,785 | 29,599 |
+| Zero-pad to 512 and trim before windowing | 13,573 | 0 |
+
+Only the native five-frame inverse batch differed from the full inverse
+(174,251 scalars before windowing). With identical windowed frames, retaining
+three frames reproduced a single fold in all arms. The portable input hash
+matched on both CPUs and both GPUs. Full inverse hashes differed between
+the two CPU hosts, so each host uses its own full reference.
+
+The current streaming path pads the analysis input under the five-stem CUDA
+policy and runs the inverse on the actual frame count. The next test should
+pad the estimated spectra only after masking, trim before windowing and
+repeat the four combinations on real inputs. This synthetic diagnostic
+does not establish model parity or an Ada comparison. Release gates, model
+weights and inference defaults are unchanged.
 
 ## Separate CPU diagnostic
 

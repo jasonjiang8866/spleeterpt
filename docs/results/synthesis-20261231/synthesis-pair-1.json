@@ -1,0 +1,587 @@
+{
+  "experiment": {
+    "study": "five-stem-synthesis-pair-v1",
+    "source_commit": "fa8e8803667aee9af10867840eaee8c40941073e",
+    "experiment": "52837993386-1",
+    "image": "runpod/pytorch@sha256:cb154fcca15d1d6ce858cfa672b76505e30861ef981d28ec94bd44168767d853",
+    "script_sha256": "85a1831c31eb9fc568e45d7eb4a4390e7dbd8ce35e376750989522dbd69d5ce4",
+    "cuda": "12.8",
+    "lease_seconds": 1200,
+    "first_target": "5090",
+    "devices": {
+      "5090": {
+        "runtime": {
+          "requested_gpu": "NVIDIA GeForce RTX 5090",
+          "device_count": 1,
+          "name": "NVIDIA GeForce RTX 5090",
+          "capability": [
+            12,
+            0
+          ],
+          "total_memory_bytes": 33670758400
+        },
+        "driver": "595.112.13",
+        "measurement": {
+          "fixture": "uniform-q23",
+          "input_sha256": "41973e0b2f8a0964f6bd96577a645a0318ffc8f96886991cdda4bf846f358574",
+          "inverse_sha256": "0af1309d56d458ebe12545e7944725d7475cf47a03bbcbe3e9dc4434134e534f",
+          "window_sha256": "851f827eabee2af6591b9dc7e8285cfb1110d1d5fff800bdc9fc994e7becf1be",
+          "output_sha256": "d95f09e891fbad6a66b8b7590434993fca11c4c922f18925f278503162de329a",
+          "torch": "2.8.0+cu128",
+          "threads": 2,
+          "device": "cuda",
+          "seed": 20261229,
+          "samples": 1048713,
+          "blocks": [
+            512,
+            512,
+            5
+          ],
+          "joins": [
+            [
+              520192,
+              523264
+            ],
+            [
+              1044480,
+              1047552
+            ]
+          ],
+          "output_scalars": 10487130,
+          "inverse_scalars": 42147840,
+          "results": {
+            "fixed": {
+              "inverse_changes": 0,
+              "inverse_by_block": [
+                0,
+                0,
+                0
+              ],
+              "windowed_by_block": [
+                0,
+                0,
+                0
+              ],
+              "refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              },
+              "tail": {
+                "at_joins": 13573,
+                "elsewhere": 0
+              },
+              "tail_vs_refold": {
+                "at_joins": 13573,
+                "elsewhere": 0
+              },
+              "frames": {
+                "at_joins": 0,
+                "elsewhere": 0
+              },
+              "frames_vs_refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              }
+            },
+            "native": {
+              "inverse_changes": 174251,
+              "inverse_by_block": [
+                0,
+                0,
+                174251
+              ],
+              "windowed_by_block": [
+                0,
+                0,
+                171285
+              ],
+              "refold": {
+                "at_joins": 19847,
+                "elsewhere": 9752
+              },
+              "tail": {
+                "at_joins": 27033,
+                "elsewhere": 9752
+              },
+              "tail_vs_refold": {
+                "at_joins": 13577,
+                "elsewhere": 0
+              },
+              "frames": {
+                "at_joins": 19847,
+                "elsewhere": 9752
+              },
+              "frames_vs_refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              }
+            },
+            "pad_last": {
+              "inverse_changes": 0,
+              "inverse_by_block": [
+                0,
+                0,
+                0
+              ],
+              "windowed_by_block": [
+                0,
+                0,
+                0
+              ],
+              "refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              },
+              "tail": {
+                "at_joins": 13573,
+                "elsewhere": 0
+              },
+              "tail_vs_refold": {
+                "at_joins": 13573,
+                "elsewhere": 0
+              },
+              "frames": {
+                "at_joins": 0,
+                "elsewhere": 0
+              },
+              "frames_vs_refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              }
+            }
+          }
+        },
+        "hourly_usd": 1.39,
+        "lease_seconds": 720,
+        "controller_seconds": 173.32389569282532,
+        "compute_estimate_usd": 0.0669222819480631,
+        "cleanup_confirmed": true
+      },
+      "blackwell": {
+        "runtime": {
+          "requested_gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+          "device_count": 1,
+          "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+          "capability": [
+            12,
+            0
+          ],
+          "total_memory_bytes": 25367150592
+        },
+        "driver": "595.112.13",
+        "measurement": {
+          "fixture": "uniform-q23",
+          "input_sha256": "41973e0b2f8a0964f6bd96577a645a0318ffc8f96886991cdda4bf846f358574",
+          "inverse_sha256": "0af1309d56d458ebe12545e7944725d7475cf47a03bbcbe3e9dc4434134e534f",
+          "window_sha256": "851f827eabee2af6591b9dc7e8285cfb1110d1d5fff800bdc9fc994e7becf1be",
+          "output_sha256": "d95f09e891fbad6a66b8b7590434993fca11c4c922f18925f278503162de329a",
+          "torch": "2.8.0+cu128",
+          "threads": 2,
+          "device": "cuda",
+          "seed": 20261229,
+          "samples": 1048713,
+          "blocks": [
+            512,
+            512,
+            5
+          ],
+          "joins": [
+            [
+              520192,
+              523264
+            ],
+            [
+              1044480,
+              1047552
+            ]
+          ],
+          "output_scalars": 10487130,
+          "inverse_scalars": 42147840,
+          "results": {
+            "fixed": {
+              "inverse_changes": 0,
+              "inverse_by_block": [
+                0,
+                0,
+                0
+              ],
+              "windowed_by_block": [
+                0,
+                0,
+                0
+              ],
+              "refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              },
+              "tail": {
+                "at_joins": 13573,
+                "elsewhere": 0
+              },
+              "tail_vs_refold": {
+                "at_joins": 13573,
+                "elsewhere": 0
+              },
+              "frames": {
+                "at_joins": 0,
+                "elsewhere": 0
+              },
+              "frames_vs_refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              }
+            },
+            "native": {
+              "inverse_changes": 174251,
+              "inverse_by_block": [
+                0,
+                0,
+                174251
+              ],
+              "windowed_by_block": [
+                0,
+                0,
+                171285
+              ],
+              "refold": {
+                "at_joins": 19847,
+                "elsewhere": 9752
+              },
+              "tail": {
+                "at_joins": 27033,
+                "elsewhere": 9752
+              },
+              "tail_vs_refold": {
+                "at_joins": 13577,
+                "elsewhere": 0
+              },
+              "frames": {
+                "at_joins": 19847,
+                "elsewhere": 9752
+              },
+              "frames_vs_refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              }
+            },
+            "pad_last": {
+              "inverse_changes": 0,
+              "inverse_by_block": [
+                0,
+                0,
+                0
+              ],
+              "windowed_by_block": [
+                0,
+                0,
+                0
+              ],
+              "refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              },
+              "tail": {
+                "at_joins": 13573,
+                "elsewhere": 0
+              },
+              "tail_vs_refold": {
+                "at_joins": 13573,
+                "elsewhere": 0
+              },
+              "frames": {
+                "at_joins": 0,
+                "elsewhere": 0
+              },
+              "frames_vs_refold": {
+                "at_joins": 0,
+                "elsewhere": 0
+              }
+            }
+          }
+        },
+        "hourly_usd": 0.69,
+        "lease_seconds": 1200,
+        "controller_seconds": 80.7625503540039,
+        "compute_estimate_usd": 0.015479488817850747,
+        "cleanup_confirmed": true
+      }
+    },
+    "holdout_opened": false,
+    "release_eligible": false
+  },
+  "github_cpu": {
+    "fixture": "uniform-q23",
+    "input_sha256": "41973e0b2f8a0964f6bd96577a645a0318ffc8f96886991cdda4bf846f358574",
+    "inverse_sha256": "0002b3e6567d6bd59dec36cc08bcc4b57c8c1091babe411a26510ade29c2968d",
+    "window_sha256": "7e3eb75b5a835708725bac83d6e38d20570978e23d922d9d99a602850d8106f8",
+    "output_sha256": "8c28020f439d3193ecd84657cab88a7aec23b6876fb8577b2a86f4d3070b609a",
+    "torch": "2.8.0+cpu",
+    "threads": 2,
+    "device": "cpu",
+    "seed": 20261229,
+    "samples": 1048713,
+    "blocks": [
+      512,
+      512,
+      5
+    ],
+    "joins": [
+      [
+        520192,
+        523264
+      ],
+      [
+        1044480,
+        1047552
+      ]
+    ],
+    "output_scalars": 10487130,
+    "inverse_scalars": 42147840,
+    "results": {
+      "fixed": {
+        "inverse_changes": 0,
+        "inverse_by_block": [
+          0,
+          0,
+          0
+        ],
+        "windowed_by_block": [
+          0,
+          0,
+          0
+        ],
+        "refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "tail": {
+          "at_joins": 13669,
+          "elsewhere": 0
+        },
+        "tail_vs_refold": {
+          "at_joins": 13669,
+          "elsewhere": 0
+        },
+        "frames": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "frames_vs_refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        }
+      },
+      "native": {
+        "inverse_changes": 0,
+        "inverse_by_block": [
+          0,
+          0,
+          0
+        ],
+        "windowed_by_block": [
+          0,
+          0,
+          0
+        ],
+        "refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "tail": {
+          "at_joins": 13669,
+          "elsewhere": 0
+        },
+        "tail_vs_refold": {
+          "at_joins": 13669,
+          "elsewhere": 0
+        },
+        "frames": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "frames_vs_refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        }
+      },
+      "pad_last": {
+        "inverse_changes": 0,
+        "inverse_by_block": [
+          0,
+          0,
+          0
+        ],
+        "windowed_by_block": [
+          0,
+          0,
+          0
+        ],
+        "refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "tail": {
+          "at_joins": 13669,
+          "elsewhere": 0
+        },
+        "tail_vs_refold": {
+          "at_joins": 13669,
+          "elsewhere": 0
+        },
+        "frames": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "frames_vs_refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        }
+      }
+    }
+  },
+  "supplemental_local_cpu": {
+    "fixture": "uniform-q23",
+    "input_sha256": "41973e0b2f8a0964f6bd96577a645a0318ffc8f96886991cdda4bf846f358574",
+    "inverse_sha256": "321cde1340cd9b84c70eef0a5457d70f3fb760479449c805a36937a67a5ae6e3",
+    "window_sha256": "7e3eb75b5a835708725bac83d6e38d20570978e23d922d9d99a602850d8106f8",
+    "output_sha256": "95a1420a94e27c440c453baaf00a50cab55769f1ba95632e77ab9e9caf221ab5",
+    "torch": "2.8.0+cpu",
+    "threads": 2,
+    "device": "cpu",
+    "seed": 20261229,
+    "samples": 1048713,
+    "blocks": [
+      512,
+      512,
+      5
+    ],
+    "joins": [
+      [
+        520192,
+        523264
+      ],
+      [
+        1044480,
+        1047552
+      ]
+    ],
+    "output_scalars": 10487130,
+    "inverse_scalars": 42147840,
+    "results": {
+      "fixed": {
+        "inverse_changes": 0,
+        "inverse_by_block": [
+          0,
+          0,
+          0
+        ],
+        "windowed_by_block": [
+          0,
+          0,
+          0
+        ],
+        "refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "tail": {
+          "at_joins": 13606,
+          "elsewhere": 0
+        },
+        "tail_vs_refold": {
+          "at_joins": 13606,
+          "elsewhere": 0
+        },
+        "frames": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "frames_vs_refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        }
+      },
+      "native": {
+        "inverse_changes": 0,
+        "inverse_by_block": [
+          0,
+          0,
+          0
+        ],
+        "windowed_by_block": [
+          0,
+          0,
+          0
+        ],
+        "refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "tail": {
+          "at_joins": 13606,
+          "elsewhere": 0
+        },
+        "tail_vs_refold": {
+          "at_joins": 13606,
+          "elsewhere": 0
+        },
+        "frames": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "frames_vs_refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        }
+      },
+      "pad_last": {
+        "inverse_changes": 0,
+        "inverse_by_block": [
+          0,
+          0,
+          0
+        ],
+        "windowed_by_block": [
+          0,
+          0,
+          0
+        ],
+        "refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "tail": {
+          "at_joins": 13606,
+          "elsewhere": 0
+        },
+        "tail_vs_refold": {
+          "at_joins": 13606,
+          "elsewhere": 0
+        },
+        "frames": {
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "frames_vs_refold": {
+          "at_joins": 0,
+          "elsewhere": 0
+        }
+      }
+    }
+  },
+  "archive": {
+    "run": 52837993386,
+    "id": 18277965079,
+    "name": "fixed-spectrum-52837993386",
+    "size": 2043,
+    "sha256": "d02d28a54ee91c2fa858647ffd1ecb37d17ce9ed895ea57e160e6480ef343e3d",
+    "commit": "fa8e8803667aee9af10867840eaee8c40941073e"
+  },
+  "post_run_inventory": {
+    "id": 52839027037,
+    "sha": "fa8e8803667aee9af10867840eaee8c40941073e",
+    "time": "2026-12-30T21:01:01.371014+00:00",
+    "pods": 0,
+    "projectPods": 0
+  }
+}
