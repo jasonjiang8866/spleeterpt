@@ -180,6 +180,11 @@ order, cleanup checks and published-model defaults are unchanged.
 
 ## Synthetic inverse FFT control
 
+The [fixed-spectrum pair](../.github/workflows/runpod-synthesis.yml) is a separate
+manual experiment. It supplies synthetic spectra and never loads calibration
+audio, weights, private transfer keys or the holdout. The existing Global Volume
+is mounted for the normal read-only snapshot metadata check.
+
 [Run 8](https://github.com/jasonjiang8866/spleeterpt/actions/runs/52428380728)
 completed both GPU measurements and cleanup. The candidate missed the TF
 tolerance and the three-frame bitwise check on both GPUs. Differences remained
@@ -199,6 +204,43 @@ overlap methods. The counters compare FP32 bits against the same full synthesis.
 The probe retains full tensors and provides no streaming memory measurement.
 The optional `--device cuda` uses a local GPU. The CPU counts in the report
 do not establish the source of the CUDA differences.
+
+### Cross-host fixture
+
+The default Gaussian probe stays available for reproducing the historical
+control. A common seed alone did not guarantee identical Gaussian samples
+across CPU instruction sets. For the pair, generate signed 24-bit integers,
+multiply by an exact power of two and set the imaginary components at DC and
+Nyquist to zero. The input digest is pinned in
+[synthesis_pair.py](synthesis_pair.py). Check the same bytes on a CPU before
+any provider call and again on each device.
+
+```sh
+uv run --no-sync python scripts/probe_synthesis_batches.py --portable > /tmp/spt-cpu.json
+python runpod/synthesis_pair.py --check-cpu /tmp/spt-cpu.json
+```
+
+The probe counts inverse and windowed differences by block. For each arm,
+`refold` compares a full fold of that arm's windowed frames with the original
+full reference. The `*_vs_refold` counters compare each streaming method
+with a full fold of **its own** windowed frames. These isolate overlap-add
+from errors inherited from the inverse transform. Join and non-join counts
+refer to cropped stereo scalar samples. Matching counts alone do not establish
+that the same positions changed.
+
+With a separate paid authorization, select the reviewed main SHA in
+`expected_sha` and set `confirm_paid` once. First-attempt manual dispatch only.
+The job checks both quotes, monthly headroom and the existing volume. It
+resolves and checks the pinned image before each lease. The 4090 must report
+valid measurements and confirmed deletion before the Blackwell MIG can start.
+Each lease uses a 20-minute deadline. At the hourly caps of US$0.90 and US$0.69,
+the planned compute ceiling is US$0.53 before ancillary charges. Check
+cumulative project spend against the US$3 authorization before dispatch.
+Controller estimates exclude storage and transfers. Check the read-only
+inventory after cleanup.
+
+Only the CPU counters and the validated pair summary are uploaded. Nonzero
+differences are observations. No diagnostic result changes model release gates.
 
 ## Separate CPU diagnostic
 

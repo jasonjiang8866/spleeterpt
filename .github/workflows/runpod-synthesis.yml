@@ -1,0 +1,95 @@
+name: Fixed-spectrum CUDA synthesis pair
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Reviewed main commit (40 hex digits)
+        type: string
+        required: true
+      confirm_paid:
+        description: 'One 4090 up to $0.90/h then one Blackwell MIG 24 GB up to $0.69/h. 20 min each within $3 cumulative including fees and cleanup. No retries.'
+        type: boolean
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  pair:
+    if: >-
+      github.repository == 'jasonjiang8866/spleeterpt' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.sha == inputs.expected_sha && github.run_attempt == '1' && inputs.confirm_paid
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    concurrency:
+      group: runpod-spleeterpt-smoke
+      cancel-in-progress: false
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+      SPT_BENCHMARK_PROFILE: synthesis
+      SPT_TARGETS: pair
+      SPT_EXPECTED_SHA: ${{ inputs.expected_sha }}
+      SPT_CONFIRM_BENCHMARK: ${{ inputs.confirm_paid }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9
+        with:
+          version: '0.13.4'
+          enable-cache: false
+      - name: Verify CPU fixture and lifecycle before any provider call
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SPT_EXPECTED_SHA"
+          python -m unittest discover -s runpod -p 'test_synthesis_pair.py'
+          uv sync --locked --group dev
+          .venv/bin/python -m pytest -q tests/test_synthesis_batches.py
+          .venv/bin/python scripts/probe_synthesis_batches.py --portable > "$RUNNER_TEMP/cpu.json"
+          python runpod/synthesis_pair.py --check-cpu "$RUNNER_TEMP/cpu.json"
+      - name: Check both quotes, existing volume and budget
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python runpod/paired_control.py
+      - name: Measure RTX 4090 once
+        id: ada
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          SPT_PAIRED_TARGET: '4090'
+        run: python runpod/benchmark_control.py
+      - name: Confirm run-scoped cleanup after Ada
+        if: always() && steps.ada.outcome != 'skipped' && steps.ada.outcome != ''
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python runpod/control.py cleanup
+      - name: Recheck Ada receipt and measure Blackwell MIG once
+        id: mig
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          SPT_PAIRED_TARGET: blackwell
+        run: python runpod/benchmark_control.py
+      - name: Confirm run-scoped cleanup after Blackwell
+        if: always() && steps.mig.outcome != 'skipped' && steps.mig.outcome != ''
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python runpod/control.py cleanup
+      - name: Revalidate both measurements and deletion receipts
+        run: python runpod/synthesis_pair.py --summary
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixed-spectrum-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/synthesis-summary.json
+            ${{ runner.temp }}/cpu.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Remove runner receipts
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/synthesis-{4090,blackwell}/{provision,measurement}.json

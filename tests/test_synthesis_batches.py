@@ -64,8 +64,11 @@ def test_identify_changes_outside_overlap(probe, monkeypatch):
     result = probe.run(65, "cpu")["results"]
     assert result["native"]["inverse_changes"] == 1
     assert result["native"]["inverse_by_block"] == [1, 0, 0]
+    assert result["native"]["windowed_by_block"] == [1, 0, 0]
+    assert result["native"]["refold"]["elsewhere"] == 1
     for mode in ("frames", "tail"):
         assert result["native"][mode]["elsewhere"] == 1
+        assert result["native"][mode + "_vs_refold"]["elsewhere"] == 0
     assert result["fixed"]["frames"]["elsewhere"] == 0
 
 
@@ -76,3 +79,22 @@ def test_counter_rejects_invalid_comparisons(probe):
     for bad in (a.double(), a[:2], a + float("nan")):
         with pytest.raises(ValueError):
             probe.changes(a, bad)
+
+
+def test_fixed_portable_bytes_and_reference(probe):
+    import hashlib
+    import struct
+
+    spec = probe.spectrum(21, portable=True)
+    again = probe.spectrum(21, portable=True)
+    assert torch.equal(spec, again)
+    assert spec.imag[..., 0].count_nonzero() == spec.imag[..., -1].count_nonzero() == 0
+    pairs = torch.view_as_real(spec)
+    assert (pairs * 2**23).trunc().equal(pairs * 2**23)
+    raw = struct.pack(f"<{pairs.numel()}f", *pairs.flatten().tolist())
+    result = probe.run(65, "cpu", portable=True)
+    assert result["input_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert result["fixture"] == "uniform-q23"
+    for row in result["results"].values():
+        assert row["frames_vs_refold"] == {"at_joins": 0, "elsewhere": 0}
+        assert row["tail_vs_refold"]["elsewhere"] == 0
