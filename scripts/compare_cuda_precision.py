@@ -6,11 +6,18 @@ import json
 import math
 import re
 import sys
-from itertools import product
+from itertools import combinations, product
 from pathlib import Path
 
 from compare_five_stem_reference import ROOT, STEMS, checked_manifest
-from five_stem_precision import MODES, OVERLAP_ADD, POLICIES, STUDY, boundaries
+from five_stem_precision import (
+    MODES,
+    OVERLAP_ADD,
+    POLICIES,
+    STUDY,
+    SYNTHESIS_FFT_BATCH_POLICY,
+    boundaries,
+)
 from parity_metrics import ATOL, RTOL
 from study_frame_logits import CORE, GUARDS, SUPPORT
 
@@ -142,6 +149,7 @@ def _full_agreement(cases, policy):
     """Reconcile per-waveform bit changes with PCM hashes and finite join lengths."""
     summary = {mode: {"exact": 0, "at_joins": 0, "elsewhere": 0} for mode in OVERLAP_ADD}
     restored = lost = 0
+    padding_restored = padding_lost = 0
     for name, case in cases.items():
         original = name == "music_original"
         length = case["samples"]
@@ -173,14 +181,78 @@ def _full_agreement(cases, policy):
                 totals["exact"] += int(same)
                 for key, count in counts.items():
                     totals[key] += count
-            tail, frames = modes["bounded"][stem], modes["bounded_frames"][stem]
-            if tail["hash"] == frames["hash"]:
-                if tail["vs_full"] != frames["vs_full"]:
-                    raise ValueError("Identical bounded outputs disagree on change counts")
-                _same_prediction(tail, frames, original)
+            for left, right in combinations(OVERLAP_ADD, 2):
+                a, b = modes[left][stem], modes[right][stem]
+                if a["hash"] == b["hash"]:
+                    if a["vs_full"] != b["vs_full"]:
+                        raise ValueError("Identical bounded outputs disagree on change counts")
+                    _same_prediction(a, b, original)
             restored += int(not exact["bounded"] and exact["bounded_frames"])
             lost += int(exact["bounded"] and not exact["bounded_frames"])
-    return {**summary, "restored": restored, "lost": lost}
+            padding_restored += int(not exact["bounded_frames"] and exact["padded_frames"])
+            padding_lost += int(exact["bounded_frames"] and not exact["padded_frames"])
+    return {
+        **summary,
+        "restored": restored,
+        "lost": lost,
+        "padding_restored": padding_restored,
+        "padding_lost": padding_lost,
+    }
+
+
+def synthesis_breakdown(cases, policy):
+    """Separate the five exposed waveforms from the 20 single-window controls."""
+    eligible = "music_multiwindow"
+    controls = [c["policies"][policy] for name, c in cases.items() if name != eligible]
+    modes = cases[eligible]["policies"][policy]
+    guards = {}
+    for padded, native in (("padded", "bounded"), ("padded_frames", "bounded_frames")):
+        guards[padded] = sum(
+            paths[native][s]["hash"] == paths[padded][s]["hash"]
+            for paths in controls
+            for s in STEMS
+        )
+    return {
+        "single_window_waveforms": len(controls) * len(STEMS),
+        "unchanged_by_padding": guards,
+        "music_multiwindow": {
+            mode: {
+                stem: {
+                    "at_joins": rows[stem]["vs_full"]["at_joins"],
+                    "elsewhere": rows[stem]["vs_full"]["elsewhere"],
+                    "failed": {ref: rows[stem][ref]["failed"] for ref in REFS},
+                }
+                for stem in STEMS
+            }
+            for mode, rows in modes.items()
+            if mode in OVERLAP_ADD
+        },
+    }
+
+
+def _performance(cases, capacity):
+    """Sum wall times and take the largest absolute CUDA allocation peak across cases."""
+    totals = {p: {m: {"seconds": 0.0, "peak_allocated_bytes": 0} for m in MODES} for p in POLICIES}
+    for case in cases.values():
+        timings = case["performance"]
+        _coverage(timings, POLICIES)
+        for policy, modes in timings.items():
+            _coverage(modes, MODES)
+            for mode, sample in modes.items():
+                total = totals[policy][mode]
+                _coverage(sample, total)
+                seconds, peak = sample["seconds"], sample["peak_allocated_bytes"]
+                if (
+                    type(seconds) not in (float, int)
+                    or seconds <= 0
+                    or not math.isfinite(total["seconds"] + seconds)
+                    or type(peak) is not int
+                    or not 0 < peak <= capacity
+                ):
+                    raise ValueError("Invalid CUDA timing or allocation peak")
+                total["seconds"] += seconds
+                total["peak_allocated_bytes"] = max(total["peak_allocated_bytes"], peak)
+    return totals
 
 
 def validate(report, expected_gpu):
@@ -189,6 +261,7 @@ def validate(report, expected_gpu):
     pins = {
         "study": STUDY,
         "overlap_add": OVERLAP_ADD,
+        "synthesis_fft_batch_policy": SYNTHESIS_FFT_BATCH_POLICY,
         "device": "cuda",
         "torch": "2.8.0+cu128",
         "cuda": "12.8",
@@ -243,13 +316,20 @@ def validate(report, expected_gpu):
             results[p][m][ref] = _summarize(cases, p, m, ref)
             windows[p][m][ref] = _original_windows(cases["music_original"], p, m, ref)
         agreement = {p: _full_agreement(cases, p) for p in POLICIES}
+        performance = _performance(cases, report["runtime"]["total_memory_bytes"])
     except (KeyError, AttributeError, TypeError, OverflowError) as exc:
         raise ValueError("Malformed CUDA calibration report") from exc
     return {
         "expected_gpu": expected_gpu,
         "matching_full_bounded_hashes": {p: agreement[p]["bounded"]["exact"] for p in POLICIES},
         "full_agreement": agreement,
+        "synthesis_breakdown": {p: synthesis_breakdown(cases, p) for p in POLICIES},
         "candidate_frames_exact": agreement[CANDIDATE]["bounded_frames"]["exact"] == 25,
+        "candidate_padded_frames_exact": agreement[CANDIDATE]["padded_frames"]["exact"] == 25,
+        "candidate_padded_frames_passed": all(
+            results[CANDIDATE]["padded_frames"][r]["passed"] == 25 for r in REFS
+        ),
+        "performance": performance,
         "policies": results,
         "original_windows": windows,
         "candidate_passed": all(
@@ -265,8 +345,9 @@ def compare(ada, blackwell):
     if ada["source_commit"] != blackwell["source_commit"]:
         raise ValueError("CUDA reports came from different commits")
     return {
-        "study": "five-stem-cuda-precision-pair-v2",
+        "study": "five-stem-cuda-precision-pair-v3",
         "overlap_add": dict(OVERLAP_ADD),
+        "synthesis_fft_batch_policy": dict(SYNTHESIS_FFT_BATCH_POLICY),
         "source_commit": ada["source_commit"],
         "script_sha256": ada["script_sha256"],
         "frozen_sha256": ada["frozen_sha256"],
@@ -289,6 +370,12 @@ def compare(ada, blackwell):
             for p in POLICIES
         },
         "candidate_frames_exact": all(d["candidate_frames_exact"] for d in devices.values()),
+        "candidate_padded_frames_exact": all(
+            d["candidate_padded_frames_exact"] for d in devices.values()
+        ),
+        "candidate_padded_frames_passed": all(
+            d["candidate_padded_frames_passed"] for d in devices.values()
+        ),
         "candidate_passed": all(d["candidate_passed"] for d in devices.values()),
         "holdout_opened": False,
         "release_eligible": False,

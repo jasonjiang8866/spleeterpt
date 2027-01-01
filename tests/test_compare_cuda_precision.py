@@ -18,8 +18,19 @@ def audit(monkeypatch):
 def report(audit, gpu):
     spec, _ = audit.checked_manifest()
     data = {
-        "study": "five-stem-cuda-precision-v2",
-        "overlap_add": {"bounded": "tail", "bounded_frames": "frames"},
+        "study": "five-stem-cuda-precision-v3",
+        "overlap_add": {
+            "bounded": "tail",
+            "bounded_frames": "frames",
+            "padded": "tail",
+            "padded_frames": "frames",
+        },
+        "synthesis_fft_batch_policy": {
+            "bounded": "native",
+            "bounded_frames": "native",
+            "padded": "pad-long-tail",
+            "padded_frames": "pad-long-tail",
+        },
         "device": "cuda",
         "runtime": {
             "requested_gpu": gpu,
@@ -61,6 +72,10 @@ def report(audit, gpu):
             "samples": c["samples"],
             "local": {s: digest(s) for s in audit.STEMS},
             "policies": policies,
+            "performance": {
+                p: {m: {"seconds": 0.25, "peak_allocated_bytes": 2**30} for m in audit.MODES}
+                for p in audit.POLICIES
+            },
         }
         for p in audit.POLICIES:
             policies[p] = {}
@@ -121,6 +136,26 @@ def test_recompute_and_compare(audit):
         audit.compare(a, b)
 
 
+def test_padding_controls_exclude_only_multiwindow_and_disclose_counts_only(audit):
+    raw = report(audit, audit.ADA)
+    for case in raw["cases"].values():
+        modes = case["policies"][audit.CANDIDATE]
+        for a, b in (("padded", "bounded"), ("padded_frames", "bounded_frames")):
+            for stem in audit.STEMS:
+                modes[a][stem]["hash"] = modes[b][stem]["hash"]
+    raw["cases"]["music_short"]["policies"][audit.CANDIDATE]["padded"]["drums"]["hash"] = "e" * 64
+    row = raw["cases"]["music_multiwindow"]["policies"][audit.CANDIDATE]["padded"]["bass"]
+    row.update(hash="a" * 64, vs_full={"at_joins": 3, "elsewhere": 7}, note="private")
+    result = audit.validate(raw, audit.ADA)["synthesis_breakdown"][audit.CANDIDATE]
+    assert result["single_window_waveforms"] == 20
+    assert result["unchanged_by_padding"] == {"padded": 19, "padded_frames": 20}
+    assert result["music_multiwindow"]["padded"]["bass"] == {
+        "at_joins": 3,
+        "elsewhere": 7,
+        "failed": {"frozen": 0, "local": 0},
+    }
+
+
 def test_original_mix_windows_only_retain_numeric_aggregates(audit):
     a, b = report(audit, audit.ADA), report(audit, audit.MIG24)
     path = b["cases"]["music_original"]["policies"]["all_tail"]["bounded"]["bass"]
@@ -134,7 +169,7 @@ def test_original_mix_windows_only_retain_numeric_aggregates(audit):
         windows = result["devices"][device]["original_windows"]
         assert set(windows) == set(audit.POLICIES)
         for policy, modes in windows.items():
-            assert set(modes) == {"full", "bounded", "bounded_frames"}
+            assert set(modes) == {"full", "bounded", "bounded_frames", "padded", "padded_frames"}
             for mode, refs in modes.items():
                 assert set(refs) == {"local", "frozen"}
                 for ref, tracks in refs.items():
@@ -333,15 +368,20 @@ def test_exact_replay_is_independent_of_tf_and_cross_gpu_agreement(audit):
         modes["bounded"]["bass"]["vs_full"] = {"at_joins": 2, "elsewhere": 0}
         make_exact(modes, "bounded", "piano")
     result = audit.compare(a, b)
-    assert result["study"] == "five-stem-cuda-precision-pair-v2"
+    assert result["study"] == "five-stem-cuda-precision-pair-v3"
+    assert result["synthesis_fft_batch_policy"] == a["synthesis_fft_batch_policy"]
     assert result["candidate_passed"] and result["candidate_frames_exact"]
     assert result["matching_device_hashes"][audit.CANDIDATE]["bounded_frames"] == 0
     counts = result["devices"]["4090"]["full_agreement"][audit.CANDIDATE]
     assert counts == {
         "bounded": {"exact": 1, "at_joins": 2, "elsewhere": 23},
         "bounded_frames": {"exact": 25, "at_joins": 0, "elsewhere": 0},
+        "padded": {"exact": 0, "at_joins": 0, "elsewhere": 25},
+        "padded_frames": {"exact": 0, "at_joins": 0, "elsewhere": 25},
         "restored": 24,
         "lost": 0,
+        "padding_restored": 0,
+        "padding_lost": 25,
     }
     # A tolerated difference on the second GPU must still count as lost agreement.
     modes = b["cases"]["music_multiwindow"]["policies"][audit.CANDIDATE]
@@ -353,6 +393,115 @@ def test_exact_replay_is_independent_of_tf_and_cross_gpu_agreement(audit):
     assert result["devices"]["blackwell"]["full_agreement"][audit.CANDIDATE]["lost"] == 1
     piano["frozen"].update(failed=1, new=1, peak=1.01)
     assert not audit.compare(a, b)["candidate_passed"]
+
+
+def test_padding_agreement_and_tf_tolerance_are_independent(audit):
+    a, b = report(audit, audit.ADA), report(audit, audit.MIG24)
+    for raw in (a, b):
+        for case in raw["cases"].values():
+            modes = case["policies"][audit.CANDIDATE]
+            for stem in audit.STEMS:
+                make_exact(modes, "padded_frames", stem)
+    result = audit.compare(a, b)
+    assert result["candidate_padded_frames_exact"] and not result["candidate_frames_exact"]
+    assert result["candidate_padded_frames_passed"] and not result["release_eligible"]
+    counts = result["devices"]["4090"]["full_agreement"][audit.CANDIDATE]
+    assert counts["padding_restored"] == 25 and counts["padding_lost"] == 0
+    assert result["matching_device_hashes"][audit.CANDIDATE]["padded_frames"] == 0
+
+    # Exact streaming agreement with a full prediction that fails one of the TF references.
+    modes = b["cases"]["music_short"]["policies"][audit.CANDIDATE]
+    for mode in ("full", "padded_frames"):
+        modes[mode]["piano"]["local"].update(failed=1, new=1, peak=1.2)
+    b["candidate_padded_frames_passed"] = True
+    result = audit.compare(a, b)
+    assert result["candidate_padded_frames_exact"] and not result["candidate_padded_frames_passed"]
+    assert not result["candidate_passed"] and not result["holdout_opened"]
+    assert result["devices"]["4090"]["candidate_padded_frames_passed"]
+    assert not result["devices"]["blackwell"]["candidate_padded_frames_passed"]
+
+    # A tolerated difference must still fail bitwise agreement on the affected device.
+    modes["padded_frames"]["piano"].update(hash="1" * 64, vs_full={"at_joins": 0, "elsewhere": 1})
+    modes["padded_frames"]["piano"]["local"].update(failed=0, new=0, peak=0.8)
+    b["candidate_padded_frames_exact"] = True
+    result = audit.compare(a, b)
+    assert not result["candidate_padded_frames_exact"] and result["candidate_padded_frames_passed"]
+    assert not result["candidate_passed"]
+
+
+def test_summarize_cuda_performance(audit):
+    raw = report(audit, audit.ADA)
+    raw["cases"]["music_multiwindow"]["performance"][audit.CANDIDATE]["padded_frames"] = {
+        "seconds": 1.75,
+        "peak_allocated_bytes": 2**31,
+    }
+    result = audit.validate(raw, audit.ADA)["performance"]
+    for policy in audit.POLICIES:
+        for mode in audit.MODES:
+            changed = (policy, mode) == (audit.CANDIDATE, "padded_frames")
+            assert result[policy][mode] == {
+                "seconds": 2.75 if changed else 1.25,
+                "peak_allocated_bytes": 2**31 if changed else 2**30,
+            }
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("seconds", True),
+        ("seconds", 0),
+        ("seconds", -0.1),
+        ("seconds", "0.25"),
+        ("seconds", float("inf")),
+        ("seconds", float("nan")),
+        ("seconds", 1e308),  # individually finite, not finite when summed
+        ("peak_allocated_bytes", None),
+        ("peak_allocated_bytes", True),
+        ("peak_allocated_bytes", 0),
+        ("peak_allocated_bytes", 0.5),
+        ("peak_allocated_bytes", 24 * 1024**3 + 1),
+        ("extra", "private"),
+    ],
+)
+def test_reject_invalid_cuda_performance(audit, field, value):
+    raw = report(audit, audit.ADA)
+    for case in raw["cases"].values():
+        case["performance"][audit.CANDIDATE]["padded_frames"][field] = value
+    with pytest.raises(ValueError):
+        audit.validate(raw, audit.ADA)
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["v2", "padding", "missing_padding", "mode", "case", "policy", "time", "counts", "score"],
+)
+def test_reject_incomplete_or_contradictory_padded_evidence(audit, fault):
+    raw = report(audit, audit.ADA)
+    case = raw["cases"]["music_original"]
+    modes = case["policies"][audit.CANDIDATE]
+    if fault == "v2":
+        raw["study"] = "five-stem-cuda-precision-v2"
+    elif fault == "padding":
+        raw["synthesis_fft_batch_policy"]["padded_frames"] = "native"
+    elif fault == "missing_padding":
+        del raw["synthesis_fft_batch_policy"]
+    elif fault == "mode":
+        del modes["padded_frames"]
+    elif fault == "case":
+        del case["performance"]
+    elif fault == "policy":
+        del case["performance"]["all_tail"]
+    elif fault == "time":
+        del case["performance"]["fft64"]["padded"]
+    else:
+        row = modes["padded_frames"]["bass"]
+        row["hash"] = modes["bounded"]["bass"]["hash"]
+        if fault == "counts":
+            row["vs_full"]["elsewhere"] = 2
+        else:
+            row["local"]["windows"]["core"]["peak"] = 0.1
+    with pytest.raises(ValueError):
+        audit.validate(raw, audit.ADA)
 
 
 @pytest.mark.parametrize(

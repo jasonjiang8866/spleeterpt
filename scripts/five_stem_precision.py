@@ -8,9 +8,20 @@ from torch import nn
 from spleeterpt.config import ModelConfig
 
 POLICIES = ("fft64", "d6_piano_drums", "all_tail")
-STUDY = "five-stem-cuda-precision-v2"
-# Keep the historical bounded arm and leave the shared two-mode CLI study alone.
-OVERLAP_ADD = {"bounded": "tail", "bounded_frames": "frames"}
+STUDY = "five-stem-cuda-precision-v3"
+# Hold analysis and model context fixed while crossing synthesis batch and overlap order.
+OVERLAP_ADD = {
+    "bounded": "tail",
+    "bounded_frames": "frames",
+    "padded": "tail",
+    "padded_frames": "frames",
+}
+SYNTHESIS_FFT_BATCH_POLICY = {
+    "bounded": "native",
+    "bounded_frames": "native",
+    "padded": "pad-long-tail",
+    "padded_frames": "pad-long-tail",
+}
 MODES = ("full", *OVERLAP_ADD)
 
 

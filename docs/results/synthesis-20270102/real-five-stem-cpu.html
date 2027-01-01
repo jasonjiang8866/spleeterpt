@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>真实五轨推理 · CPU 校准与拼接验证</title>
+<style>
+:root{--ink:#102f37;--bg:#f3f5f0;--teal:#006956;--warn:#ad441b;--muted:#52676c;--rule:#d7e2dd;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.72 system-ui,"Noto Sans CJK SC",sans-serif}
+main{width:min(1080px,92%);margin:auto;padding:28px 0 42px}
+header,footer,.head,.brand,.signal,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand,.signal{flex-wrap:nowrap;font:bold 18px var(--mono)}.signal{gap:3px}
+.signal i{width:4px;height:11px;border-radius:3px;background:var(--teal)}
+.signal i:nth-child(2){height:24px}.signal i:nth-child(3){height:17px}.signal i:nth-child(4){height:29px}
+.kicker,small{font:600 12px/1.6 var(--mono);letter-spacing:.055em;color:var(--muted)}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--warn)}:focus-visible{outline:3px solid #ac4c15;outline-offset:4px}
+section,article{background:#fff;border:1px solid var(--rule);margin-top:20px;padding:clamp(20px,3vw,36px);border-radius:16px}
+.hero{border:0;color:white;background:#10363c;padding:clamp(24px,4vw,46px)}
+.hero .kicker{color:#94e8cd}.badge{font-size:13px;letter-spacing:.04em;font-weight:700;color:#ffce94;border:1px solid #936d4b;padding:3px 12px;border-radius:25px}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+h1{text-wrap:balance;font-size:clamp(30px,4.25vw,50px);line-height:1.28;letter-spacing:-.035em;margin:20px 0 13px}
+h2{font-size:clamp(21px,2.5vw,28px);letter-spacing:-.025em;line-height:1.4}
+h3{font-size:17px}.hero p{max-width:780px;color:#d1e3e2;font-size:17px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-top:26px;padding-top:23px;border-top:1px solid #406166}
+dt{font-size:14px;color:#c6ddda}.stats dd{font:650 clamp(21px,3vw,34px)/1.4 var(--mono);color:#9aefd5;margin-top:4px}
+.k{color:var(--teal);font:700 14px var(--mono);display:inline-block;margin-right:12px}
+.head{margin-bottom:18px}p.note,.note{font-size:14px;color:var(--muted)}
+code,time,.money{font:600 .93em var(--mono);overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.row{border-bottom:1px solid var(--rule);padding:10px 0;gap:5px}
+.row dt{color:var(--muted)}.row dd{font:600 16px var(--mono)}
+.row.total{color:var(--teal);border-bottom:2px solid var(--teal)}.total dt{font-weight:700;color:inherit}
+.cost{margin:12px 0 18px}.note+.note{margin-top:12px}
+details{border-top:1px solid var(--rule);margin-top:18px;padding-top:14px}
+summary{color:var(--teal);font-weight:700;cursor:pointer}
+footer{font-size:14px;margin:24px 0 0}footer nav{display:flex;gap:14px;flex-wrap:wrap}
+
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0}
+.card{background:#f3f7f5;border-radius:10px;padding:20px}
+.card p{font-size:15px;margin-top:8px}
+.pass,.bad{display:inline-block;font-weight:700;font-size:14px}
+.pass{color:var(--teal)}.bad{color:var(--warn)}
+.marker{font-weight:700;color:var(--warn);background:#fff6e9;padding:15px 20px;border-left:4px solid #d57c36;margin-top:18px}
+ul{padding-left:20px}li{margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0 16px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--rule);text-align:right}
+th{font-size:13px;color:var(--muted);background:#f3f7f5}
+td{font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+.triplet{display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin:18px 0 12px}
+.triplet span{background:#136d62;color:white;border-radius:5px;padding:10px;text-align:center;font:600 15px var(--mono)}
+.triplet span:nth-child(2){background:#275962}.triplet span:last-child{background:#ad481c}
+details>p{margin:10px 0}section>p+p{margin-top:12px}
+@media(max-width:800px){.cards,.grid{grid-template-columns:1fr}.grid{gap:0}.card{padding:14px}}
+@media(max-width:580px){main{padding-top:18px}h1{font-size:clamp(22px,7.1vw,30px)}h1 span{display:block}.hero p{font-size:15px}
+.stats{grid-template-columns:1fr;gap:10px;padding-top:18px}.stats>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stats dd{font-size:19px;margin:0}.row dd{font-size:14px}header{gap:9px}.brand{font-size:16px}
+th,td{padding:10px 3px;font-size:12px}th{font-size:11px}.triplet span{font-size:13px;padding:9px 4px}}
+@media print{body{background:white;font-size:11pt}main{width:100%;padding:0}section,article{break-inside:avoid}*{print-color-adjust:exact}}
+
+tr.hi{background:#e3f7f0;color:#005847;font-weight:700}
+.wrap{max-width:100%;overflow:auto}
+.wrap table{min-width:460px}
+.spectrum{display:grid;grid-template-columns:4em 1fr 4em 2em 2em;gap:10px;align-items:center;margin:12px 0;font-variant-numeric:tabular-nums}
+.spectrum span{text-align:right}.spectrum strong{font-weight:600}
+.band{background:#edf3f0;border-radius:4px;height:14px;overflow:hidden}
+.band i{height:100%;display:block;background:#288575;border-radius:4px}
+.spectrum b{color:var(--teal);text-align:right}.spectrum em{font-style:normal;color:#8f9f9b;text-align:center}
+.spectrum+.note{margin-top:20px}
+article strong{color:#a6f2d0}
+@media(max-width:580px){.spectrum{grid-template-columns:2.5em 1fr 3.6em 1em 1em;gap:6px;font-size:14px}
+.stats dt{font-size:13px}.wrap table{min-width:380px}.badge{font-size:12px}.card p{font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>SpleeterPT</div>
+<small>2027.01.02 &nbsp;·&nbsp; SGT / UTC+8</small></header>
+
+<article class="hero">
+<div class="head"><span class="kicker">FIVE STEMS &nbsp;/&nbsp; CPU &nbsp;/&nbsp; v3</span><span class="badge">真实输入 · 校准集</span></div>
+<h1>保留三帧，五轨接缝差异归零</h1>
+<p>用原始录音和五轨模型实测。候选精度下，分块累加在接缝处产生 <strong>9,625</strong> 个逐位差异。保留最后三帧再相加，输出与整段推理逐位相同。单独补齐逆变换尾批，在本次 CPU 上没有改变输出。</p>
+<dl class="stats"><div><dt>通过冻结 TF 容差</dt><dd>25 / 25</dd></div><div><dt>通过本机 TF 容差</dt><dd>25 / 25</dd></div><div><dt>独立复算的五轨输出</dt><dd>375 / 375</dd></div></dl>
+</article>
+<section><div class="head"><h2><span class="k">01</span>把尾批大小和拼接顺序分开</h2><small>01 RECORDING · 05 CASES</small></div>
+<p>原曲长约 10.88 秒，单次推理就能覆盖。为了触发末批处理，将同一首录音重复到 1,048,713 个立体声采样点。另设原曲前 2,000 点、静音、边界脉冲。五个输入各有五轨，只有跨窗口的五条波形会触发补齐。</p>
+<div class="triplet" aria-label="跨窗口样例的三批帧，示意图不按比例"><span>512 帧</span><span>512 帧</span><span>5 帧</span></div>
+<p class="note">固定模型和分析方式。补齐时只在掩码之后添加 507 帧零频谱，逆变换后立即裁掉，再加 Hann 窗。比较基准为同一精度策略的整段 PyTorch 推理。</p>
+<table><thead><tr><th scope="col">末批</th><th scope="col">拼接</th><th scope="col">逐位相同</th><th scope="col">接缝差异</th><th scope="col">接缝外</th></tr></thead><tbody>
+<tr><td>5 帧</td><td>累加</td><td>20/25</td><td>9,625</td><td>0</td></tr>
+<tr><td>补齐</td><td>累加</td><td>20/25</td><td>9,625</td><td>0</td></tr>
+<tr><td>5 帧</td><td>三帧</td><td>25/25</td><td>0</td><td>0</td></tr>
+<tr class="hi"><td>补齐</td><td>三帧</td><td>25/25</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<p class="note">以每个声道的 float32 值为计数单位，包括带符号的零。三种精度策略下，固定拼接方式再切换补齐，跨窗口 5/5 和对照组 20/20 都逐位相同。</p></section>
+<section><div class="head"><h2><span class="k">02</span>五轨分别消除了多少差异</h2><small>跨窗口 · 逐位比较</small></div>
+<p class="note">候选精度，同样的 5 帧末批。色条为累加尾部时的接缝差异，右侧是保留三帧后的结果。</p>
+<div class="spectrum"><strong>人声</strong><div class="band"><i style="width:62.9%"></i></div><span>1,459</span><em>→</em><b>0</b></div>
+<div class="spectrum"><strong>钢琴</strong><div class="band"><i style="width:85.2%"></i></div><span>1,978</span><em>→</em><b>0</b></div>
+<div class="spectrum"><strong>鼓</strong><div class="band"><i style="width:88.9%"></i></div><span>2,063</span><em>→</em><b>0</b></div>
+<div class="spectrum"><strong>贝斯</strong><div class="band"><i style="width:100.0%"></i></div><span>2,321</span><em>→</em><b>0</b></div>
+<div class="spectrum"><strong>其他</strong><div class="band"><i style="width:77.7%"></i></div><span>1,804</span><em>→</em><b>0</b></div>
+<p class="note">累加路径先把上一块末尾求和。三帧路径保留上一块最后三帧加窗后的数据，与新块一起折叠求和，恢复整段推理的加法顺序。这里的逐位差异没有导致候选输出超出 TF 容差。</p></section>
+<section><div class="head"><h2><span class="k">03</span>原曲第 198–202 帧</h2><small>核心区间 · 从 0 计帧</small></div>
+<p>核心区间为每声道 [201728, 203776)，共 4,096 个标量。下表对比 FFT64 与候选精度在「补齐 + 三帧」路径上的超差数。原曲只有一个窗口，这里的改善来自精度策略。此次未重做逐层 logits 替换。</p>
+<div class="wrap" tabindex="0" role="region" aria-label="可左右滚动查看完整表格">
+<table><thead><tr><th scope="col">音轨</th><th scope="col">核心 · 冻结</th><th scope="col">核心 · 本机</th><th scope="col">整曲 · 冻结</th><th scope="col">整曲 · 本机</th></tr></thead><tbody>
+<tr><td>人声</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>钢琴</td><td>0</td><td>0</td><td>7 → 0</td><td>12 → 0</td></tr>
+<tr class="hi"><td>鼓</td><td>314 → 0</td><td>305 → 0</td><td>580 → 0</td><td>693 → 0</td></tr>
+<tr><td>贝斯</td><td>0</td><td>0</td><td>788 → 0</td><td>815 → 0</td></tr>
+<tr><td>其他</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+</tbody></table>
+</div>
+<p class="note">核心区间内，基线的超差集中在鼓。贝斯在核心区间内已通过，整段仍有超差。只检查第 198–202 帧会漏掉这部分问题。</p></section>
+<section><div class="head"><h2><span class="k">04</span>双参考校准</h2><small>误差比 ≤ 1 才通过</small></div>
+<p>FFT64 提高分析 FFT 精度。候选再提高五轨最后一个解码块 D6 和钢琴、鼓输出层的精度。每个标量的绝对误差上限为 10⁻⁵ + 10⁻⁴ × 参考绝对值，整条双声道波形必须全部通过。</p>
+<div class="wrap" tabindex="0" role="region" aria-label="可左右滚动查看完整表格">
+<table><thead><tr><th scope="col">补齐 + 三帧</th><th scope="col">冻结</th><th scope="col">本机</th><th scope="col">冻结峰值</th><th scope="col">本机峰值</th></tr></thead><tbody>
+<tr><td>FFT64 基线</td><td>20/25</td><td>19/25</td><td>1.9595</td><td>1.9382</td></tr>
+<tr class="hi"><td>D6 + 钢琴与鼓</td><td>25/25</td><td>25/25</td><td>0.9043</td><td>0.9331</td></tr>
+<tr><td>全部尾层</td><td>25/25</td><td>25/25</td><td>0.8933</td><td>0.9216</td></tr>
+</tbody></table>
+</div>
+<p class="note">候选消除冻结参考 3,109 处、本机参考 3,314 处超差，均无新增超差。两份参考下最接近阈值的都是跨窗口钢琴。峰值是绝对误差与允许误差之比。</p>
+<details><summary>FFT64 基线 · 五条路径与实测用时</summary>
+<div class="wrap" tabindex="0" role="region" aria-label="可左右滚动查看完整表格">
+<table><thead><tr><th scope="col">路径</th><th scope="col">冻结超差</th><th scope="col">本机超差</th><th scope="col">逐位相同</th><th scope="col">用时</th></tr></thead><tbody>
+<tr><td>整段推理</td><td>3,109</td><td>3,314</td><td>—</td><td>9.84 s</td></tr>
+<tr><td>直接逆变换 · 累加</td><td>3,109</td><td>3,314</td><td>20/25</td><td>9.15 s</td></tr>
+<tr><td>补齐 · 累加</td><td>3,109</td><td>3,314</td><td>20/25</td><td>8.98 s</td></tr>
+<tr><td>直接逆变换 · 三帧</td><td>3,109</td><td>3,314</td><td>25/25</td><td>8.41 s</td></tr>
+<tr class="hi"><td>补齐 · 三帧</td><td>3,109</td><td>3,314</td><td>25/25</td><td>10.10 s</td></tr>
+</tbody></table>
+</div>
+</details>
+<details><summary>D6 + 钢琴与鼓 · 五条路径与实测用时</summary>
+<div class="wrap" tabindex="0" role="region" aria-label="可左右滚动查看完整表格">
+<table><thead><tr><th scope="col">路径</th><th scope="col">冻结超差</th><th scope="col">本机超差</th><th scope="col">逐位相同</th><th scope="col">用时</th></tr></thead><tbody>
+<tr><td>整段推理</td><td>0</td><td>0</td><td>—</td><td>10.49 s</td></tr>
+<tr><td>直接逆变换 · 累加</td><td>0</td><td>0</td><td>20/25</td><td>9.45 s</td></tr>
+<tr><td>补齐 · 累加</td><td>0</td><td>0</td><td>20/25</td><td>9.27 s</td></tr>
+<tr><td>直接逆变换 · 三帧</td><td>0</td><td>0</td><td>25/25</td><td>8.77 s</td></tr>
+<tr class="hi"><td>补齐 · 三帧</td><td>0</td><td>0</td><td>25/25</td><td>10.78 s</td></tr>
+</tbody></table>
+</div>
+</details>
+<details><summary>全部尾层 · 五条路径与实测用时</summary>
+<div class="wrap" tabindex="0" role="region" aria-label="可左右滚动查看完整表格">
+<table><thead><tr><th scope="col">路径</th><th scope="col">冻结超差</th><th scope="col">本机超差</th><th scope="col">逐位相同</th><th scope="col">用时</th></tr></thead><tbody>
+<tr><td>整段推理</td><td>0</td><td>0</td><td>—</td><td>11.75 s</td></tr>
+<tr><td>直接逆变换 · 累加</td><td>0</td><td>0</td><td>20/25</td><td>9.17 s</td></tr>
+<tr><td>补齐 · 累加</td><td>0</td><td>0</td><td>20/25</td><td>10.21 s</td></tr>
+<tr><td>直接逆变换 · 三帧</td><td>0</td><td>0</td><td>25/25</td><td>9.54 s</td></tr>
+<tr class="hi"><td>补齐 · 三帧</td><td>0</td><td>0</td><td>25/25</td><td>10.50 s</td></tr>
+</tbody></table>
+</div>
+</details>
+<p class="note">各路径用时为五个输入各测一次的总和，包含冷启动调用，文件路径还包含浮点 WAV 读写。无法据此判断性能优劣。</p></section>
+<section><div class="head"><h2><span class="k">05</span>哪些结论可以带到 CUDA</h2><small>校准 ≠ 发布</small></div>
+<div class="cards"><div class="card"><h3>已核验 · CPU</h3><p>校验原始输入、解码结果、冻结参考、官方图和转换权重。独立指定精度层后重跑 375 条波形，复核输出摘要与冻结评分，并重计 300 组分块差异。本机 TF 仅在首轮评分。</p></div>
+<div class="card"><h3>待验证 · CUDA</h3><p>固定合成频谱实验中，GPU 还需要补齐尾批。下一轮用同一份真实输入对照四种组合，分别核验接缝、接缝外、五轨双参考和显存峰值。</p></div></div>
+<p class="marker">一份录音及其变体无法证明泛化能力。保留集未开启，发布门槛和默认推理路径保持不变。</p>
+<details><summary>环境与复现信息</summary>
+<p>PyTorch 2.8.0+cpu · TensorFlow 2.18.1 · NumPy 2.0.2 · 2 个 PyTorch 线程 · TF oneDNN 关闭。</p>
+<p>工作树基于 <code>fa8e880</code>，测量时包含本次变更。汇总 JSON 记录测量代码的 SHA-256。原始和解码音频、模型输出及逐点数据均未附入。</p>
+</details></section>
+<footer><span>SpleeterPT &nbsp; / &nbsp; 五轨合成验证</span><nav><a href="real-five-stem-cpu.json">同目录汇总 JSON</a><a href="../../../runpod/precision-relay.md">仓库复现实验说明</a></nav></footer>
+</main></body></html>

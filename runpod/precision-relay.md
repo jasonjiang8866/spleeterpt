@@ -140,12 +140,79 @@ and the ciphertext checksum when available. On a later authorized mount,
 verify the receipt before using `precision_volume.cleanup`. Do not use wildcard
 deletion, guess a missing checksum, or create extra compute for cleanup.
 
-## Three-path calibration (v2)
+## Real five-stem synthesis grid (v3)
+
+[Real input and independent CPU replay (Chinese)](../docs/results/synthesis-20270102/real-five-stem-cpu.html)
+· [Aggregate measurements](../docs/results/synthesis-20270102/real-five-stem-cpu.json)
+
+The private workflow uses the original MP3 and five pinned calibration cases.
+Each of the three precision policies runs a full reference and four independent
+file passes per case. Only the inverse transform and overlap-add change within
+the file grid. The analysis policy stays at `auto` and `wide_fft=True`.
+
+| Mode | Last inverse batch | Overlap-add |
+| --- | --- | --- |
+| `full` | Full input | Full fold |
+| `bounded` | Native | Summed tail |
+| `bounded_frames` | Native | Last three windowed frames |
+| `padded` | Pad to 512 frames, then trim | Summed tail |
+| `padded_frames` | Pad to 512 frames, then trim | Last three windowed frames |
+
+To opt in on a matching five-stem model, pass
+`synthesis_fft_batch_policy="pad-long-tail", overlap_add="frames"` to
+`separate_file` or `separate_iter`. The default remains native inverse
+batching with a summed tail. Only the partial final block of a multi-window
+input gets extra zero spectra **after masking**. The extra frames are removed
+before the Hann window. A single-window example cannot test this padding.
+
+Each device produces 375 stereo predictions and 750 comparisons with frozen
+and local TF. For `d6_piano_drums`, read `candidate_padded_frames_exact`
+(25/25 vs the full prediction) separately from `candidate_padded_frames_passed`
+(25/25 for each TF reference). The stricter `candidate_passed` spans all five
+modes. A successful workflow can still fail any of these numerical checks.
+Check `full_agreement` inside and outside joins and the original mix's five
+stem scores in `original_windows` for the core of frames 198–202. In
+`full_agreement`, `padding_restored` and `padding_lost` compare
+`bounded_frames` to `padded_frames`. The older `restored` and `lost`
+compare `bounded` to `bounded_frames`.
+
+Only the five `music_multiwindow` waveforms exercise the padded inverse
+batch. Read `synthesis_breakdown` for their per-stem bit differences and
+TF violations. The other 20 waveforms are controls. Their
+`unchanged_by_padding` counts should both be 20 when comparing like-for-like
+overlap policies. An unexpected difference needs investigation even if the
+waveform still meets the reference tolerance.
+
+The `performance` fields sum one wall-clock observation per case, including
+cold calls and the bounded WAV round trip. CUDA is synchronized before and
+after each call. The maximum per-call PyTorch allocated-memory peak includes
+resident weights and excludes non-PyTorch allocations. CPU reports use null
+for the CUDA peak. These observations are diagnostic, with no speed ranking.
+The run never opens the holdout or grants release eligibility. The private
+workflow still requires a 4090 and Blackwell MIG. The synthetic-only 5090
+option does not apply to this workflow.
+
+For a local CPU run use the same private inputs, outside the checkout.
+
+```sh
+umask 077
+export TF_ENABLE_ONEDNN_OPTS=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+export TF_NUM_INTRAOP_THREADS=2 TF_NUM_INTEROP_THREADS=1
+python scripts/study_cuda_precision.py "$WEIGHTS" "$UPSTREAM" "$FROZEN" \
+  --device cpu --audio "$AUDIO" --output "$PRIVATE_REPORT"
+python scripts/verify_cpu_precision.py "$WEIGHTS" "$UPSTREAM" "$FROZEN" \
+  "$AUDIO" "$PRIVATE_REPORT" "$PRIVATE_VERIFICATION"
+```
+
+Keep raw hashes, prediction details and calibration inputs private.
+The v3 comparator rejects older schemas.
+
+## Historical three-path calibration (v2)
 
 [Interactive protocol in Chinese](../docs/results/frame-history-20261228/cuda-pair.html)
 (download the HTML and open locally).
 
-The existing worker calls `study_cuda_precision.py` once per device. In that
+The v2 worker called `study_cuda_precision.py` once per device. In that
 invocation each of five cases runs all three precision policies through:
 
 | Mode | Inference | Reference for bit comparisons |
@@ -160,7 +227,7 @@ the current case's full CPU predictions for comparison. This study does not
 measure peak streaming memory. The added work stays within the existing
 deadline and uses the same leases and private handoff. No automatic retries.
 
-The worker and runner both require v2 coverage and the exact mode mapping.
+The v2 worker and runner required v2 coverage and the exact mode mapping.
 The comparator exports the following aggregate evidence:
 
 * `devices.<gpu>.full_agreement.<policy>` counts exact waveforms, changed

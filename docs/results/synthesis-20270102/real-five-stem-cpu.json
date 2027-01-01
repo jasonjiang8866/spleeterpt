@@ -1,0 +1,1906 @@
+{
+  "study": "five-stem-cuda-precision-v3",
+  "device": "cpu",
+  "tensorflow": "2.18.1",
+  "torch": "2.8.0+cpu",
+  "numpy": "2.0.2",
+  "torch_threads": 2,
+  "tf_enable_onednn_opts": "0",
+  "overlap_add": {
+    "bounded": "tail",
+    "bounded_frames": "frames",
+    "padded": "tail",
+    "padded_frames": "frames"
+  },
+  "synthesis_fft_batch_policy": {
+    "bounded": "native",
+    "bounded_frames": "native",
+    "padded": "pad-long-tail",
+    "padded_frames": "pad-long-tail"
+  },
+  "source_commit": "fa8e8803667aee9af10867840eaee8c40941073e",
+  "source_modified": true,
+  "atol": 1e-05,
+  "rtol": 0.0001,
+  "holdout_opened": false,
+  "release_eligible": false,
+  "measured_files_sha256": {
+    "src/spleeterpt/streaming.py": "eb72ae150fc3061d43ba8dce49071ff9e62a0b44ebc03172aa9fa0a3fccb21c0",
+    "scripts/five_stem_precision.py": "8010a31af768532c1621e10d638b00e07371670f74bff96b529af9a9e7412d96",
+    "scripts/study_cuda_precision.py": "61f84314460b60abf742f59a54eb978b90c7ab9158d6fb5c63829d9bc802af3f"
+  },
+  "description": "CPU calibration only, measured on working tree over source_commit. One original recording, repeated multi-window and short variants, silence and boundary impulses. Independent CPU replay checks prediction digests, frozen scores and bit changes. Local TF reference scored in primary pass only.",
+  "stereo_samples": {
+    "boundary_impulses": 8201,
+    "music_multiwindow": 1048713,
+    "music_original": 479832,
+    "music_short": 2000,
+    "silence": 4097
+  },
+  "original_regions": {
+    "core": [
+      201728,
+      203776
+    ],
+    "support": [
+      198657,
+      206848
+    ],
+    "comparison": [
+      322560,
+      324608
+    ],
+    "piano": [
+      769593,
+      770210
+    ]
+  },
+  "policy": {
+    "fft64": {
+      "agreement": {
+        "bounded": {
+          "exact": 20,
+          "at_joins": 9733,
+          "elsewhere": 0
+        },
+        "bounded_frames": {
+          "exact": 25,
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "padded": {
+          "exact": 20,
+          "at_joins": 9733,
+          "elsewhere": 0
+        },
+        "padded_frames": {
+          "exact": 25,
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "restored": 5,
+        "lost": 0,
+        "padding_restored": 0,
+        "padding_lost": 0
+      },
+      "breakdown": {
+        "single_window_waveforms": 20,
+        "unchanged_by_padding": {
+          "padded": 20,
+          "padded_frames": 20
+        },
+        "music_multiwindow": {
+          "bounded": {
+            "vocals": {
+              "at_joins": 1552,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 1973,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 6
+              }
+            },
+            "drums": {
+              "at_joins": 2131,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 856,
+                "local": 859
+              }
+            },
+            "bass": {
+              "at_joins": 2261,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 878,
+                "local": 929
+              }
+            },
+            "other": {
+              "at_joins": 1816,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "bounded_frames": {
+            "vocals": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 6
+              }
+            },
+            "drums": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 856,
+                "local": 859
+              }
+            },
+            "bass": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 878,
+                "local": 929
+              }
+            },
+            "other": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "padded": {
+            "vocals": {
+              "at_joins": 1552,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 1973,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 6
+              }
+            },
+            "drums": {
+              "at_joins": 2131,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 856,
+                "local": 859
+              }
+            },
+            "bass": {
+              "at_joins": 2261,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 878,
+                "local": 929
+              }
+            },
+            "other": {
+              "at_joins": 1816,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "padded_frames": {
+            "vocals": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 6
+              }
+            },
+            "drums": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 856,
+                "local": 859
+              }
+            },
+            "bass": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 878,
+                "local": 929
+              }
+            },
+            "other": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          }
+        },
+        "multiwindow_unchanged_by_padding": {
+          "padded": 5,
+          "padded_frames": 5
+        }
+      },
+      "modes": {
+        "full": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 20,
+            "failed": 3109,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9595304962717814,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 19,
+            "failed": 3314,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9382103269106772,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "seconds": 9.842199
+        },
+        "bounded": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 20,
+            "failed": 3109,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9595304962717814,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 19,
+            "failed": 3314,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9382103269106772,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "seconds": 9.151347
+        },
+        "bounded_frames": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 20,
+            "failed": 3109,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9595304962717814,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 19,
+            "failed": 3314,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9382103269106772,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "seconds": 8.410947
+        },
+        "padded": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 20,
+            "failed": 3109,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9595304962717814,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 19,
+            "failed": 3314,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9382103269106772,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "seconds": 8.982648
+        },
+        "padded_frames": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 20,
+            "failed": 3109,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9595304962717814,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 19,
+            "failed": 3314,
+            "fixed": 0,
+            "new": 0,
+            "peak": 1.9382103269106772,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "drums"
+          },
+          "seconds": 10.101822
+        }
+      },
+      "padded_frames_original_windows": {
+        "frozen": {
+          "vocals": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.3251165812002564
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.3251165812002564
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.05116189389801937
+            }
+          },
+          "piano": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.3170655490056057
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.3170655490056057
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.08025530273890842
+            }
+          },
+          "drums": {
+            "core": {
+              "failed": 314,
+              "fixed": 0,
+              "new": 0,
+              "peak": 1.5278812744510073
+            },
+            "support": {
+              "failed": 314,
+              "fixed": 0,
+              "new": 0,
+              "peak": 1.5278812744510073
+            },
+            "comparison": {
+              "failed": 67,
+              "fixed": 0,
+              "new": 0,
+              "peak": 1.3716350735418954
+            }
+          },
+          "bass": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.9862059605665934
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.9862059605665934
+            },
+            "comparison": {
+              "failed": 101,
+              "fixed": 0,
+              "new": 0,
+              "peak": 1.0538028278645748
+            }
+          },
+          "other": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.03840367314268794
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.09697412034619023
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.03538322761604411
+            }
+          }
+        },
+        "local": {
+          "vocals": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.2542001617761332
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.2542001617761332
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.05592111322778803
+            }
+          },
+          "piano": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.2570589387532923
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.27293864610116586
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.07959851249012932
+            }
+          },
+          "drums": {
+            "core": {
+              "failed": 305,
+              "fixed": 0,
+              "new": 0,
+              "peak": 1.5423758498508322
+            },
+            "support": {
+              "failed": 305,
+              "fixed": 0,
+              "new": 0,
+              "peak": 1.5423758498508322
+            },
+            "comparison": {
+              "failed": 149,
+              "fixed": 0,
+              "new": 0,
+              "peak": 1.4088160793016957
+            }
+          },
+          "bass": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.9796193331489942
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.9796193331489942
+            },
+            "comparison": {
+              "failed": 101,
+              "fixed": 0,
+              "new": 0,
+              "peak": 1.0457308416218944
+            }
+          },
+          "other": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.037902555698172316
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.08786956695666052
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.03591089589619121
+            }
+          }
+        }
+      },
+      "padded_frames_failed": {
+        "boundary_impulses": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "music_multiwindow": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 856,
+            "bass": 878,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 6,
+            "drums": 859,
+            "bass": 929,
+            "other": 0
+          }
+        },
+        "music_original": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 7,
+            "drums": 580,
+            "bass": 788,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 12,
+            "drums": 693,
+            "bass": 815,
+            "other": 0
+          }
+        },
+        "music_short": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "silence": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      }
+    },
+    "d6_piano_drums": {
+      "agreement": {
+        "bounded": {
+          "exact": 20,
+          "at_joins": 9625,
+          "elsewhere": 0
+        },
+        "bounded_frames": {
+          "exact": 25,
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "padded": {
+          "exact": 20,
+          "at_joins": 9625,
+          "elsewhere": 0
+        },
+        "padded_frames": {
+          "exact": 25,
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "restored": 5,
+        "lost": 0,
+        "padding_restored": 0,
+        "padding_lost": 0
+      },
+      "breakdown": {
+        "single_window_waveforms": 20,
+        "unchanged_by_padding": {
+          "padded": 20,
+          "padded_frames": 20
+        },
+        "music_multiwindow": {
+          "bounded": {
+            "vocals": {
+              "at_joins": 1459,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 1978,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "drums": {
+              "at_joins": 2063,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "bass": {
+              "at_joins": 2321,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "other": {
+              "at_joins": 1804,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "bounded_frames": {
+            "vocals": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "drums": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "bass": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "other": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "padded": {
+            "vocals": {
+              "at_joins": 1459,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 1978,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "drums": {
+              "at_joins": 2063,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "bass": {
+              "at_joins": 2321,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "other": {
+              "at_joins": 1804,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "padded_frames": {
+            "vocals": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "drums": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "bass": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "other": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          }
+        },
+        "multiwindow_unchanged_by_padding": {
+          "padded": 5,
+          "padded_frames": 5
+        }
+      },
+      "modes": {
+        "full": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.9043444373024562,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9331339619549057,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 10.488259
+        },
+        "bounded": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.9043444373024562,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9331339619549057,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 9.450307
+        },
+        "bounded_frames": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.9043444373024562,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9331339619549057,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 8.772738
+        },
+        "padded": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.9043444373024562,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9331339619549057,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 9.270226
+        },
+        "padded_frames": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.9043444373024562,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9331339619549057,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 10.775307
+        }
+      },
+      "padded_frames_original_windows": {
+        "frozen": {
+          "vocals": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.27191153994856143
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.27191153994856143
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.03537053897216129
+            }
+          },
+          "piano": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.26523710132767114
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.26523710132767114
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.037038297200537036
+            }
+          },
+          "drums": {
+            "core": {
+              "failed": 0,
+              "fixed": 314,
+              "new": 0,
+              "peak": 0.16474993880422031
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 314,
+              "new": 0,
+              "peak": 0.29176360174001703
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 67,
+              "new": 0,
+              "peak": 0.44717908185268374
+            }
+          },
+          "bass": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.14255676813587673
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.2985696979804187
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 101,
+              "new": 0,
+              "peak": 0.299547875545257
+            }
+          },
+          "other": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.01956969090793226
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.06460903780176112
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.021367250433652403
+            }
+          }
+        },
+        "local": {
+          "vocals": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.1783025932029709
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.1783025932029709
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.0372367936379081
+            }
+          },
+          "piano": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.17440340794398748
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.18598236291398476
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.03410820704522066
+            }
+          },
+          "drums": {
+            "core": {
+              "failed": 0,
+              "fixed": 305,
+              "new": 0,
+              "peak": 0.1824356852079447
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 305,
+              "new": 0,
+              "peak": 0.2979380740035188
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 149,
+              "new": 0,
+              "peak": 0.714250525557123
+            }
+          },
+          "bass": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.1448779918740104
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.29677833295794653
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 101,
+              "new": 0,
+              "peak": 0.5081233167606019
+            }
+          },
+          "other": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.02073544632629246
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.05269572030595118
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.024664955473131068
+            }
+          }
+        }
+      },
+      "padded_frames_failed": {
+        "boundary_impulses": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "music_multiwindow": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "music_original": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "music_short": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "silence": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      }
+    },
+    "all_tail": {
+      "agreement": {
+        "bounded": {
+          "exact": 20,
+          "at_joins": 9654,
+          "elsewhere": 0
+        },
+        "bounded_frames": {
+          "exact": 25,
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "padded": {
+          "exact": 20,
+          "at_joins": 9654,
+          "elsewhere": 0
+        },
+        "padded_frames": {
+          "exact": 25,
+          "at_joins": 0,
+          "elsewhere": 0
+        },
+        "restored": 5,
+        "lost": 0,
+        "padding_restored": 0,
+        "padding_lost": 0
+      },
+      "breakdown": {
+        "single_window_waveforms": 20,
+        "unchanged_by_padding": {
+          "padded": 20,
+          "padded_frames": 20
+        },
+        "music_multiwindow": {
+          "bounded": {
+            "vocals": {
+              "at_joins": 1494,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 1957,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "drums": {
+              "at_joins": 2122,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "bass": {
+              "at_joins": 2268,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "other": {
+              "at_joins": 1813,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "bounded_frames": {
+            "vocals": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "drums": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "bass": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "other": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "padded": {
+            "vocals": {
+              "at_joins": 1494,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 1957,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "drums": {
+              "at_joins": 2122,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "bass": {
+              "at_joins": 2268,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "other": {
+              "at_joins": 1813,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          },
+          "padded_frames": {
+            "vocals": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "piano": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "drums": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "bass": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            },
+            "other": {
+              "at_joins": 0,
+              "elsewhere": 0,
+              "failed": {
+                "frozen": 0,
+                "local": 0
+              }
+            }
+          }
+        },
+        "multiwindow_unchanged_by_padding": {
+          "padded": 5,
+          "padded_frames": 5
+        }
+      },
+      "modes": {
+        "full": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.8933239260501047,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9216024110198647,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 11.74771
+        },
+        "bounded": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.8933239260501047,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9216024110198647,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 9.172188
+        },
+        "bounded_frames": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.8933239260501047,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9216024110198647,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 9.544367
+        },
+        "padded": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.8933239260501047,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9216024110198647,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 10.211428
+        },
+        "padded_frames": {
+          "frozen": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3109,
+            "new": 0,
+            "peak": 0.8933239260501047,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "local": {
+            "waveforms": 25,
+            "passed": 25,
+            "failed": 0,
+            "fixed": 3314,
+            "new": 0,
+            "peak": 0.9216024110198647,
+            "worst_case": "music_multiwindow",
+            "worst_stem": "piano"
+          },
+          "seconds": 10.495247
+        }
+      },
+      "padded_frames_original_windows": {
+        "frozen": {
+          "vocals": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.31210830743124224
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.31210830743124224
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.03587137238649171
+            }
+          },
+          "piano": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.305066819743976
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.305066819743976
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.039140460983036245
+            }
+          },
+          "drums": {
+            "core": {
+              "failed": 0,
+              "fixed": 314,
+              "new": 0,
+              "peak": 0.17081988086142885
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 314,
+              "new": 0,
+              "peak": 0.312189281388472
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 67,
+              "new": 0,
+              "peak": 0.5498882391284381
+            }
+          },
+          "bass": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.15050995658024868
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.313818738609096
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 101,
+              "new": 0,
+              "peak": 0.38541678328583223
+            }
+          },
+          "other": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.01694875016133419
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.07247521371811497
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.024326981128148975
+            }
+          }
+        },
+        "local": {
+          "vocals": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.20908267484610885
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.20908267484610885
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.04078315493675649
+            }
+          },
+          "piano": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.22004962160992217
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.22004962160992217
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.032147827144391815
+            }
+          },
+          "drums": {
+            "core": {
+              "failed": 0,
+              "fixed": 305,
+              "new": 0,
+              "peak": 0.19728525018125392
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 305,
+              "new": 0,
+              "peak": 0.3218181595423846
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 149,
+              "new": 0,
+              "peak": 0.8271813068053745
+            }
+          },
+          "bass": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.12737985853968264
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.35676105615884457
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 101,
+              "new": 0,
+              "peak": 0.5938893543029964
+            }
+          },
+          "other": {
+            "core": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.024259961678561724
+            },
+            "support": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.05580600758765204
+            },
+            "comparison": {
+              "failed": 0,
+              "fixed": 0,
+              "new": 0,
+              "peak": 0.02548222510742566
+            }
+          }
+        }
+      },
+      "padded_frames_failed": {
+        "boundary_impulses": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "music_multiwindow": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "music_original": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "music_short": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        },
+        "silence": {
+          "frozen": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          },
+          "local": {
+            "vocals": 0,
+            "piano": 0,
+            "drums": 0,
+            "bass": 0,
+            "other": 0
+          }
+        }
+      }
+    }
+  },
+  "replay": {
+    "outputs_and_frozen_scores": 375,
+    "bounded_counters": 300
+  }
+}

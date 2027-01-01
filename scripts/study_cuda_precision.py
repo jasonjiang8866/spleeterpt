@@ -7,13 +7,22 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from contextlib import closing, nullcontext
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 import torch
-from five_stem_precision import MODES, OVERLAP_ADD, POLICIES, STUDY, FiveStemPrecision, boundaries
+from five_stem_precision import (
+    MODES,
+    OVERLAP_ADD,
+    POLICIES,
+    STUDY,
+    SYNTHESIS_FFT_BATCH_POLICY,
+    FiveStemPrecision,
+    boundaries,
+)
 from study_frame_grid import (
     ATOL,
     CONFIG,
@@ -72,7 +81,14 @@ def predict(probe, wave, mode):
         sf.write(wav, wave.numpy().T, CONFIG.sample_rate, subtype="FLOAT")
         if pcm_hash(audio.read_audio(wav, CONFIG.sample_rate).numpy()) != pcm_hash(wave.numpy()):
             raise ValueError("Bounded input changed")
-        separate_file(probe, wav, root / mode, wide_fft=True, overlap_add=OVERLAP_ADD[mode])
+        separate_file(
+            probe,
+            wav,
+            root / mode,
+            wide_fft=True,
+            overlap_add=OVERLAP_ADD[mode],
+            synthesis_fft_batch_policy=SYNTHESIS_FFT_BATCH_POLICY[mode],
+        )
         return read_outputs(root, mode, wave.shape[-1])
 
 
@@ -86,15 +102,33 @@ def differences(full, bounded):
     return {"at_joins": inside, "elsewhere": int(changed.sum()) - inside}
 
 
-def score_case(probes, wave, frozen, local):
+def timed_predict(probe, wave, mode, device):
+    """One end-to-end observation, including the bounded file round trip and cold calls."""
+    if device == "cuda":
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
+    start = time.perf_counter()
+    out = predict(probe, wave, mode)
+    if device == "cuda":
+        torch.cuda.synchronize()
+    seconds = time.perf_counter() - start
+    return out, {
+        "seconds": seconds,
+        "peak_allocated_bytes": torch.cuda.max_memory_allocated() if device == "cuda" else None,
+    }
+
+
+def score_case(probes, wave, frozen, local, device):
     # The diagnostic keeps full CPU predictions only for this calibration case.
     # The bounded paths still read and write real float files independently.
     full = {}
     results = {policy: {} for policy in POLICIES}
+    performance = {policy: {} for policy in POLICIES}
     for mode in MODES:
-        baseline = predict(probes["fft64"], wave, mode)
         for policy in POLICIES:
-            out = baseline if policy == "fft64" else predict(probes[policy], wave, mode)
+            out, performance[policy][mode] = timed_predict(probes[policy], wave, mode, device)
+            if policy == "fft64":
+                baseline = out
             if set(out) != set(STEMS):
                 raise ValueError("Incomplete five-stem output")
             if mode == "full":
@@ -110,7 +144,7 @@ def score_case(probes, wave, frozen, local):
                     track[stem]["vs_full"] = differences(full[policy][stem], out[stem])
             del out
         del baseline
-    return results
+    return results, performance
 
 
 def hardware(device, expected, *, progress=lambda stage: None, synthesis=False):
@@ -226,6 +260,7 @@ def run(args):
     result = {
         "study": STUDY,
         "overlap_add": dict(OVERLAP_ADD),
+        "synthesis_fft_batch_policy": dict(SYNTHESIS_FFT_BATCH_POLICY),
         "device": args.device,
         "runtime": runtime,
         "driver": driver,
@@ -255,11 +290,13 @@ def run(args):
     ):
         for name, wave in inputs.items():
             local = oracle.separate(wave)
+            policies, performance = score_case(probes, wave, frozen[name], local, args.device)
             result["cases"][name] = {
                 "input": pcm_hash(wave.numpy()),
                 "samples": wave.shape[-1],
                 "local": fingerprints(local),
-                "policies": score_case(probes, wave, frozen[name], local),
+                "policies": policies,
+                "performance": performance,
             }
             print(name, "measured", flush=True)
     return result
