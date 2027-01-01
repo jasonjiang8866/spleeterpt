@@ -143,11 +143,15 @@ def test_score_all_paths_and_track_changes(runner, monkeypatch):
         return out
 
     monkeypatch.setattr(runner, "predict", fake)
-    scores = runner.score_case({p: p for p in runner.POLICIES}, torch.zeros(2, 8), frozen, local)
+    scores, costs = runner.score_case(
+        {p: p for p in runner.POLICIES}, torch.zeros(2, 8), frozen, local, "cpu"
+    )
     assert calls == [(p, m) for m in runner.MODES for p in runner.POLICIES]
     for p in runner.POLICIES:
         for m in runner.MODES:
             path = scores[p][m]
+            assert costs[p][m]["seconds"] > 0
+            assert costs[p][m]["peak_allocated_bytes"] is None
             assert set(path) == set(frozen)
             assert path["vocals"]["local"]["failed"] == 1
             assert path["vocals"]["frozen"]["failed"] == 0
@@ -163,25 +167,53 @@ def test_replay_routes_each_file_mode_and_keeps_cli_defaults(runner, monkeypatch
     wave = torch.tensor([[0.0, 0.25], [-0.0, -0.5]])
     calls = []
 
-    def write(probe, source, destination, *, wide_fft, overlap_add):
+    def write(probe, source, destination, *, wide_fft, overlap_add, synthesis_fft_batch_policy):
         assert probe == "probe" and wide_fft
-        calls.append((destination.name, overlap_add))
+        calls.append((destination.name, overlap_add, synthesis_fft_batch_policy))
         destination.mkdir()
         for stem in runner.STEMS:
             (destination / f"{stem}.wav").write_bytes(source.read_bytes())
         assert sf.info(source).subtype == "FLOAT"
 
     monkeypatch.setattr(runner, "separate_file", write)
-    for mode in ("bounded", "bounded_frames"):
+    for mode in ("bounded", "bounded_frames", "padded", "padded_frames"):
         stems = runner.predict("probe", wave, mode)
         assert set(stems) == set(runner.STEMS)
         for tensor in stems.values():
             assert torch.equal(tensor.view(torch.int32), wave.view(torch.int32))
     with pytest.raises(ValueError, match="inference mode"):
         runner.predict("probe", wave, "frames")
-    assert calls == [("bounded", "tail"), ("bounded_frames", "frames")]
-    assert runner.MODES == ("full", "bounded", "bounded_frames")
+    assert calls == [
+        ("bounded", "tail", "native"),
+        ("bounded_frames", "frames", "native"),
+        ("padded", "tail", "pad-long-tail"),
+        ("padded_frames", "frames", "pad-long-tail"),
+    ]
+    assert runner.MODES == ("full", "bounded", "bounded_frames", "padded", "padded_frames")
     assert verify_cuda_cli.MODES == ("full", "bounded")
+
+
+def test_sync_and_reset_peak_for_each_cuda_measurement(runner, monkeypatch):
+    events = []
+    for name in ("synchronize", "reset_peak_memory_stats", "max_memory_allocated"):
+
+        def record(name=name):
+            events.append(name)
+            return 123
+
+        monkeypatch.setattr(torch.cuda, name, record)
+    monkeypatch.setattr(runner, "predict", lambda *args: events.append("predict"))
+    for mode in runner.MODES:
+        events.clear()
+        _, timing = runner.timed_predict(None, None, mode, "cuda")
+        assert timing["seconds"] > 0 and timing["peak_allocated_bytes"] == 123
+        assert events == [
+            "synchronize",
+            "reset_peak_memory_stats",
+            "predict",
+            "synchronize",
+            "max_memory_allocated",
+        ]
 
 
 def test_join_counts_are_bitwise_half_open_and_trimmed(runner):

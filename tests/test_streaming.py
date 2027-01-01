@@ -191,6 +191,132 @@ def test_file_read_and_fft_sizes_are_bounded(tiny_config, tmp_path, monkeypatch)
     assert max(fft_samples) == tiny_config.segment_samples
 
 
+@pytest.fixture
+def five_stem_model(tiny_config):
+    preset = ModelConfig.preset(5)
+    cfg = replace(
+        tiny_config,
+        instruments=preset.instruments,
+        encoder_activation=preset.encoder_activation,
+        decoder_activation=preset.decoder_activation,
+        mask_activation=preset.mask_activation,
+    )
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(42)
+        return Spleeter(cfg)
+
+
+@pytest.mark.parametrize("overlap_add", ["tail", "frames"])
+@pytest.mark.parametrize("counts", [(28,), (64, 1), (64, 64), (64, 64, 5), (64, 63)])
+def test_inverse_padding_only_changes_fft_batch(five_stem_model, counts, overlap_add, monkeypatch):
+    from spleeterpt import streaming
+
+    model = five_stem_model
+    cfg = model.config
+    length = (sum(counts) - 1) * cfg.hop_length - cfg.n_fft + 1
+    audio = torch.randn(2, length, generator=torch.Generator().manual_seed(41)) * 0.1
+    expected = separate(model, audio)
+    irfft, synthesize = torch.fft.irfft, streaming._synthesize
+    batches, folds = [], []
+
+    def inverse(spec, **kwargs):
+        actual = counts[len(batches)]
+        batches.append(spec.clone())
+        result = irfft(spec, **kwargs)
+        # A nonfinite sentinel exposes any accidental use of the extra frames.
+        result[..., actual:, :] = float("nan")
+        return result
+
+    def fold(frames, *args, **kwargs):
+        folds.append(frames.shape[-1])
+        assert torch.isfinite(frames).all()
+        return synthesize(frames, *args, **kwargs)
+
+    monkeypatch.setattr(torch.fft, "irfft", inverse)
+    monkeypatch.setattr(streaming, "_synthesize", fold)
+    # The default inverse remains native even with explicit analysis padding.
+    options = {"fft_batch_policy": "pad-long-tail", "overlap_add": overlap_add}
+    list(separate_iter(model, audio, **options))
+    native = batches.copy()
+    assert [spec.shape[-2] for spec in native] == list(counts)
+    batches.clear()
+    folds.clear()
+    blocks = list(
+        separate_iter(model, audio, synthesis_fft_batch_policy="pad-long-tail", **options)
+    )
+    assert folds == list(counts)
+    for i, (original, padded, actual) in enumerate(zip(native, batches, counts, strict=True)):
+        size = cfg.segment_frames if i else actual
+        assert padded.shape == (5, 2, size, cfg.n_fft // 2 + 1)
+        assert torch.equal(padded[..., :actual, :], original)
+        assert padded[..., actual:, :].count_nonzero() == 0
+    for name, target in expected.items():
+        result = torch.cat([b[name] for b in blocks], -1)
+        torch.testing.assert_close(result, target, atol=2e-6, rtol=1e-5)
+
+
+@pytest.mark.parametrize(
+    "device",
+    [
+        "cpu",
+        pytest.param(
+            "cuda",
+            marks=pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA unavailable"),
+        ),
+    ],
+)
+def test_padded_inverse_file_with_native_analysis(five_stem_model, tmp_path, monkeypatch, device):
+    from spleeterpt import streaming
+
+    model = five_stem_model.to(device)
+    cfg = model.config
+    length = 2 * cfg.segment_frames * cfg.hop_length + 17
+    audio = torch.randn(2, length, generator=torch.Generator().manual_seed(17)) * 0.1
+    source = tmp_path / "source.wav"
+    sf.write(source, audio.T.numpy(), cfg.sample_rate, subtype="FLOAT")
+    expected = separate(model, audio, wide_fft=True)
+    stft, irfft = streaming.stft, torch.fft.irfft
+    analysis, synthesis = [], []
+
+    def observe_analysis(*args, **kwargs):
+        spec = stft(*args, **kwargs)
+        analysis.append(spec.shape[-2])
+        return spec
+
+    def observe_inverse(spec, **kwargs):
+        synthesis.append(spec.shape[-2])
+        return irfft(spec, **kwargs)
+
+    monkeypatch.setattr(streaming, "stft", observe_analysis)
+    monkeypatch.setattr(torch.fft, "irfft", observe_inverse)
+    paths = separate_file(
+        model,
+        source,
+        tmp_path / "out",
+        wide_fft=True,
+        fft_batch_policy="native",
+        synthesis_fft_batch_policy="pad-long-tail",
+        overlap_add="frames",
+    )
+    assert analysis == [64, 64, 5]
+    assert synthesis == [64, 64, 64]
+    for name, path in paths.items():
+        result, rate = sf.read(path, dtype="float32")
+        assert rate == cfg.sample_rate
+        torch.testing.assert_close(torch.from_numpy(result.T), expected[name], atol=2e-6, rtol=1e-5)
+
+
+def test_invalid_synthesis_policy(tiny_config, tmp_path):
+    model = Spleeter(tiny_config)
+    source = tmp_path / "input.wav"
+    sf.write(source, np.zeros(4096), tiny_config.sample_rate)
+    with pytest.raises(ValueError, match="unknown synthesis FFT"):
+        next(separate_iter(model, torch.ones(4096), synthesis_fft_batch_policy="auto"))
+    with pytest.raises(ValueError, match="unknown synthesis FFT"):
+        separate_file(model, source, tmp_path / "out", synthesis_fft_batch_policy="invalid")
+    assert list(tmp_path.iterdir()) == [source]
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires a real CUDA device")
 @pytest.mark.parametrize("stems", [2, 4, 5])
 def test_cuda_parity_and_input_guard(tiny_config, stems, monkeypatch):

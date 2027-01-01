@@ -94,8 +94,9 @@ def test_exact_operator_selection(probe, model, policy):
     ],
 )
 @pytest.mark.parametrize("overlap_add", ["tail", "frames"])
+@pytest.mark.parametrize("inverse_batch", ["native", "pad-long-tail"])
 def test_full_and_bounded_against_independent_bindings(
-    tmp_path, model, probe, policy, device, overlap_add
+    tmp_path, model, probe, policy, device, overlap_add, inverse_batch
 ):
     # Exercise two complete windows, overlap-add and a partial FFT tail.
     c = model.config
@@ -109,7 +110,12 @@ def test_full_and_bounded_against_independent_bindings(
     with _cuda_precision() if device == "cuda" else nullcontext():
         actual = separate(p, wave, wide_fft=True)
         files = separate_file(
-            p, source, tmp_path / "actual", wide_fft=True, overlap_add=overlap_add
+            p,
+            source,
+            tmp_path / "actual",
+            wide_fft=True,
+            overlap_add=overlap_add,
+            synthesis_fft_batch_policy=inverse_batch,
         )
         with ExitStack() as bindings:
             # Same selection as the earlier CPU study via independent forward bindings.
@@ -129,7 +135,12 @@ def test_full_and_bounded_against_independent_bindings(
                     )
             expected = separate(model, wave, wide_fft=True)
             refs = separate_file(
-                model, source, tmp_path / "reference", wide_fft=True, overlap_add=overlap_add
+                model,
+                source,
+                tmp_path / "reference",
+                wide_fft=True,
+                overlap_add=overlap_add,
+                synthesis_fft_batch_policy=inverse_batch,
             )
     assert set(files) == set(actual) == set(c.instruments)
     for stem in c.instruments:
